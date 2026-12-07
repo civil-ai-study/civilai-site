@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4D施工計画｜排水路ボックス（3D＋工程表）｜civilAI（技術士）</title>
+<meta name="description" content="工程表の日をドラッグすると、3Dがその日の現場の姿になる4D施工計画（3D＋時間軸）。場所打ちボックスカルバートの施工ステップ。">
+<style>
+  :root { --bg:#eef1f4; --panel:rgba(255,255,255,.94); --ink:#1d2329; --sub:#5a6672; --acc:#1d5fb4; --line:#d5dbe1; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo",system-ui,sans-serif; overflow:hidden; }
+  #view { position:fixed; left:0; right:0; top:0; bottom:var(--gh,250px); }
+  #gantt { position:fixed; left:0; right:0; bottom:0; height:var(--gh,250px); width:100%; cursor:ew-resize; touch-action:none; }
+  .card { position:fixed; top:12px; left:12px; width:310px; max-width:calc(100vw - 24px); max-height:calc(100vh - 280px); overflow:auto; background:var(--panel);
+          border:1px solid var(--line); border-radius:10px; padding:12px 14px; box-sizing:border-box; font-size:13px; }
+  h1 { font-size:16px; margin:0 0 2px; } .sub { color:var(--sub); font-size:12px; margin-bottom:10px; }
+  .row { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin:6px 0; }
+  button { font:inherit; padding:5px 10px; border-radius:6px; border:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer; }
+  button.primary { background:var(--acc); color:#fff; border-color:var(--acc); }
+  table { border-collapse:collapse; width:100%; margin-top:8px; font-size:12px; }
+  td { padding:2px 4px; border-bottom:1px solid var(--line); } td.n { text-align:right; white-space:nowrap; }
+  details summary { cursor:pointer; margin-top:8px; color:var(--sub); }
+  #help { position:fixed; left:12px; top:12px; color:var(--sub); font-size:12px; background:var(--panel); padding:4px 8px; border-radius:6px; }
+  #flowc { position:fixed; right:12px; top:12px; width:260px; height:calc(100vh - var(--gh,250px) - 24px); max-height:560px; pointer-events:none; }
+  #help { max-width:calc(100vw - 310px); box-sizing:border-box; }
+  #help b { display:block; color:var(--ink); font-size:14px; margin-bottom:2px; }
+  #credit { position:fixed; left:12px; bottom:calc(var(--gh,250px) + 8px); max-width:calc(100vw - 300px); color:var(--sub); font-size:11px; background:var(--panel); padding:3px 8px; border-radius:6px; }
+  #credit a { color:var(--acc); }
+  @media (max-width:700px){ #flowc{display:none;} #help{max-width:calc(100vw - 24px);} #credit{max-width:calc(100vw - 24px);} }
+  body.rec #flowc, body.rec #help, body.rec #gantt, body.rec #credit { display:none; }
+  body.rec #view { bottom:auto; }
+</style>
+</head>
+<body>
+<div id="view"></div>
+<canvas id="flowc"></canvas>
+<canvas id="gantt"></canvas>
+<div id="help"><b>4D施工計画｜排水路ボックス（3D＋工程表）</b>下の工程表をドラッグすると、3Dがその日の姿になります ／ 左ドラッグ：回転 ／ 右ドラッグ：移動 ／ ホイール：拡大縮小</div>
+<div id="credit">出典：近畿農政局ウェブサイト（<a href="https://www.maff.go.jp/kinki/seibi/sekei/kouji_gyoumu/index.html" rel="noopener" target="_blank">工事・業務の発注図面</a>）の工事図面を加工して作成。翼壁・仮設・工期は仮定 ／ <a href="https://civil-ai-study.github.io/civilai-site/">civilAI（技術士）</a></div>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="model.js"></script>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const REC = params.has('record');
+  if (REC) document.body.classList.add('rec');
+  // 録画: 1600×900 のうち上 620 を3D、下 280 を工程表（バーチャート）にする
+  const OUT_W = 1600, OUT_H = 900, VIEW_H = 620, GANTT_H = OUT_H - VIEW_H;
+  const LIVE_GH = Math.round(Math.min(260, Math.max(190, innerHeight * 0.3)));
+  document.documentElement.style.setProperty('--gh', LIVE_GH + 'px');
+  const W = REC ? OUT_W : innerWidth, H = REC ? VIEW_H : innerHeight - LIVE_GH;
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: REC });
+  renderer.setPixelRatio(REC ? 1 : Math.min(devicePixelRatio, 2));
+  renderer.setSize(W, H);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  if ('outputEncoding' in renderer) renderer.outputEncoding = THREE.sRGBEncoding;
+  document.getElementById('view').appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xcfdbe6);
+  scene.fog = new THREE.Fog(0xcfdbe6, 45, 90);
+  const camera = new THREE.PerspectiveCamera(40, W / H, 0.05, 300);
+  const shiftView = () => camera.setViewOffset(W2(), H2(), REC ? 150 : 135, 0, W2(), H2());   // 右のフローの分だけ絵を左へ寄せる
+  const W2 = () => REC ? OUT_W : innerWidth, H2 = () => REC ? VIEW_H : innerHeight - LIVE_GH;
+  shiftView();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x6b5a45, 0.75));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.9);
+  sun.position.set(-12, 22, -14); sun.castShadow = true;
+  sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+  Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 70 });
+  sun.target.position.set(1, 0, 0); scene.add(sun, sun.target);
+
+  const { STAGES, build } = window.ConstructionModel;
+  const META = Object.assign({ title: '施工ステップ 3D', subtitle: '', panelSub: '', footnote: '※ 図面にない寸法は仮定', facts: [], assumptions: [], views: null, recViews: null, center: [0, 0, 0] }, window.ConstructionModel.META || {});
+  document.title = META.title;
+  const model = build(scene);
+  scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  const allMats = model.mats;
+  // 掘削前の土：底(−1.15 m)を基準に縮めるため pivot を底へ
+
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+
+  // ---- 視点 ----
+  const VIEWS = {
+    all:   { t: [7, 3.2, 0],   az: -0.62, el: 0.30, d: 24 },
+    found: { t: [0, -0.6, 0],  az: -0.75, el: 0.62, d: 7.5 },
+    joint: { t: [0.3, 6.15, 0], az: -0.55, el: 0.25, d: 3.2 },
+    base:  { t: [0, 0.3, 0],   az: -0.9,  el: 0.35, d: 3.2 },
+  };
+  if (META.views) Object.assign(VIEWS, META.views);
+  function camFrom(v, extraAz = 0) {
+    const t = new THREE.Vector3(...v.t), az = v.az + extraAz;
+    const p = new THREE.Vector3(t.x + v.d * Math.cos(v.el) * Math.sin(az), t.y + v.d * Math.sin(v.el), t.z - v.d * Math.cos(v.el) * Math.cos(az));
+    return { t, p };
+  }
+  function setView(name) { const c = camFrom(VIEWS[name]); camera.position.copy(c.p); controls.target.copy(c.t); controls.update(); }
+  setView('all');
+
+  // ---- 時間割り：工程表の日（day）が主。1日＝SPD 秒 ----
+  const SPD = 0.55, ANIM = 1.3, OUTRO = 4.5;
+  const DAYS = Math.max(...STAGES.map(st => st.days[1]));
+  const STEPS = []; STAGES.forEach((s, k) => s.sub.forEach((_, j) => STEPS.push([k, j])));
+  window.REC_DURATION = DAYS * SPD + OUTRO;
+  function atDay(day) {
+    day = Math.max(0, Math.min(DAYS, day));
+    let k = 0; STAGES.forEach((st, i) => { if (st.days[0] <= day) k = i; });
+    const [d0, d1] = STAGES[k].days, n = STAGES[k].sub.length, sd = (d1 - d0) / n;
+    const s = Math.min(n - 1, Math.floor((day - d0) / sd));
+    const sp = day >= DAYS ? 1 : Math.min(1, (day - d0 - s * sd) * SPD / ANIM);
+    return { day, k, s, sp };
+  }
+
+  // ---- 段階表示 ----
+  let xray = false;
+  const ease = q => 1 - Math.pow(1 - q, 3);
+  const before = (a, b) => a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);
+  function applyStage(k, s, sp) {
+    model.stageGroups.forEach((g, i) => {
+      const qStage = i < k ? 1 : i === k ? (s > 0 ? 1 : sp) : 0;
+      g.visible = i <= k;
+      for (const key in allMats[i]) {
+        const m = allMats[i][key];
+        const base = (key === 'concrete' && xray) ? 0.28 : 1;
+        m.opacity = base * Math.min(1, qStage * 1.8);
+        m.transparent = m.opacity < 0.999; m.depthWrite = !(key === 'concrete' && xray);
+      }
+      g.children.forEach(c => {
+        const u = c.userData; if (u.sub === undefined) return;
+        const q = i < k ? 1 : i === k ? (u.sub < s ? 1 : u.sub === s ? sp : 0) : 0;
+        if (u.instant) {
+          c.position.y = u.baseY; c.visible = q > 0;
+          if (u.removeAt && (before(u.removeAt, [k, s]) || (u.removeAt[0] === k && u.removeAt[1] === s && sp > 0))) c.visible = false;
+          return;
+        }
+        const e = ease(q);
+        c.visible = q > 0;
+        if (u.grow) { c.scale.y = Math.max(0.001, e); c.position.y = u.baseY; }
+        else c.position.y = u.baseY + (1 - e) * u.lift;
+        if (u.removeAt) {
+          if (before(u.removeAt, [k, s])) c.visible = false;
+          else if (u.removeAt[0] === k && u.removeAt[1] === s) { c.position.y = u.baseY + ease(sp) * 1.2; c.visible = sp < 0.98; }
+        }
+      });
+    });
+    if (model.update) model.update(k, s, sp);
+  }
+
+  // ---- 工程表（バーチャート）。録画と画面で同じ絵を描く ----
+  const FONT = '"Yu Gothic UI","Yu Gothic","Meiryo",sans-serif';
+  const ORANGE = '#ff7a00';
+  function drawGantt(g, X, Y, Wd, Ht, day, sc) {
+    const f = v => Math.round(v * sc);
+    g.fillStyle = '#f7f9fb'; g.fillRect(X, Y, Wd, Ht);
+    g.fillStyle = '#c9d2db'; g.fillRect(X, Y, Wd, f(2));
+    const nameW = f(300), cx0 = X + nameW + f(10), cx1 = X + Wd - f(26), headH = f(38);
+    const rowH = (Ht - headH - f(10)) / STAGES.length;
+    const dx = d => cx0 + (cx1 - cx0) * d / DAYS;
+    for (let m = 0; m * 30 < DAYS; m++) {
+      const a = dx(m * 30), b = dx(Math.min(DAYS, m * 30 + 30));
+      g.fillStyle = m % 2 ? '#eef2f6' : '#ffffff'; g.fillRect(a, Y + headH, b - a, Ht - headH);
+      g.fillStyle = '#1d2329'; g.font = `bold ${f(21)}px ${FONT}`; g.textAlign = 'center'; g.fillText(`${m + 1}ヶ月目`, (a + b) / 2, Y + f(27)); g.textAlign = 'left';
+    }
+    g.strokeStyle = 'rgba(0,0,0,0.07)'; g.lineWidth = 1;
+    for (let d = 7; d < DAYS; d += 7) { g.beginPath(); g.moveTo(dx(d) + 0.5, Y + headH); g.lineTo(dx(d) + 0.5, Y + Ht); g.stroke(); }
+    const { k } = atDay(day);
+    STAGES.forEach((st, i) => {
+      const y = Y + headH + i * rowH, [d0, d1] = st.days, a = dx(d0), b = dx(d1), bh = rowH * 0.56, by = y + (rowH - bh) / 2;
+      const state = day >= DAYS || i < k ? 'done' : i === k ? 'now' : 'todo';
+      if (state === 'now') { g.fillStyle = 'rgba(255,122,0,0.12)'; g.fillRect(X, y, Wd, rowH); }
+      g.fillStyle = state === 'done' ? '#7d8a97' : state === 'now' ? '#d35400' : '#1d2329';
+      g.font = `${state === 'now' ? 'bold ' : ''}${f(20)}px ${FONT}`; g.fillText(st.t, X + f(22), y + rowH / 2 + f(7));
+      if (state === 'todo') { g.strokeStyle = '#9aa6b2'; g.lineWidth = f(2); g.strokeRect(a, by, b - a, bh); }
+      else if (state === 'done') { g.fillStyle = '#4a78b5'; g.fillRect(a, by, b - a, bh); }
+      else { g.strokeStyle = ORANGE; g.lineWidth = f(2); g.strokeRect(a, by, b - a, bh); g.fillStyle = ORANGE; g.fillRect(a, by, Math.max(0, Math.min(b, dx(day)) - a), bh); }
+    });
+    const xd = dx(Math.min(day, DAYS));
+    g.strokeStyle = '#e02424'; g.lineWidth = f(3); g.beginPath(); g.moveTo(xd, Y + headH - f(4)); g.lineTo(xd, Y + Ht); g.stroke();
+    const lab = `${Math.min(DAYS, Math.floor(day) + 1)}日目`;
+    g.font = `bold ${f(18)}px ${FONT}`; const tw = g.measureText(lab).width + f(14);
+    const lx = Math.min(Math.max(xd - tw / 2, cx0 - f(10)), X + Wd - tw - f(2));
+    g.fillStyle = '#e02424'; g.fillRect(lx, Y + Ht - f(28), tw, f(24)); g.fillStyle = '#fff'; g.fillText(lab, lx + f(7), Y + Ht - f(10));
+    return { cx0, cx1 };
+  }
+  // ---- 施工フロー（工程表と同じ工種。いまの工種を目立つ色に） ----
+  function drawFlowChart(g, X, Y, Wd, Ht, day, sc) {
+    const f = v => Math.round(v * sc), n = STAGES.length, { k } = atDay(day);
+    const r = f(12); rr(g, X, Y, Wd, Ht, r); g.fillStyle = 'rgba(255,255,255,0.90)'; g.fill();
+    g.fillStyle = '#1d2329'; g.font = `bold ${f(22)}px ${FONT}`; g.fillText('施工フロー', X + f(16), Y + f(32));
+    const top = Y + f(48), boxH = f(40), bx = X + f(14), bw = Wd - f(28), gap = (Ht - (top - Y) - f(12) - n * boxH) / (n - 1);
+    STAGES.forEach((st, i) => {
+      const y = top + i * (boxH + gap), state = day >= DAYS || i < k ? 'done' : i === k ? 'now' : 'todo';
+      rr(g, bx, y, bw, boxH, f(7));
+      g.fillStyle = state === 'done' ? '#e3e7ec' : state === 'now' ? ORANGE : '#ffffff'; g.fill();
+      g.lineWidth = f(state === 'now' ? 3 : 1.5); g.strokeStyle = state === 'done' ? '#c3cbd3' : state === 'now' ? '#c25400' : '#8f9ba7'; g.stroke();
+      g.fillStyle = state === 'done' ? '#7d8a97' : state === 'now' ? '#ffffff' : '#1d2329';
+      g.font = `${state === 'now' ? 'bold ' : ''}${f(18)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText((state === 'done' ? '✓ ' : '') + st.t, bx + bw / 2, y + boxH / 2 + f(1));
+      g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      if (i < n - 1) { const ax = bx + bw / 2, ay0 = y + boxH + f(2), ay1 = y + boxH + gap - f(2); g.fillStyle = '#8f9ba7';
+        g.fillRect(ax - f(1.5), ay0, f(3), Math.max(0, ay1 - ay0 - f(7))); g.beginPath(); g.moveTo(ax - f(7), ay1 - f(8)); g.lineTo(ax + f(7), ay1 - f(8)); g.lineTo(ax, ay1); g.closePath(); g.fill(); }
+    });
+  }
+  function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+
+  // ---- 画面の工程表（ドラッグで日を動かす＝4D） ----
+  const gc = document.getElementById('gantt'), gctx = gc.getContext('2d');
+  let curDay = DAYS, playing = false, playT0 = 0, playD0 = 0, gGeo = { cx0: 0, cx1: 1 };
+  function drawLiveGantt() {
+    if (REC) return;
+    const dpr = Math.min(devicePixelRatio, 2), w = innerWidth, h = LIVE_GH;
+    if (gc.width !== Math.round(w * dpr)) { gc.width = Math.round(w * dpr); gc.height = Math.round(h * dpr); }
+    const sc = Math.min(w / 1600, h / 280) * dpr;
+    gGeo = drawGantt(gctx, 0, 0, gc.width, gc.height, curDay, Math.max(0.55 * dpr, sc));
+  }
+  const fc = document.getElementById('flowc'), fctx = fc.getContext('2d');
+  function drawLiveFlow() {
+    if (REC) return;
+    const dpr = Math.min(devicePixelRatio, 2), r = fc.getBoundingClientRect();
+    fc.width = Math.round(r.width * dpr); fc.height = Math.round(r.height * dpr);
+    drawFlowChart(fctx, 0, 0, fc.width, fc.height, curDay, dpr * Math.min(1, r.height / 520));
+  }
+  function setDay(d) { curDay = Math.max(0, Math.min(DAYS, d)); const a = atDay(curDay); applyStage(a.k, a.s, a.sp); drawLiveGantt(); drawLiveFlow(); }
+  function dayFromEvent(e) { const r = gc.getBoundingClientRect(), dpr = gc.width / r.width; return ((e.clientX - r.left) * dpr - gGeo.cx0) / (gGeo.cx1 - gGeo.cx0) * DAYS; }
+  let dragging = false;
+  gc.addEventListener('pointerdown', e => { dragging = true; playing = false; gc.setPointerCapture(e.pointerId); setDay(dayFromEvent(e)); });
+  gc.addEventListener('pointermove', e => { if (dragging) setDay(dayFromEvent(e)); });
+  gc.addEventListener('pointerup', () => { dragging = false; });
+  if (!REC) setDay(DAYS);
+
+  // ---- 録画モード ----
+  const RV = META.recViews || STAGES.map(() => 'all');
+  const REC_VIEWS = RV.map(v => typeof v === 'string' ? VIEWS[v] : v);
+  let comp, cctx;
+  function lerpView(a, b, u) {
+    const L = (x, y) => x + (y - x) * u;
+    return { t: a.t.map((v, i) => L(v, b.t[i])), az: L(a.az, b.az), el: L(a.el, b.el), d: L(a.d, b.d) };
+  }
+  // 録画用：時刻 t(秒) のフレームを確定的に描き、JPEG Blob を返す
+  window.recFrame = function (t) {
+    if (!comp) { comp = document.createElement('canvas'); comp.width = OUT_W; comp.height = OUT_H; cctx = comp.getContext('2d'); }
+    const day = Math.min(DAYS, t / SPD), { k, s, sp } = atDay(day);
+    applyStage(k, s, sp);
+    if (model.tick) model.tick(t);
+    const ls = Math.min(t, DAYS * SPD) - STAGES[k].days[0] * SPD;
+    const prev = REC_VIEWS[Math.max(0, k - 1)] || VIEWS.all, curV = REC_VIEWS[k] || VIEWS.all;
+    const u = Math.min(1, ls / 1.6), su = u * u * (3 - 2 * u);
+    const v = lerpView(k === 0 ? curV : prev, curV, su);
+    let extra = 0.06 * Math.sin(t * 0.3);
+    if (t > DAYS * SPD) { const q = Math.min(1, (t - DAYS * SPD) / OUTRO); extra += (q * q * (3 - 2 * q)) * 1.1; }
+    const c = camFrom(v, extra); camera.position.copy(c.p); camera.lookAt(c.t);
+    renderer.render(scene, camera);
+    cctx.drawImage(renderer.domElement, 0, 0, OUT_W, VIEW_H);
+    drawFlowChart(cctx, OUT_W - 300, 16, 284, VIEW_H - 32, day, 1);
+    // 題名（3Dの左上。白地の帯）
+    cctx.font = `bold 32px ${FONT}`; const tw1 = cctx.measureText(META.title).width;
+    cctx.font = `18px ${FONT}`; const tw2 = cctx.measureText(META.subtitle).width;
+    const bw = Math.max(tw1, tw2) + 40;
+    cctx.fillStyle = 'rgba(255,255,255,0.92)'; cctx.fillRect(16, 16, bw, 88);
+    cctx.fillStyle = '#ff7a00'; cctx.fillRect(16, 16, 8, 88);
+    cctx.fillStyle = '#1d2329'; cctx.font = `bold 32px ${FONT}`; cctx.fillText(META.title, 36, 56);
+    cctx.fillStyle = '#4a5663'; cctx.font = `18px ${FONT}`; cctx.fillText(META.subtitle, 36, 88);
+    drawGantt(cctx, 0, VIEW_H, OUT_W, GANTT_H, day, 1);
+    cctx.font = `16px ${FONT}`; const fw = cctx.measureText(META.footnote).width + 20;
+    cctx.fillStyle = 'rgba(255,255,255,0.88)'; cctx.fillRect(16, VIEW_H - 38, fw, 28);
+    cctx.fillStyle = '#4a5663'; cctx.fillText(META.footnote, 26, VIEW_H - 18);
+    return new Promise(r => comp.toBlob(r, 'image/jpeg', 0.9));
+  };
+
+  function loop(now) {
+    requestAnimationFrame(loop);
+    if (REC) return;
+    if (playing) { const d = playD0 + (now - playT0) / 1000 * (DAYS / 25); setDay(d); if (d >= DAYS) playing = false; }
+    if (model.tick) model.tick(now / 1000);
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(loop);
+  addEventListener('resize', () => { if (REC) return; const h = innerHeight - LIVE_GH; camera.aspect = innerWidth / h; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, h); shiftView(); drawLiveGantt(); drawLiveFlow(); });
+})();
+</script>
+</body>
+</html>
