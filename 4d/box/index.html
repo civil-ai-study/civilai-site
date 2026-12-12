@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>4D施工計画｜排水路ボックス（3D＋工程表）｜civilAI（技術士）</title>
-<meta name="description" content="工程表の日をドラッグすると、3Dがその日の現場の姿になる4D施工計画（3D＋時間軸）。場所打ちボックスカルバートの施工ステップ。">
+<meta name="description" content="現場打ちボックスカルバートの4D施工計画。工程表の日をドラッグすると、準備・切り回し・掘削・基礎・底版・側壁と頂版・翼壁・埋戻し・舗装の10工程が3Dで進みます。施工手順の解説ページもあります。">
 <meta property="og:title" content="4D施工計画｜排水路ボックス（3D＋工程表）｜civilAI（技術士）">
 <meta property="og:description" content="工程表の日を動かすと、3Dがその日の現場の姿になる4D施工計画。ブラウザで触れます。">
 <meta property="og:type" content="website">
@@ -42,7 +42,7 @@
 <canvas id="flowc"></canvas>
 <canvas id="gantt"></canvas>
 <div id="help"><b>4D施工計画｜排水路ボックス（3D＋工程表）</b>下の工程表をドラッグすると、3Dがその日の姿になります ／ 左ドラッグ：回転 ／ 右ドラッグ：移動 ／ ホイール：拡大縮小</div>
-<div id="credit">出典：近畿農政局ウェブサイト（<a href="https://www.maff.go.jp/kinki/seibi/sekei/kouji_gyoumu/kouji_gyoumu.html" rel="noopener" target="_blank">工事・業務の発注図面</a>）の工事図面を加工して作成。翼壁・仮設・工期は仮定 ／ <a href="https://note.com/civilai/n/n42d846cb9a93" target="_blank" rel="noopener">作り方の記事</a> ／ <a href="https://civil-ai-study.github.io/civilai-site/3d.html">ほかの3D・4D</a> ／ <a href="https://civil-ai-study.github.io/civilai-site/">civilAI（技術士）</a></div>
+<div id="credit">出典：近畿農政局ウェブサイト（<a href="https://www.maff.go.jp/kinki/seibi/sekei/kouji_gyoumu/kouji_gyoumu.html" rel="noopener" target="_blank">工事・業務の発注図面</a>）の工事図面を加工して作成（<a href="https://www.digital.go.jp/resources/open_data/public_data_license_v1.0" rel="noopener" target="_blank">PDL1.0</a>。作成：civilAI（技術士））。翼壁・仮設・工期は仮定 ／ <a href="https://civil-ai-study.github.io/civilai-site/box-culvert.html">施工手順の解説</a> ／ <a href="https://note.com/civilai/n/n42d846cb9a93" target="_blank" rel="noopener">作り方の記事</a> ／ <a href="https://civil-ai-study.github.io/civilai-site/3d.html">ほかの3D・4D</a> ／ <a href="https://civil-ai-study.github.io/civilai-site/">civilAI（技術士）</a></div>
 
 <script>/* lib/three.min.js */
 /**
