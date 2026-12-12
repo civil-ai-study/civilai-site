@@ -17,16 +17,16 @@
   html,body { margin:0; height:100%; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo",system-ui,sans-serif; overflow:hidden; }
   #view { position:fixed; left:0; right:0; top:0; bottom:var(--gh,270px); }
   #gantt { position:fixed; left:0; right:0; bottom:0; height:var(--gh,270px); width:100%; cursor:ew-resize; touch-action:none; }
-  #ctrl { position:fixed; left:12px; top:12px; width:380px; max-width:calc(100vw - 24px); background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; box-sizing:border-box; font-size:12px; color:var(--sub); }
+  #ctrl { position:fixed; left:12px; top:12px; max-width:calc(100vw - 310px); background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:6px 8px; box-sizing:border-box; font-size:12px; color:var(--sub); }
   #ctrl b { display:block; color:var(--ink); font-size:15px; margin-bottom:2px; }
   #ctrl .def { margin:4px 0 0; color:var(--ink); line-height:1.5; }
-  #ctrl .row { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 6px; }
+  #ctrl .row { display:flex; gap:6px; flex-wrap:wrap; margin:0; }
   button { font:inherit; font-size:13px; padding:5px 10px; border-radius:6px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
   button.primary { background:var(--acc); color:#fff; border-color:var(--acc); }
   #flowc { position:fixed; right:12px; top:12px; width:270px; height:calc(100vh - var(--gh,270px) - 24px); max-height:600px; pointer-events:none; }
   #credit { position:fixed; left:12px; bottom:calc(var(--gh,270px) + 8px); max-width:calc(100vw - 310px); color:var(--sub); font-size:11px; background:var(--panel); padding:3px 8px; border-radius:6px; }
   #credit a { color:var(--acc); }
-  @media (max-width:760px){ #flowc{display:none;} #credit{max-width:calc(100vw - 24px);} }
+  @media (max-width:760px){ #flowc{display:none;} #credit{max-width:calc(100vw - 24px);} #ctrl{max-width:calc(100vw - 24px);} }
   body.rec #flowc, body.rec #ctrl, body.rec #gantt, body.rec #credit { display:none; }
   body.rec #view { bottom:auto; }
   #back { display:flex; flex-wrap:wrap; gap:4px 6px; margin:0 0 6px; }
@@ -38,10 +38,8 @@
 <div id="view"></div>
 <canvas id="flowc"></canvas>
 <canvas id="gantt"></canvas>
-<div id="ctrl"><nav id="back" aria-label="サイト内の移動"><a href="../../">← civilAI トップ</a><a href="../../3d.html">3D・4Dを触る</a><a href="../box/">場所打ちの4D</a></nav><b id="ttl"></b><span id="stl"></span>
-  <div class="def">4D施工計画とは、3Dモデルに工程（時間）を重ねて、日ごとの現場の姿と機械の動きを見せる施工計画です。工程表・施工ステップ図・近接と離隔の確認・完成イメージを、1つのモデルで一元的に作成できます。</div>
+<div id="ctrl"><nav id="back" aria-label="サイト内の移動"><a href="../../">← civilAI トップ</a><a href="../../3d.html">3D・4Dを触る</a><a href="../box/">場所打ちの4D</a></nav><div style="display:none"><b id="ttl"></b><span id="stl"></span></div>
   <div class="row"><button id="play" class="primary">▶ 着工から再生</button><button id="prev">◀ 前の作業</button><button id="next">次の作業 ▶</button></div>
-  下の工程表の赤い線を、マウスで押したまま横に動かすと、その日の現場になります。<br>3D：左ボタンを押したまま動かす＝向きを変える ／ 右ボタン＝ずらす ／ ホイール＝拡大・縮小
 </div>
 <div id="credit">函渠の寸法は JIS 規格品の例（外形3400×2000・長さ2.0m・約11.9t）。配置は近畿農政局ウェブサイト（<a href="https://www.maff.go.jp/kinki/seibi/sekei/kouji_gyoumu/kouji_gyoumu.html" rel="noopener" target="_blank">工事・業務の発注図面</a>）の工事図面を加工して作成（<a href="https://www.digital.go.jp/resources/open_data/public_data_license_v1.0" rel="noopener" target="_blank">PDL1.0</a>。作成：civilAI（技術士））。翼壁・仮設・工期・機械は仮定 ／ <a href="https://note.com/civilai/n/n4ad06457ccbe" target="_blank" rel="noopener">解説（note）</a> ／ <a href="https://note.com/civilai/n/n42d846cb9a93" target="_blank" rel="noopener">作り方（note）</a> ／ <a href="https://civil-ai-study.github.io/civilai-site/3d.html">3D・4Dを触る</a> ／ <a href="https://civil-ai-study.github.io/civilai-site/">civilAI（技術士）</a></div>
 
@@ -2328,7 +2326,7 @@
     const lx = Math.min(Math.max(xd - tw / 2, cx0 - f(10)), X + Wd - tw - f(2));
     g.fillStyle = '#e02424'; g.fillRect(lx, Y + headH - f(18), tw, f(22)); g.fillStyle = '#fff'; g.fillText(lab, lx + f(7), Y + headH - f(7));
     g.textBaseline = 'alphabetic';
-    return { cx0, cx1, sc: SC };
+    return { cx0, cx1, sc: SC, lx, tw, ly: Y + headH - f(18), lh: f(22), k: sc };
   }
   // ---- 施工フロー（並行する工種は横に並べる。いまの工種を目立つ色に） ----
   const FROWS = []; STAGES.forEach((st, i) => { if (st.par && FROWS.length) FROWS[FROWS.length - 1].push(i); else FROWS.push([i]); });
@@ -2359,13 +2357,21 @@
 
   // ---- 画面の工程表（赤い線を動かして日を変える＝4D） ----
   const gc = document.getElementById('gantt'), gctx = gc.getContext('2d');
-  let curDay = META.startDay, playing = false, gGeo = { cx0: 0, cx1: 1, sc: DAYS };
+  let curDay = META.startDay, playing = false, touched = false, gGeo = { cx0: 0, cx1: 1, sc: DAYS };
   function drawLiveGantt() {
     if (REC) return;
     const dpr = Math.min(devicePixelRatio, 2), w = innerWidth, h = LIVE_GH;
     if (gc.width !== Math.round(w * dpr) || gc.height !== Math.round(h * dpr)) { gc.width = Math.round(w * dpr); gc.height = Math.round(h * dpr); }
     const sc = Math.min(w / 1600, h / 300) * dpr;
     gGeo = drawGantt(gctx, 0, 0, gc.width, gc.height, curDay, Math.max(0.6 * dpr, sc));
+    if (!touched) {   // 初めての人へ：赤い線を動かせることを、線の横に出す（線を一度動かしたら消す）
+      const g = gctx, f = v => Math.round(v * gGeo.k), t = '◀ この赤い線を、左右に動かしてください ▶';
+      g.font = `bold ${f(17)}px ${FONT}`; const w = g.measureText(t).width + f(20), h = gGeo.lh + f(4);
+      let x = gGeo.lx + gGeo.tw + f(10); if (x + w > gGeo.cx1) x = gGeo.lx - f(10) - w; x = Math.max(f(4), x);
+      const y = gGeo.ly - f(2);
+      rr(g, x, y, w, h, f(6)); g.fillStyle = '#fff3b0'; g.fill(); g.lineWidth = f(2); g.strokeStyle = '#e02424'; g.stroke();
+      g.fillStyle = '#b71c1c'; g.textBaseline = 'middle'; g.fillText(t, x + f(10), y + h / 2 + f(1)); g.textBaseline = 'alphabetic';
+    }
   }
   const fc = document.getElementById('flowc'), fctx = fc.getContext('2d');
   function drawLiveFlow() {
@@ -2379,7 +2385,7 @@
   function setDay(d) { curDay = Math.max(0, Math.min(DAYS, d)); applyStage(curDay); drawLiveGantt(); drawLiveFlow(); }
   function dayFromEvent(e) { const r = gc.getBoundingClientRect(), dpr = gc.width / r.width; return ((e.clientX - r.left) * dpr - gGeo.cx0) / (gGeo.cx1 - gGeo.cx0) * gGeo.sc; }
   let dragging = false;
-  gc.addEventListener('pointerdown', e => { dragging = true; setPlaying(false); gc.setPointerCapture(e.pointerId); setDay(dayFromEvent(e)); });
+  gc.addEventListener('pointerdown', e => { dragging = true; touched = true; setPlaying(false); gc.setPointerCapture(e.pointerId); setDay(dayFromEvent(e)); });
   gc.addEventListener('pointermove', e => { if (dragging) setDay(dayFromEvent(e)); });
   gc.addEventListener('pointerup', () => { dragging = false; });
   // 前後の作業へ（その作業が出来上がった日へ移る）
