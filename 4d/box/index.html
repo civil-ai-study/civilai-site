@@ -26,7 +26,9 @@
   table { border-collapse:collapse; width:100%; margin-top:8px; font-size:12px; }
   td { padding:2px 4px; border-bottom:1px solid var(--line); } td.n { text-align:right; white-space:nowrap; }
   details summary { cursor:pointer; margin-top:8px; color:var(--sub); }
-  #help { position:fixed; left:12px; top:12px; color:var(--sub); font-size:12px; background:var(--panel); padding:4px 8px; border-radius:6px; }
+  #help { position:fixed; left:12px; top:12px; color:var(--sub); font-size:12px; background:var(--panel); border:1px solid var(--line); padding:6px 8px; border-radius:10px; }
+  #help .row { margin:0; } #help button { font-size:13px; } #help button:not(.primary) { background:#fff; }
+  button.small { font-size:12px; padding:5px 8px; color:var(--sub); }
   #flowc { position:fixed; right:12px; top:12px; width:260px; height:calc(100vh - var(--gh,250px) - 24px); max-height:560px; pointer-events:none; }
   #help { max-width:calc(100vw - 310px); box-sizing:border-box; }
   #back { display:flex; flex-wrap:wrap; gap:4px 6px; margin:0 0 6px; }
@@ -35,6 +37,7 @@
   #help b { display:block; color:var(--ink); font-size:14px; margin-bottom:2px; }
   #credit { position:fixed; left:12px; bottom:calc(var(--gh,250px) + 8px); max-width:calc(100vw - 300px); color:var(--sub); font-size:11px; background:var(--panel); padding:3px 8px; border-radius:6px; }
   #credit a { color:var(--acc); }
+  #credit { display:none; } #credit.show { display:block; }   /* 2026-12-12 オーナー：出典の文章は「出典・解説」ボタンで開く（PDL1.0 の出典記載は残す） */
   @media (max-width:700px){ #flowc{display:none;} #help{max-width:calc(100vw - 24px);} #credit{max-width:calc(100vw - 24px);} }
   body.rec #flowc, body.rec #help, body.rec #gantt, body.rec #credit { display:none; }
   body.rec #view { bottom:auto; }
@@ -44,7 +47,9 @@
 <div id="view"></div>
 <canvas id="flowc"></canvas>
 <canvas id="gantt"></canvas>
-<div id="help"><nav id="back" aria-label="サイト内の移動"><a href="../../">← civilAI トップ</a><a href="../../box-culvert.html">施工手順の解説</a><a href="../../3d.html">3D・4Dを触る</a><a href="../precast-box/">プレキャストの4D</a></nav><b>4D施工計画｜排水路ボックス（3D＋工程表）</b>下の工程表を左右になぞる（ドラッグする）と、3Dがその日の姿になります ／ 回転：1本指・左ドラッグ ／ 拡大：2本指・ホイール ／ 移動：2本指・右ドラッグ</div>
+<div id="help"><nav id="back" aria-label="サイト内の移動"><a href="../../">← civilAI トップ</a><a href="../../box-culvert.html">施工手順の解説</a><a href="../../3d.html">3D・4Dを触る</a><a href="../precast-box/">プレキャストの4D</a></nav>
+  <div class="row"><button id="play" class="primary">▶ 着工から再生</button><button id="prev">◀ 前の作業</button><button id="next">次の作業 ▶</button><button class="small" type="button" onclick="document.getElementById('credit').classList.toggle('show')">出典・解説</button></div>
+</div>
 <div id="credit">出典：近畿農政局ウェブサイト（<a href="https://www.maff.go.jp/kinki/seibi/sekei/kouji_gyoumu/kouji_gyoumu.html" rel="noopener" target="_blank">工事・業務の発注図面</a>）の工事図面を加工して作成（<a href="https://www.digital.go.jp/resources/open_data/public_data_license_v1.0" rel="noopener" target="_blank">PDL1.0</a>。作成：civilAI（技術士））。翼壁・仮設・工期は仮定 ／ <a href="https://civil-ai-study.github.io/civilai-site/box-culvert.html">施工手順の解説</a> ／ <a href="https://note.com/civilai/n/n42d846cb9a93" target="_blank" rel="noopener">作り方（note）</a> ／ <a href="https://civil-ai-study.github.io/civilai-site/3d.html">3D・4Dを触る</a> ／ <a href="https://civil-ai-study.github.io/civilai-site/">civilAI（技術士）</a></div>
 
 <script>/* lib/three.min.js */
@@ -1648,7 +1653,7 @@
     g.font = `bold ${f(18)}px ${FONT}`; const tw = g.measureText(lab).width + f(14);
     const lx = Math.min(Math.max(xd - tw / 2, cx0 - f(10)), X + Wd - tw - f(2));
     g.fillStyle = '#e02424'; g.fillRect(lx, Y + Ht - f(28), tw, f(24)); g.fillStyle = '#fff'; g.fillText(lab, lx + f(7), Y + Ht - f(10));
-    return { cx0, cx1 };
+    return { cx0, cx1, lx, tw, ly: Y + Ht - f(28), lh: f(24), k: sc };
   }
   // ---- 施工フロー（工程表と同じ工種。いまの工種を目立つ色に） ----
   function drawFlowChart(g, X, Y, Wd, Ht, day, sc) {
@@ -1673,13 +1678,21 @@
 
   // ---- 画面の工程表（ドラッグで日を動かす＝4D） ----
   const gc = document.getElementById('gantt'), gctx = gc.getContext('2d');
-  let curDay = DAYS, playing = false, playT0 = 0, playD0 = 0, gGeo = { cx0: 0, cx1: 1 };
+  let curDay = DAYS, playing = false, playT0 = 0, playD0 = 0, touched = false, gGeo = { cx0: 0, cx1: 1 };
   function drawLiveGantt() {
     if (REC) return;
     const dpr = Math.min(devicePixelRatio, 2), w = innerWidth, h = LIVE_GH;
     if (gc.width !== Math.round(w * dpr)) { gc.width = Math.round(w * dpr); gc.height = Math.round(h * dpr); }
     const sc = Math.min(w / 1600, h / 280) * dpr;
     gGeo = drawGantt(gctx, 0, 0, gc.width, gc.height, curDay, Math.max(0.55 * dpr, sc));
+    if (!touched) {   // 初めての人へ：赤い線を動かせることを、線の横に出す（線を一度動かしたら消す）
+      const g = gctx, f = v => Math.round(v * gGeo.k), t = '◀ この赤い線を、左右に動かしてください ▶';
+      g.font = `bold ${f(17)}px ${FONT}`; const w = g.measureText(t).width + f(20), h = gGeo.lh + f(2);
+      let x = gGeo.lx + gGeo.tw + f(10); if (x + w > gGeo.cx1) x = gGeo.lx - f(10) - w; x = Math.max(f(4), x);
+      const y = gGeo.ly - f(1);
+      rr(g, x, y, w, h, f(6)); g.fillStyle = '#fff3b0'; g.fill(); g.lineWidth = f(2); g.strokeStyle = '#e02424'; g.stroke();
+      g.fillStyle = '#b71c1c'; g.textBaseline = 'middle'; g.fillText(t, x + f(10), y + h / 2 + f(1)); g.textBaseline = 'alphabetic';
+    }
   }
   const fc = document.getElementById('flowc'), fctx = fc.getContext('2d');
   function drawLiveFlow() {
@@ -1691,10 +1704,21 @@
   function setDay(d) { curDay = Math.max(0, Math.min(DAYS, d)); const a = atDay(curDay); applyStage(a.k, a.s, a.sp); drawLiveGantt(); drawLiveFlow(); }
   function dayFromEvent(e) { const r = gc.getBoundingClientRect(), dpr = gc.width / r.width; return ((e.clientX - r.left) * dpr - gGeo.cx0) / (gGeo.cx1 - gGeo.cx0) * DAYS; }
   let dragging = false;
-  gc.addEventListener('pointerdown', e => { dragging = true; playing = false; gc.setPointerCapture(e.pointerId); setDay(dayFromEvent(e)); });
+  gc.addEventListener('pointerdown', e => { dragging = true; touched = true; setPlaying(false); gc.setPointerCapture(e.pointerId); setDay(dayFromEvent(e)); });
   gc.addEventListener('pointermove', e => { if (dragging) setDay(dayFromEvent(e)); });
   gc.addEventListener('pointerup', () => { dragging = false; });
-  if (!REC) setDay(DAYS);
+  // 再生・前後の作業（プレキャストの4Dと同じ形。2026-12-12 オーナー）
+  const playBtn = document.getElementById('play');
+  function setPlaying(v) { playing = v; playBtn.textContent = v ? '■ 止める' : '▶ 着工から再生'; }
+  const STOPS = []; STAGES.forEach(st => { const [d0, d1] = st.days, n = st.sub.length, sd = (d1 - d0) / n; for (let s = 0; s < n; s++) STOPS.push(d0 + s * sd + 0.999 * Math.min(sd, ANIM / SPD)); });
+  STOPS.sort((a, b) => a - b);
+  document.getElementById('next').onclick = () => { setPlaying(false); const d = STOPS.find(x => x > curDay + 0.01); setDay(d === undefined ? DAYS : d); };
+  document.getElementById('prev').onclick = () => { setPlaying(false); const d = [...STOPS].reverse().find(x => x < curDay - 0.01); setDay(d === undefined ? 0 : d); };
+  playBtn.onclick = () => { if (playing) { setPlaying(false); return; } playD0 = 0; playT0 = performance.now(); setPlaying(true); };
+  // 開いたときは工事の途中（側壁・頂版の打設中）。完成の姿や更地から始めない（プレキャストの4Dと同じ）
+  const ST0 = STAGES.findIndex(st => /側壁/.test(st.t)), START_DAY = ST0 >= 0 ? (STAGES[ST0].days[0] + STAGES[ST0].days[1]) / 2 : DAYS * 0.5;
+  curDay = START_DAY;
+  if (!REC) setDay(START_DAY);
 
   // ---- 録画モード ----
   const RV = META.recViews || STAGES.map(() => 'all');
@@ -1738,7 +1762,7 @@
   function loop(now) {
     requestAnimationFrame(loop);
     if (REC) return;
-    if (playing) { const d = playD0 + (now - playT0) / 1000 * (DAYS / 25); setDay(d); if (d >= DAYS) playing = false; }
+    if (playing) { const d = playD0 + (now - playT0) / 1000 * (DAYS / 25); setDay(d); if (d >= DAYS) setPlaying(false); }
     if (model.tick) model.tick(now / 1000);
     controls.update();
     renderer.render(scene, camera);
