@@ -3399,3 +3399,13 @@ details[open] .michisuji-arrow { transform: rotate(180deg); }
 .m-gallery .m-g-kind{font-size:13.5px;font-weight:700;color:var(--muted);margin:0 0 4px}
 .m-gallery a{font-weight:700;line-height:1.6}
 @media (max-width:700px){.m-play{grid-template-columns:1fr;padding:12px}}
+/* トップの最上段（2026-12-12 オーナー指示）：橋の写真をやめ、4Dの施工ステップ動画（無音・ループ）を置く。押すと4Dへ。GIFより軽い（18秒で約0.5MB） */
+.m-hero-4d{position:relative;display:block;margin:0 0 18px;border-radius:14px;overflow:hidden;border:1px solid var(--line-strong);box-shadow:var(--shadow)}
+.m-hero-4d video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--paper-2)}
+.m-hero-play{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--brand);color:#fff;font-weight:700;font-size:16px;padding:10px 20px;border-radius:999px;box-shadow:var(--shadow);white-space:nowrap}
+.m-hero-4d:hover .m-hero-play{filter:brightness(1.12)}
+.m-hero-3d{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;list-style:none;margin:6px 0 4px;padding:0}
+.m-hero-3d a{display:block;border:1px solid var(--line-strong);border-radius:10px;overflow:hidden;background:var(--paper-2);text-decoration:none;color:var(--ink)}
+.m-hero-3d img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.m-hero-3d span{display:block;font-size:13.5px;font-weight:700;padding:6px 8px}
+@media (max-width:700px){.m-hero-4d{margin-bottom:12px;border-radius:12px}.m-hero-play{font-size:14px;padding:8px 14px;bottom:10px}.m-hero-3d{gap:6px}.m-hero-3d span{font-size:12px;padding:4px 6px}}

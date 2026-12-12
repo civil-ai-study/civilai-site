@@ -18,8 +18,8 @@
 <link rel="stylesheet" href="css/style.css">
 <!-- OGP画像・favicon・canonical・構造化データ（公開URL確定済み。変更時は tools/set_site_url.py を再実行） -->
 <meta property="og:url" content="https://civil-ai-study.github.io/civilai-site/">
-<meta property="og:image" content="https://civil-ai-study.github.io/civilai-site/images/og_bridge.jpg">
-<meta name="twitter:image" content="https://civil-ai-study.github.io/civilai-site/images/og_bridge.jpg">
+<meta property="og:image" content="https://civil-ai-study.github.io/civilai-site/images/hero_4d.jpg">
+<meta name="twitter:image" content="https://civil-ai-study.github.io/civilai-site/images/hero_4d.jpg">
 <link rel="canonical" href="https://civil-ai-study.github.io/civilai-site/">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="images/avatar_engineer.png">
@@ -96,7 +96,10 @@
 
         <!-- 見本 v2（初訪問ペルソナ3体の指摘を反映）：1画面目＝何のサイトか＋来た理由ごとの入口 -->
         <header class="m-hero">
-          <img class="m-hero-band" src="images/hero_bridge.jpg" width="1920" height="720" alt="夕焼けの川に架かる橋の建設現場。橋脚とクレーンを、AIが認識しているように水色の枠で囲んだ画像" fetchpriority="high">
+          <a class="m-hero-4d" href="4d/box/" aria-label="4D施工計画を触ってみる">
+            <video src="images/hero_4d.mp4" poster="images/hero_4d.jpg" width="960" height="540" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
+            <span class="m-hero-play">▶ 工程表を動かしてみる</span>
+          </a>
           <h1>図面をAIで3D・4Dに。触って確かめる。</h1>
           <p class="m-proof">普通のチャットAI（Claude・ChatGPT）と無料の3D CADで、土木の2次元図面から3Dモデル・数量・施工手順（4D）まで作れるようになりました。</p>
           <p class="m-sub">作ったものは、ブラウザで回せます。4Dは工程表の日を動かすと、3Dがその日の現場の姿になります。作り方は、すべてnoteの記事に書いています。</p>
@@ -104,6 +107,11 @@
             <a class="btn btn-primary" href="4d/box/">4D施工計画を触ってみる</a>
             <a class="btn btn-ghost" href="3d.html">3D・4Dの一覧を見る</a>
           </div>
+          <ul class="m-hero-3d" aria-label="図面から作った3D">
+            <li><a href="3d.html#gallery"><img src="figures/note71-anim_a2_zoom.gif" alt="配筋の干渉を3Dで見る図" loading="lazy"><span>配筋の干渉</span></a></li>
+            <li><a href="3d.html#gallery"><img src="figures/note64-anim_abutment_360.gif" alt="橋台の3Dモデルが回る図" loading="lazy"><span>橋台</span></a></li>
+            <li><a href="3d.html#gallery"><img src="figures/note66-anim_box_culvert_360.gif" alt="ボックスカルバートの3Dモデルが回る図" loading="lazy"><span>ボックスカルバート</span></a></li>
+          </ul>
         </header>
 
         <section class="sec sec--compact" id="zumen">
