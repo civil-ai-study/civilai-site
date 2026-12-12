@@ -26,6 +26,8 @@
   #flowc { position:fixed; right:12px; top:12px; width:270px; height:calc(100vh - var(--gh,270px) - 24px); max-height:600px; pointer-events:none; }
   #credit { position:fixed; left:12px; bottom:calc(var(--gh,270px) + 8px); max-width:calc(100vw - 310px); color:var(--sub); font-size:11px; background:var(--panel); padding:3px 8px; border-radius:6px; }
   #credit a { color:var(--acc); }
+  #credit { display:none; } #credit.show { display:block; }   /* 2026-12-12 オーナー「この文章を削除」：3Dを隠さないよう、ボタンで開く（PDL1.0 の出典記載は残す） */
+  button.small { font-size:12px; padding:5px 8px; color:var(--sub); }
   @media (max-width:760px){ #flowc{display:none;} #credit{max-width:calc(100vw - 24px);} #ctrl{max-width:calc(100vw - 24px);} }
   body.rec #flowc, body.rec #ctrl, body.rec #gantt, body.rec #credit { display:none; }
   body.rec #view { bottom:auto; }
@@ -39,7 +41,7 @@
 <canvas id="flowc"></canvas>
 <canvas id="gantt"></canvas>
 <div id="ctrl"><nav id="back" aria-label="サイト内の移動"><a href="../../">← civilAI トップ</a><a href="../../3d.html">3D・4Dを触る</a><a href="../box/">場所打ちの4D</a></nav><div style="display:none"><b id="ttl"></b><span id="stl"></span></div>
-  <div class="row"><button id="play" class="primary">▶ 着工から再生</button><button id="prev">◀ 前の作業</button><button id="next">次の作業 ▶</button></div>
+  <div class="row"><button id="play" class="primary">▶ 着工から再生</button><button id="prev">◀ 前の作業</button><button id="next">次の作業 ▶</button><button class="small" type="button" onclick="document.getElementById('credit').classList.toggle('show')">出典・解説</button></div>
 </div>
 <div id="credit">函渠の寸法は JIS 規格品の例（外形3400×2000・長さ2.0m・約11.9t）。配置は近畿農政局ウェブサイト（<a href="https://www.maff.go.jp/kinki/seibi/sekei/kouji_gyoumu/kouji_gyoumu.html" rel="noopener" target="_blank">工事・業務の発注図面</a>）の工事図面を加工して作成（<a href="https://www.digital.go.jp/resources/open_data/public_data_license_v1.0" rel="noopener" target="_blank">PDL1.0</a>。作成：civilAI（技術士））。翼壁・仮設・工期・機械は仮定 ／ <a href="https://note.com/civilai/n/n4ad06457ccbe" target="_blank" rel="noopener">解説（note）</a> ／ <a href="https://note.com/civilai/n/n42d846cb9a93" target="_blank" rel="noopener">作り方（note）</a> ／ <a href="https://civil-ai-study.github.io/civilai-site/3d.html">3D・4Dを触る</a> ／ <a href="https://civil-ai-study.github.io/civilai-site/">civilAI（技術士）</a></div>
 
