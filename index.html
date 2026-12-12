@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261212b">
+<link rel="stylesheet" href="css/style.css?v=20261212d">
 <!-- OGP画像・favicon・canonical・構造化データ（公開URL確定済み。変更時は tools/set_site_url.py を再実行） -->
 <meta property="og:url" content="https://civil-ai-study.github.io/civilai-site/">
 <meta property="og:image" content="https://civil-ai-study.github.io/civilai-site/images/hero_4d.jpg">
@@ -105,8 +105,9 @@
           <p class="m-sub">作ったものは、ブラウザで回せます。4Dは工程表の日を動かすと、3Dがその日の現場の姿になります。作り方は、すべてnoteの記事に書いています。</p>
           <div class="m-cta">
             <a class="btn btn-primary" href="4d/box/">4D施工計画を触ってみる</a>
-            <a class="btn btn-ghost" href="3d.html">3D・4Dを触る</a>
+            <a class="btn btn-ghost" href="#tejun">構造物ごとの施工手順</a>
           </div>
+          <p class="m-aside">AIの始め方・費用の話は<a href="#magazines">マガジンから選ぶ</a>へ。</p>
           <ul class="m-hero-3d" aria-label="図面から作った3D">
             <li><a href="3d.html#g-haikin"><img src="figures/note71-anim_a2_zoom.gif" alt="配筋の干渉を3Dで見る図" loading="lazy"><span>配筋の干渉</span></a></li>
             <li><a href="3d.html#g-abut"><img src="figures/note64-anim_abutment_360.gif" alt="橋台の3Dモデルが回る図" loading="lazy"><span>橋台</span></a></li>
@@ -114,138 +115,48 @@
           </ul>
         </header>
 
-        <section class="sec sec--compact" id="zumen">
-          <h2 class="m-h2">図面から3D・4D</h2>
-          <div class="m-play">
-            <a href="4d/box/"><img src="figures/note72-anim_4d.gif" width="640" height="360" alt="排水路のボックスカルバートの4D。工程が進むと、掘削・底版・壁・頂版の順に3Dが組み上がっていく" loading="lazy"></a>
-            <div>
-              <h3>4D施工計画｜工程表を動かすと3Dが進む</h3>
-              <p>現場打ちのボックスカルバートを、図面から3Dにして工程表と連動させました。スマホでも動きます。</p>
-              <div class="m-cta">
-                <a class="btn btn-primary" href="4d/box/">4Dで工程を動かす</a>
-                <a class="btn btn-ghost" href="box-culvert.html">施工手順の解説</a>
-                <a class="btn btn-ghost" href="https://note.com/civilai/n/n42d846cb9a93" target="_blank" rel="noopener">作り方（note）</a>
-              </div>
-            </div>
-          </div>
-          <p>読む順番の目安です（新しい順ではありません）。</p>
-          <ol class="m-list">
-            <li><a href="https://note.com/civilai/n/na3829b205c1c" target="_blank" rel="noopener">CADがAIで変わる。AIが操作し、描き始めた</a>（全体の流れ）</li>
-            <li><a href="https://note.com/civilai/n/n300fc18fa403" target="_blank" rel="noopener">図面から3Dモデルと動画まで｜技術士が擁壁の図面で試した</a></li>
-            <li><a href="https://note.com/civilai/n/ncf5a26f101a7" target="_blank" rel="noopener">2次元図面からAIで3D化｜体積と鉄筋表を自動で算出</a></li>
-            <li><a href="https://note.com/civilai/n/na665f9f2d7e0" target="_blank" rel="noopener">AIで数量計算、精度を上げる3つの頼み方</a>／<a href="https://note.com/civilai/n/nfb8bdf4dded7" target="_blank" rel="noopener">図面の照査、AIが7分でミス5件を発見</a></li>
-            <li><a href="https://note.com/civilai/n/nee888f54aeef" target="_blank" rel="noopener">AIで動く無料CAD｜現時点のおすすめはSolidCraft</a>／<a href="https://note.com/civilai/n/n2c029f0ae872" target="_blank" rel="noopener">図面PDFを3Dに｜描き直さず、数量も合致</a></li>
-            <li><a href="https://note.com/civilai/n/nec78e0502533" target="_blank" rel="noopener">配筋図PDFから生成AIで3D化、干渉まで自動抽出</a></li>
-            <li><a href="https://note.com/civilai/n/n42d846cb9a93" target="_blank" rel="noopener">4D施工計画｜工程表を動かすと3Dが進む</a></li>
-          </ol>
-          <p class="m-links"><a href="3d.html">回る3Dの一覧と、触れる4Dはこちら →</a></p>
-        </section>
-
-        <section class="sec sec--compact" id="kihon">
-          <h2 class="m-h2">AI導入の基本（会社で始めるなら）</h2>
-          <p>高額な建設特化AIを契約する前に、普通のAI（1人あたり月3000円程度）で足りるかを確かめる順番です。※料金は公式でご確認ください</p>
-        </section>
-
-        <section class="sec sec--compact" id="doors">
-          <h3 class="m-h3">どれに当てはまりますか</h3>
-          <div class="m-doors">
-            <a class="m-door" href="hajimete.html"><strong>AIを、まだ使ったことがない</strong><span>スマホで始める方法を読む →</span></a>
-            <a class="m-door" href="genba.html#art-tanomikata"><strong>現場の書類（日報・打合せ簿）を、AIに下書きさせたい</strong><span>AIへの頼み方を読む →</span></a>
-            <a class="m-door" href="keiei.html#art-vendor-truth"><strong>業者から、AIを勧められた（見積・提案）</strong><span>契約の前に確かめる3つのことを読む →</span></a>
-            <a class="m-door" href="ireteyoi.html"><strong>仕事の資料をAIに入れて、情報が漏れないか心配</strong><span>入れてよいもの・いけないものの早見表を見る →</span></a>
-          </div>
-        </section>
-
-        <!-- コンパクトな2問：選ぶと読む記事が1つ出る -->
-        <section class="sec sec--compact" id="start">
-          <h3 class="m-h3">当てはまるものがなければ、立場と会社の状況を選んでください。最初に読む記事を1つご案内します</h3>
-          <form class="m-quiz" id="mQuiz" onsubmit="return false">
-            <label>あなたの立場
-              <select name="who">
-                <option value="">選んでください</option>
-                <option value="shacho">社長・役員</option>
-                <option value="bucho">工事部長・管理職</option>
-                <option value="genba">現場の担当（施工管理・現場代理人）</option>
-                <option value="consul">建設コンサル・設計</option>
-                <option value="somu">総務・経理・事務</option>
-              </select>
-            </label>
-            <label>会社では、AIを
-              <select name="st">
-                <option value="">選んでください</option>
-                <option value="none">まだ誰も使っていない</option>
-                <option value="some">個人で使っている人がいる</option>
-                <option value="paid">会社で契約した</option>
-                <option value="idle">配ったが、使われていない</option>
-                <option value="unknown">分からない・まだ決まっていない</option>
-              </select>
-            </label>
-          </form>
-          <p class="m-result" id="mResult" aria-live="polite" hidden>あなたにおすすめの記事：<a id="mTitle" href="keiei.html#art-cases"></a></p>
-        </section>
-
-        <!-- 導入の順番：各段に主語と目的語 -->
-        <section class="sec" id="junban">
-          <h3 class="m-h3">会社にAIを入れる順番（最初の3か月）</h3>
-          <p>会社として進める順番です。社員全員に一度に配るのではなく、続けて使えた人から1人ずつ増やします。<strong>現場の方がひとりで今日からできるのは、最初の段（仕事以外のことで無料のAIを使ってみる）です。</strong></p>
-          <ol class="m-steps">
+        <!-- 2026-12-12 オーナー指示で再構成：トップは3D・4Dだけ。記事は note のマガジンの分類で見せる（見出し画像つき） -->
+        <section class="sec sec--compact" id="tejun">
+          <h2 class="m-h2">構造物ごとの施工手順</h2>
+          <p>工程ごとの作業と確認の要点を、図と3Dで示したページです（このサイトだけに置いています）。</p>
+          <ul class="m-gallery m-gallery--2">
             <li>
-              <p class="m-day">1〜2週目</p>
-              <h3>社長が声をかけた数人が、仕事以外のことで、無料のAI（Claude・ChatGPT など）を1〜2週間使ってみる</h3>
-              <p>献立や旅行の相談で十分です。仕事の資料は、この段階では入れません（無料のAIは、入れた内容が学習に使われる場合があるため）。</p>
-              <p class="m-links">読む記事：<a href="hajimete.html">AI、はじめの一歩</a></p>
+              <a href="box-culvert.html"><img src="images/box/step_kansei.jpg" width="960" height="540" alt="現場打ちボックスカルバートの完成時の3Dと工程表" loading="lazy"></a>
+              <div class="m-g-body"><p class="m-g-kind">10工程・4Dで工程を動かせる</p><a href="box-culvert.html">現場打ちボックスカルバートの施工手順</a></div>
             </li>
             <li>
-              <p class="m-day">3週目</p>
-              <h3>社長が、続けて使えた人の分だけ、会社で有料のアカウント（法人契約）を契約する</h3>
-              <p>1人あたり月3000円程度です。有料プラン（法人契約）にするのは、入れた内容がAIの学習に使われないようにするためです。※料金は公式でご確認ください</p>
-              <p class="m-links">読む記事：<a href="keiei.html#art-cost">生成AI、会社で月いくら？初月で回収できる理由</a></p>
-              <p class="m-links">申し込みの手順：<a href="keiei.html#art-sign-up">ClaudeとGeminiの法人プラン、申し込み手順｜AIを会社で使うと決めたら</a></p>
-              <p class="m-links">補助金を使うなら：国の補助金で、最初の2年分の費用の原則半分が出ます（<a href="keiei.html#art-ai-subsidy">生成AIの費用は、国の補助金で半分出ます｜申請は使う人の分だけ</a>）。</p>
+              <a href="lwall.html"><img src="images/lwall/step_10.jpg" width="960" height="540" alt="現場打ちL型擁壁の完成時の3D" loading="lazy"></a>
+              <div class="m-g-body"><p class="m-g-kind">10工程・3Dで施工ステップを進める</p><a href="lwall.html">現場打ちL型擁壁の施工手順</a></div>
             </li>
-            <li>
-              <p class="m-day">1か月目</p>
-              <h3>アカウントを渡された人が、AIに日報や打合せ簿の下書きを1つ頼む</h3>
-              <p>できた下書きのうち、数字と、根拠にした基準の名前は、頼んだ本人が元の資料で確かめます。</p>
-              <p class="m-links">読む記事：<a href="genba.html#art-tanomikata">AIへの頼み方｜答えの質は「最後の一言」で決まる</a></p>
-              <p class="m-links">AIの「基準どおりです」を受け取ったら：<a href="genba.html#art-ai-vs-engineer">AIの「基準どおりです」を、そのまま報告していませんか｜数字の目的と現場を見るのは、技術者</a></p>
-              <p class="m-links">書類を1本任せるなら：<a href="genba.html#art-sekokeikaku">施工計画書をAIで作成｜前の計画書を添付する頼み方と、人が直す3か所</a></p>
-              <p class="m-links">打つ手間を減らすなら：<a href="genba.html#art-voice-input">音声入力で、報告書も施工計画書も書く｜生成AIと組み合わせて、私は生産性が3倍になりました</a></p>
-              <p class="m-links">提出前の点検を任せるなら：<a href="genba.html#art-proofread">生コン・コンクリ・Co　㎥・m3・立米　国交省・国土交通省｜提出前の書類のバラバラをAIにそろえてもらう</a></p>
-              <p class="m-links">測量・測量設計の仕事に当てはめるなら：<a href="genba.html#art-survey">22年連続で減る測量業者｜人が増えない会社の、AIの使いどころ</a></p>
-              <p class="m-links">AIが出したファイルが「○○.md」で読めないとき、人に送るとき：<a href="genba.html#art-md-file">mdファイルの開き方｜AIを使うと増える理由と、メモ帳で表まで読める切り替え方</a></p>
-              <p class="m-links">会議の資料を、PowerPointにせずに作って配るなら：<a href="genba.html#art-html-share">表とグラフの会議資料は、PowerPoint不要｜Claudeのアーティファクトで作って、直して、配る</a></p>
-            </li>
-            <li>
-              <p class="m-day">2か月目</p>
-              <h3>使い続けた人が、隣の人に使い方を1つ見せる</h3>
-              <p>研修より、隣の人が実際に使う姿を見るほうが広まります。続けて使う人が出るたび、契約を1人分ずつ足します。</p>
-              <p class="m-links">読む記事：<a href="keiei.html#art-adoption">AIを配って1か月、触らなくなったのは半分でした</a></p>
-              <p class="m-links">経営層に見せるなら：<a href="keiei.html#art-exec-demo">経営層は、AIに反対していたのではない｜イメージが持てなかっただけだった</a></p>
-              <p class="m-links">大手の例：<a href="keiei.html#art-shimizu">清水建設も、最初は1000人で止まった｜大手がAIを広げた順番を、10人の会社でたどる</a></p>
-            </li>
-            <li>
-              <p class="m-day">3か月目</p>
-              <h3>使っている人が、よく頼む書き方をAIの設定に保存し、毎回同じ説明を書かずに済むようにする</h3>
-              <p>ベテランのやり方も保存しておけば、会社に残せます。</p>
-              <p class="m-links">読む記事：<a href="keiei.html#art-succession">技術継承にAIを使う順番｜「あの人しかわからない」を減らす</a></p>
-              <p class="m-links">会社の資料をAIに読ませるなら：<a href="keiei.html#art-shimizu-rag">清水建設の「社内基準AI」と同じことは、中小の建設会社でもできる｜仕組みを図で説明します</a></p>
-              <p class="m-links">図面から3Dモデル・数量・施工手順を作るなら：<a href="#zumen">図面から3D・4D</a>
-              <p class="m-links">営業に広げるなら：<a href="keiei.html#art-estimate-review">営業の仕事は、資料づくりではない｜県や市の予算は、AIに読ませる</a>／入札が近いなら：<a href="keiei.html#art-bid-results">入札結果の分析を、会社のAIで</a></p>
-              <p class="m-links">脱コンサルの報道をどう見るか：<a href="keiei.html#art-kawachinagano">建設コンサルタント不要？AIの時代へ｜自治体が数百万〜数千万円の委託を、AIで内製へ。あなたはどう見ますか</a></p>
-              <p class="m-links">漏洩のニュースでAIをやめかけたら：<a href="keiei.html#art-leak-ai-defense">漏洩が怖いから、AIをやめますか｜最近頻発している漏洩と、生成AIの活用は関係ない</a></p>
-            </li>
-          </ol>
-        </section>
-
-        <section class="sec sec--compact" id="hooks">
-          <h2 class="m-h2">よく読まれている3本</h2>
-          <ul class="m-top3">
-            <li><a href="https://note.com/civilai/n/na3829b205c1c" target="_blank" rel="noopener">CADがAIで変わる。AIが操作し、描き始めた</a><time datetime="2026-11-11">2026.11.11</time></li>
-            <li><a href="https://note.com/civilai/n/n42d846cb9a93" target="_blank" rel="noopener">4D施工計画｜工程表を動かすと3Dが進む</a><time datetime="2026-12-07">2026.12.07</time></li>
-            <li><a href="https://note.com/civilai/n/n7010a4d71d92" target="_blank" rel="noopener">SolidCraftのインストール手順｜AIで作図</a><time datetime="2026-11-27">2026.11.27</time></li>
           </ul>
-          <p>noteの閲覧数（直近28日）の多い順です。記事はすべて<a href="keiei.html#articles">経営者向け</a>と<a href="genba.html#articles">実務向け</a>のページにも並べています。</p>
+        </section>
+
+        <section class="sec sec--compact" id="zumen">
+          <h2 class="m-h2">図面から3D・4Dにした記録</h2>
+          <p>noteのマガジン「図面とCADのAI」から6本です。押すと、noteの記事が別のタブで開きます。</p>
+          <ul class="m-ec">
+            <li><a href="https://note.com/civilai/n/n42d846cb9a93" target="_blank" rel="noopener"><img src="images/eyecatch/n42d846cb9a93.jpg" width="640" height="335" alt="" loading="lazy"><span>4D施工計画｜工程表を動かすと3Dが進む</span></a></li>
+            <li><a href="https://note.com/civilai/n/nec78e0502533" target="_blank" rel="noopener"><img src="images/eyecatch/nec78e0502533.jpg" width="640" height="335" alt="" loading="lazy"><span>配筋図PDFから生成AIで3D化、干渉まで自動抽出</span></a></li>
+            <li><a href="https://note.com/civilai/n/n2c029f0ae872" target="_blank" rel="noopener"><img src="images/eyecatch/n2c029f0ae872.jpg" width="640" height="335" alt="" loading="lazy"><span>図面PDFを3Dに｜描き直さず、数量も合致</span></a></li>
+            <li><a href="https://note.com/civilai/n/ncf5a26f101a7" target="_blank" rel="noopener"><img src="images/eyecatch/ncf5a26f101a7.jpg" width="640" height="335" alt="" loading="lazy"><span>2次元図面からAIで3D化｜体積と鉄筋表を自動で算出</span></a></li>
+            <li><a href="https://note.com/civilai/n/nfb8bdf4dded7" target="_blank" rel="noopener"><img src="images/eyecatch/nfb8bdf4dded7.jpg" width="640" height="335" alt="" loading="lazy"><span>図面の照査、AIが7分でミス5件を発見</span></a></li>
+            <li><a href="https://note.com/civilai/n/na3829b205c1c" target="_blank" rel="noopener"><img src="images/eyecatch/na3829b205c1c.jpg" width="640" height="335" alt="" loading="lazy"><span>CADがAIで変わる。AIが操作し、描き始めた</span></a></li>
+          </ul>
+          <p class="m-links"><a href="3d.html">回る3Dの一覧（門型標識・ボックスカルバートなど） →</a></p>
+        </section>
+
+        <section class="sec sec--compact" id="magazines">
+          <h2 class="m-h2">マガジンから選ぶ</h2>
+          <p>noteの記事は、6つのマガジンに分けています。3D・4D以外の、AIの始め方・費用・現場の書類の話は、下の3つです。</p>
+          <ul class="m-mag">
+            <li><a href="https://note.com/civilai/m/m7d1b27b9ed8f" target="_blank" rel="noopener"><img src="images/magazine/m7d1b27b9ed8f.jpg" width="640" height="227" alt="" loading="lazy"><strong>図面とCADのAI</strong><span>3D・数量・CAD操作</span></a></li>
+            <li><a href="https://note.com/civilai/m/m0813c320b8fc" target="_blank" rel="noopener"><img src="images/magazine/m0813c320b8fc.jpg" width="640" height="227" alt="" loading="lazy"><strong>SolidCraft（3D CAD）×AIで土木の3D</strong><span>無料の3D CADの入れ方から作図まで</span></a></li>
+            <li><a href="https://note.com/civilai/m/m72a65b813e88" target="_blank" rel="noopener"><img src="images/magazine/m72a65b813e88.jpg" width="640" height="227" alt="" loading="lazy"><strong>建設のフィジカルAI</strong><span>自動で動く建設機械・ドローン</span></a></li>
+            <li><a href="https://note.com/civilai/m/mfca4eaa5fe30" target="_blank" rel="noopener"><img src="images/magazine/mfca4eaa5fe30.jpg" width="640" height="227" alt="" loading="lazy"><strong>経営者の判断</strong><span>費用・ルール・契約</span></a></li>
+            <li><a href="https://note.com/civilai/m/md8b4995799b6" target="_blank" rel="noopener"><img src="images/magazine/md8b4995799b6.jpg" width="640" height="227" alt="" loading="lazy"><strong>実務で使う</strong><span>日報・施工計画書・照査の手順と比較</span></a></li>
+            <li><a href="https://note.com/civilai/m/maa447487c60d" target="_blank" rel="noopener"><img src="images/magazine/maa447487c60d.jpg" width="640" height="227" alt="" loading="lazy"><strong>AI、はじめの一歩</strong><span>使ったことがない方へ</span></a></li>
+          </ul>
+          <p class="m-links">このサイトにも、読む順番をまとめたページがあります：<a href="keiei.html">経営者の方へ</a>／<a href="genba.html">実務で使う</a>／<a href="hajimete.html">AI、はじめの一歩</a></p>
         </section>
 
         <!-- ===== お知らせ・更新情報 ===== -->
@@ -263,14 +174,13 @@
                   <time class="news-date" datetime="2026-12-12">2026.12.12</time>
                   <span class="info-badge badge-new">NEW</span>
                 </div>
-                <p class="news-text">ホームページを「図面をAIで3D・4Dに」に作り替えました。<a href="3d.html">3D・4Dを触る</a>のページを新しく置きました。</p>
+                <p class="news-text">構造物ごとの施工手順のページ（<a href="box-culvert.html">ボックスカルバート</a>・<a href="lwall.html">L型擁壁</a>）を置き、トップを3D・4Dの内容に絞りました。AIの始め方は<a href="keiei.html">経営者の方へ</a>・<a href="genba.html">実務で使う</a>・<a href="hajimete.html">AI、はじめの一歩</a>のページにあります。</p>
               </div>
             </div>
             <div class="news-item">
               <div class="news-link">
                 <div class="news-meta">
                   <time class="news-date" datetime="2026-12-07">2026.12.07</time>
-                  <span class="info-badge badge-new">NEW</span>
                 </div>
                 <p class="news-text">「4D施工計画｜工程表を動かすと3Dが進む」を公開しました。</p>
               </div>
@@ -279,29 +189,9 @@
               <div class="news-link">
                 <div class="news-meta">
                   <time class="news-date" datetime="2026-12-07">2026.12.07</time>
-                  <span class="info-badge badge-new">NEW</span>
                 </div>
                 <p class="news-text">「配筋図PDFから生成AIで3D化、干渉まで自動抽出」を公開しました。</p>
               </div>
-            </div>
-            <div class="news-item">
-              <div class="news-link">
-                <div class="news-meta">
-                  <time class="news-date" datetime="2026-11-28">2026.11.28</time>
-                  <span class="info-badge badge-new">NEW</span>
-                </div>
-                <p class="news-text">「図面PDFを3Dに｜描き直さず、数量も合致」を公開しました。</p>
-              </div>
-            </div>
-            <div class="news-item">
-              <div class="news-link">
-                <div class="news-meta">
-                  <time class="news-date" datetime="2026-11-27">2026.11.27</time>
-                  <span class="info-badge badge-new">NEW</span>
-                </div>
-                <p class="news-text">「SolidCraftのインストール手順｜AIで作図」を公開しました。</p>
-              </div>
-            </div>
             </div>
           </div>
         </section>
@@ -342,10 +232,9 @@
         <div class="side-card side-toc">
           <p class="side-title">このサイトの全体像</p>
           <ul>
-            <li><a href="#zumen" class="toc-link">図面から3D・4D</a></li>
-            <li><a href="#kihon" class="toc-link">AI導入の基本</a></li>
-            <li><a href="#junban" class="toc-link">会社にAIを入れる順番</a></li>
-            <li><a href="#hooks" class="toc-link">よく読まれている3本</a></li>
+            <li><a href="#tejun" class="toc-link">構造物ごとの施工手順</a></li>
+            <li><a href="#zumen" class="toc-link">図面から3D・4Dにした記録</a></li>
+            <li><a href="#magazines" class="toc-link">マガジンから選ぶ</a></li>
             <li><a href="#news" class="toc-link">お知らせ</a></li>
             <li><a href="#about" class="toc-link">書いている人</a></li>
             <li><a href="#contact" class="toc-link">お問い合わせ</a></li>
@@ -392,7 +281,7 @@
       </div>
     </div>
     <nav class="foot-links" aria-label="サイト内のページ">
-      <a href="index.html">トップ</a><a href="3d.html">3D・4Dを触る</a><a href="box-culvert.html">ボックスカルバートの施工手順</a><a href="4d/box/">4Dで工程を動かす</a><a href="keiei.html">経営者の方へ</a><a href="genba.html">実務で使う</a><a href="sekou.html">施工書類の頼み方</a><a href="ireteyoi.html">AIに入れてよいもの</a><a href="hajimete.html">AI、はじめの一歩</a><a href="shiryo.html">資料</a>
+      <a href="index.html">トップ</a><a href="3d.html">3D・4Dを触る</a><a href="box-culvert.html">ボックスカルバートの施工手順</a><a href="lwall.html">L型擁壁の施工手順</a><a href="4d/box/">4Dで工程を動かす</a><a href="keiei.html">経営者の方へ</a><a href="genba.html">実務で使う</a><a href="sekou.html">施工書類の頼み方</a><a href="ireteyoi.html">AIに入れてよいもの</a><a href="hajimete.html">AI、はじめの一歩</a><a href="shiryo.html">資料</a>
     </nav>
     <div class="foot-bottom">
       ※本サイトの情報は作成時点のものです。料金・仕様・上限は各社が随時変更します。ご利用・ご契約の前に、公式情報で最新内容をご確認ください。<br>
@@ -401,28 +290,6 @@
   </div>
 </footer>
 
-<script>
-(function(){
-  var A={cases:['keiei.html#art-cases','建設業のAI活用事例｜中小が最初に変える1業務と始め方'],
-    first:['hajimete.html','AI、はじめの一歩（スマホで始める方法）'],
-    somu:['keiei.html#art-rules','「この施工計画書、AIに入れて大丈夫？」｜会社が契約したAIなら、そのまま入ります'],
-    mlit:['keiei.html#art-mlit','受託業務で生成AIを使っていい？国土交通省の特記仕様書と、発注者への説明'],
-    cost:['keiei.html#art-cost','生成AI、会社で月いくら？初月で回収できる理由'],
-    rules:['keiei.html#art-rules','「この施工計画書、AIに入れて大丈夫？」｜会社が契約したAIなら、そのまま入ります'],
-    adoption:['keiei.html#art-adoption','AIを配って1か月、触らなくなったのは半分でした'],
-    tanomi:['genba.html#art-tanomikata','AIへの頼み方｜答えの質は「最後の一言」で決まる'],
-    minutes:['genba.html#art-minutes','打合せメモが5分で議事録に｜AIに任せる手順と、人が直す3点'],
-    tashika:['genba.html#art-tashikamekata','AIの答えは、どこまで信じていいか｜確かめる3か所']};
-  var T={none:{shacho:'cases',bucho:'cases',genba:'tanomi',consul:'mlit'},
-    some:{shacho:'cost',bucho:'rules',genba:'rules',consul:'rules'},
-    paid:{shacho:'adoption',bucho:'tashika',genba:'minutes',consul:'tashika'},
-    idle:{shacho:'adoption',bucho:'adoption',genba:'tanomi',consul:'adoption'},
-    unknown:{shacho:'cases',bucho:'rules',genba:'first',consul:'rules'}};
-  var f=document.getElementById('mQuiz'),t=document.getElementById('mTitle');
-  function up(){var w=f.who.value,st=f.st.value,box=document.getElementById('mResult');if(!w||!st){box.hidden=true;return;}var r=A[w==='somu'?(st==='none'||st==='some'?'cost':'somu'):T[st][w]];t.href=r[0];t.textContent=r[1];box.hidden=false;}
-  f.addEventListener('change',up);up();
-})();
-</script>
 <script src="js/main.js?v=20261212" defer></script>
 </body>
 </html>
