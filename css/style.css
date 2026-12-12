@@ -3416,3 +3416,7 @@ details[open] .michisuji-arrow { transform: rotate(180deg); }
 .m-fig figcaption{font-size:13.5px;color:var(--muted);margin-top:4px;line-height:1.6}
 .m-steps-table td:nth-child(n+2){text-align:left;font-weight:500;min-width:0}
 .m-steps-table td:first-child,.m-steps-table td:last-child{text-align:center;white-space:nowrap}
+/* フッターのサイト内リンク（2026-12-12。行き止まりを無くす） */
+.foot-links{display:flex;flex-wrap:wrap;gap:6px 16px;margin:14px 0 10px;padding-top:12px;border-top:1px solid var(--line-strong);font-size:13.5px}
+.foot-links a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.m-gallery li{scroll-margin-top:72px}

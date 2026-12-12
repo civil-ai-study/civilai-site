@@ -29,6 +29,9 @@
   #help { position:fixed; left:12px; top:12px; color:var(--sub); font-size:12px; background:var(--panel); padding:4px 8px; border-radius:6px; }
   #flowc { position:fixed; right:12px; top:12px; width:260px; height:calc(100vh - var(--gh,250px) - 24px); max-height:560px; pointer-events:none; }
   #help { max-width:calc(100vw - 310px); box-sizing:border-box; }
+  #back { display:flex; flex-wrap:wrap; gap:4px 6px; margin:0 0 6px; }
+  #back a { display:inline-block; padding:4px 10px; border:1px solid var(--acc); border-radius:999px; color:var(--acc); text-decoration:none; font-size:13px; font-weight:700; background:#fff; }
+  #back a:first-child { background:var(--acc); color:#fff; }
   #help b { display:block; color:var(--ink); font-size:14px; margin-bottom:2px; }
   #credit { position:fixed; left:12px; bottom:calc(var(--gh,250px) + 8px); max-width:calc(100vw - 300px); color:var(--sub); font-size:11px; background:var(--panel); padding:3px 8px; border-radius:6px; }
   #credit a { color:var(--acc); }
@@ -41,8 +44,8 @@
 <div id="view"></div>
 <canvas id="flowc"></canvas>
 <canvas id="gantt"></canvas>
-<div id="help"><b>4D施工計画｜排水路ボックス（3D＋工程表）</b>下の工程表をドラッグすると、3Dがその日の姿になります ／ 左ドラッグ：回転 ／ 右ドラッグ：移動 ／ ホイール：拡大縮小</div>
-<div id="credit">出典：近畿農政局ウェブサイト（<a href="https://www.maff.go.jp/kinki/seibi/sekei/kouji_gyoumu/kouji_gyoumu.html" rel="noopener" target="_blank">工事・業務の発注図面</a>）の工事図面を加工して作成（<a href="https://www.digital.go.jp/resources/open_data/public_data_license_v1.0" rel="noopener" target="_blank">PDL1.0</a>。作成：civilAI（技術士））。翼壁・仮設・工期は仮定 ／ <a href="https://civil-ai-study.github.io/civilai-site/box-culvert.html">施工手順の解説</a> ／ <a href="https://note.com/civilai/n/n42d846cb9a93" target="_blank" rel="noopener">作り方の記事</a> ／ <a href="https://civil-ai-study.github.io/civilai-site/3d.html">ほかの3D・4D</a> ／ <a href="https://civil-ai-study.github.io/civilai-site/">civilAI（技術士）</a></div>
+<div id="help"><nav id="back" aria-label="サイト内の移動"><a href="../../">← civilAI トップ</a><a href="../../box-culvert.html">施工手順の解説</a><a href="../../3d.html">3D・4Dを触る</a></nav><b>4D施工計画｜排水路ボックス（3D＋工程表）</b>下の工程表を左右になぞる（ドラッグする）と、3Dがその日の姿になります ／ 回転：1本指・左ドラッグ ／ 拡大：2本指・ホイール ／ 移動：2本指・右ドラッグ</div>
+<div id="credit">出典：近畿農政局ウェブサイト（<a href="https://www.maff.go.jp/kinki/seibi/sekei/kouji_gyoumu/kouji_gyoumu.html" rel="noopener" target="_blank">工事・業務の発注図面</a>）の工事図面を加工して作成（<a href="https://www.digital.go.jp/resources/open_data/public_data_license_v1.0" rel="noopener" target="_blank">PDL1.0</a>。作成：civilAI（技術士））。翼壁・仮設・工期は仮定 ／ <a href="https://civil-ai-study.github.io/civilai-site/box-culvert.html">施工手順の解説</a> ／ <a href="https://note.com/civilai/n/n42d846cb9a93" target="_blank" rel="noopener">作り方（note）</a> ／ <a href="https://civil-ai-study.github.io/civilai-site/3d.html">3D・4Dを触る</a> ／ <a href="https://civil-ai-study.github.io/civilai-site/">civilAI（技術士）</a></div>
 
 <script>/* lib/three.min.js */
 /**
@@ -1178,7 +1181,7 @@
 
   const META = {
     title: '4D施工計画｜排水路ボックス（3D＋工程表）',
-    subtitle: '場所打ちボックスカルバート ／ 外形 3.4m×2.1m ／ 延長 10m ／ 工期 90日',
+    subtitle: '現場打ちボックスカルバート ／ 外形 3.4m×2.1m ／ 延長 10m ／ 工期 90日',
     panelSub: '現場打ボックスカルバート（排水路の横断）',
     footnote: '※ 切り回し・掘削・型枠・埋戻しは標準的な施工を仮定',
     facts: [['ボックスのコンクリート', '約25 m³（延長10m）'], ['鉄筋', 'D13 間隔250'], ['切り回し', 'コルゲートパイプ φ1000（仮定）']],
