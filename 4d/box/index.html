@@ -1165,6 +1165,638 @@
 } )();
 
 </script>
+<script>/* ../precast-box/machines.js */
+// 施工機械と車両の3D模型（単位 m。前＝+x、上＝+y、右＝+z）
+// 寸法の目安：油圧ショベル＝0.45m³級の後方超小旋回型（メーカー公表の主要諸元：全長7,260・全幅2,490・全高2,850・クローラ全長3,605・
+//   クローラ中心距離1,990・シュー幅500・後端旋回半径1,480・ブーム4.6m・アーム2.5m）。そのほかは代表的な機種の寸法の目安
+//   10tダンプ 全長7.65×全幅2.49×全高3.1／大型生コン車 7.9×2.49×3.7／ブーム式ポンプ車（26m級）9.46×2.49×3.50（メーカーの設置寸法図）／25tラフテレーンクレーン 全幅2.62・ホイールベース3.65
+//   ／タンデムローラ 2.65×1.3×2.6／アスファルトフィニッシャ 5.0×1.9×2.4／乗用車 4.7×1.8×1.45
+(function () {
+  const T = THREE;
+  const cache = {};
+  function mat(hex, rough = 0.55, metal = 0.1, key) {
+    const k = key || hex + '_' + rough + '_' + metal;
+    if (cache[k]) return cache[k];
+    const m = new T.MeshStandardMaterial({ roughness: rough, metalness: metal });
+    m.color.set(hex).convertSRGBToLinear();
+    return (cache[k] = m);
+  }
+  const P = {
+    yellow: () => mat(0xf0b323, 0.45, 0.15), yellowDk: () => mat(0xc98f12, 0.5, 0.15),
+    dark: () => mat(0x2c2e31, 0.7, 0.2), black: () => mat(0x18191b, 0.85, 0.05), rubber: () => mat(0x1c1c1e, 0.92, 0),
+    steel: () => mat(0x8e959c, 0.45, 0.6), chrome: () => mat(0xe2e6ea, 0.2, 0.9), grey: () => mat(0x6d7276, 0.6, 0.2),
+    glass: () => mat(0x2a3a46, 0.08, 0.75), white: () => mat(0xf2f2ee, 0.4, 0.1), silver: () => mat(0xb9c0c6, 0.35, 0.55),
+    rim: () => mat(0xd6d9dc, 0.35, 0.5), light: () => mat(0xfff6d8, 0.3, 0.1), red: () => mat(0xb3261e, 0.5, 0.1),
+    soil: () => mat(0x7a5c3e, 1, 0), plywood: () => mat(0xd2a66b, 0.85, 0), rebar: () => mat(0xa0522d, 0.7, 0.2),
+    asph: () => mat(0x2f3033, 0.95, 0),
+  };
+  const grp = () => new T.Group();
+  function mesh(geo, m, parent, x = 0, y = 0, z = 0) { const o = new T.Mesh(geo, m); o.position.set(x, y, z); if (parent) parent.add(o); return o; }
+
+  // 角の丸い箱（中心が原点）
+  function rbox(w, h, d, r = 0.04) {
+    r = Math.max(0.002, Math.min(r, w / 2 - 0.002, h / 2 - 0.002, d / 2 - 0.002));
+    const s = new T.Shape(), a = w / 2 - r, b = h / 2 - r, c = Math.min(a, b) * 0.4;
+    s.moveTo(-a + c, -b); s.lineTo(a - c, -b); s.quadraticCurveTo(a, -b, a, -b + c); s.lineTo(a, b - c); s.quadraticCurveTo(a, b, a - c, b);
+    s.lineTo(-a + c, b); s.quadraticCurveTo(-a, b, -a, b - c); s.lineTo(-a, -b + c); s.quadraticCurveTo(-a, -b, -a + c, -b);
+    const g = new T.ExtrudeGeometry(s, { depth: Math.max(0.001, d - 2 * r), bevelEnabled: true, bevelThickness: r, bevelSize: r, bevelSegments: 3, curveSegments: 4 });
+    g.translate(0, 0, -(d - 2 * r) / 2); return g;
+  }
+  // 側面の形（x,y の多角形）を幅 d で押し出す（中心が z=0）。角を少し丸める
+  function prof(pts, d, bev = 0.025) {
+    const s = new T.Shape(); s.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(p => s.lineTo(p[0], p[1]));
+    const g = new T.ExtrudeGeometry(s, { depth: Math.max(0.001, d - 2 * bev), bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelSegments: 2 });
+    g.translate(0, 0, -(d - 2 * bev) / 2); return g;
+  }
+  // 平面の形（x,z の多角形）を高さ h に立てる（底が y=0）
+  function plan(pts, h, bev = 0.03) {
+    const s = new T.Shape(); s.moveTo(pts[0][0], -pts[0][1]); pts.slice(1).forEach(p => s.lineTo(p[0], -p[1]));
+    const g = new T.ExtrudeGeometry(s, { depth: Math.max(0.001, h - 2 * bev), bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelSegments: 2, curveSegments: 16 });
+    g.rotateX(-Math.PI / 2); g.translate(0, bev, 0); return g;
+  }
+  const cylZ = (r, w, n = 20) => { const g = new T.CylinderGeometry(r, r, w, n); g.rotateX(Math.PI / 2); return g; };
+  const cylX = (r, w, n = 16) => { const g = new T.CylinderGeometry(r, r, w, n); g.rotateZ(Math.PI / 2); return g; };
+  function bar(parent, A, B, r, m, n = 8) {   // 2点を結ぶ丸棒
+    const a = new T.Vector3(...A), b = new T.Vector3(...B);
+    const o = mesh(new T.CylinderGeometry(r, r, a.distanceTo(b), n), m, parent);
+    o.position.copy(a).add(b).multiplyScalar(0.5); o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), b.clone().sub(a).normalize()); return o;
+  }
+
+  // タイヤ（軸は z）。ゴムの断面を回して作り、ホイールとハブを付ける
+  function wheel(R, Wd, rimM, dual = false) {
+    const g = grp(), ri = R * 0.6, c = Math.min(Wd * 0.28, (R - ri) * 0.45), pts = [];
+    pts.push(new T.Vector2(ri, -Wd / 2));
+    for (let i = 0; i <= 4; i++) { const a = -Math.PI / 2 + (i / 4) * Math.PI / 2; pts.push(new T.Vector2(R - c + c * Math.cos(a), -Wd / 2 + c + c * Math.sin(a))); }
+    for (let i = 0; i <= 4; i++) { const a = (i / 4) * Math.PI / 2; pts.push(new T.Vector2(R - c + c * Math.cos(a), Wd / 2 - c + c * Math.sin(a))); }
+    pts.push(new T.Vector2(ri, Wd / 2));
+    const tg = new T.LatheGeometry(pts, 30); tg.rotateX(Math.PI / 2);
+    const tire = mesh(tg, P.rubber(), g);
+    for (let i = 0; i < 18; i++) {   // 溝（トレッド）
+      const a = (i / 18) * Math.PI * 2, t = mesh(new T.BoxGeometry(0.035, 0.012, Wd * 0.82), P.black(), g, (R + 0.002) * Math.cos(a), (R + 0.002) * Math.sin(a), 0);
+      t.rotation.z = a + Math.PI / 2;
+    }
+    mesh(cylZ(ri * 0.98, Wd * 0.8, 24), rimM || P.rim(), g);
+    mesh(cylZ(ri * 0.35, Wd * 0.86, 12), P.grey(), g);
+    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; mesh(cylZ(0.022, Wd * 0.9, 6), P.dark(), g, ri * 0.55 * Math.cos(a), ri * 0.55 * Math.sin(a), 0); }
+    if (dual) { const g2 = grp(); g2.add(g); const c2 = g.clone(); c2.position.z = -Wd * 1.05; g.position.z = Wd * 0.0; g2.add(c2); return g2; }
+    tire.userData.tire = true; return g;
+  }
+
+  // クローラ（履帯）。前後方向 x、幅 z
+  function crawler(Lc, Hc, Ws) {
+    const g = grp(), R = Hc / 2, a = Lc / 2 - R, t = 0.07;
+    const s = new T.Shape(); s.moveTo(-a, -R); s.lineTo(a, -R); s.absarc(a, 0, R, -Math.PI / 2, Math.PI / 2, false); s.lineTo(-a, R); s.absarc(-a, 0, R, Math.PI / 2, Math.PI * 1.5, false);
+    const h = new T.Path(); const r2 = R - t; h.moveTo(-a, -r2); h.absarc(-a, 0, r2, Math.PI * 1.5, Math.PI / 2, true); h.lineTo(a, r2); h.absarc(a, 0, r2, Math.PI / 2, -Math.PI / 2, true); h.lineTo(-a, -r2); s.holes.push(h);
+    const bg = new T.ExtrudeGeometry(s, { depth: Ws - 0.02, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.008, bevelSegments: 1, curveSegments: 20 }); bg.translate(0, 0, -(Ws - 0.02) / 2);
+    mesh(bg, P.dark(), g);
+    const per = 4 * a + 2 * Math.PI * R, n = Math.round(per / 0.165);   // 履板の山（グローサ）
+    for (let i = 0; i < n; i++) {
+      let u = (i / n) * per, x, y, ang;
+      if (u < 2 * a) { x = -a + u; y = -R; ang = 0; }
+      else if ((u -= 2 * a) < Math.PI * R) { ang = u / R; x = a + R * Math.sin(ang); y = -R * Math.cos(ang); }
+      else if ((u -= Math.PI * R) < 2 * a) { x = a - u; y = R; ang = Math.PI; }
+      else { u -= 2 * a; ang = Math.PI + u / R; x = -a + R * Math.sin(ang); y = -R * Math.cos(ang); }
+      const o = mesh(new T.BoxGeometry(0.05, 0.03, Ws), P.black(), g, x - Math.sin(ang) * -0.012, y - Math.cos(ang) * 0.012, 0); o.rotation.z = ang;
+    }
+    mesh(rbox(2 * a, Hc * 0.5, Ws * 0.7, 0.04), P.grey(), g, 0, 0.02, 0);   // トラックフレーム
+    mesh(cylZ(R - 0.07, Ws * 0.75, 18), P.steel(), g, -a, 0, 0);          // 起動輪
+    mesh(cylZ(R - 0.08, Ws * 0.75, 18), P.steel(), g, a, 0, 0);           // 遊動輪
+    for (let i = 1; i < 5; i++) mesh(cylZ(0.09, Ws * 0.6, 12), P.steel(), g, -a + (2 * a) * i / 5, -R + t + 0.09, 0);
+    return g;
+  }
+
+  // 油圧シリンダ（2点の間を毎回張り直す）
+  function hcyl(parent, r, barrelM) {
+    const g = grp(); parent.add(g);
+    const barrel = mesh(new T.CylinderGeometry(r, r, 1, 14), barrelM, g), rod = mesh(new T.CylinderGeometry(r * 0.5, r * 0.5, 1, 10), P.chrome(), g);
+    g.userData = { barrel, rod }; return g;
+  }
+  const _a = new T.Vector3(), _b = new T.Vector3(), _up = new T.Vector3(0, 1, 0);
+  function setCyl(c, fa, A, fb, B) {   // fa の A 点 と fb の B 点を結ぶ
+    _a.set(...A); fa.localToWorld(_a); c.parent.worldToLocal(_a);
+    _b.set(...B); fb.localToWorld(_b); c.parent.worldToLocal(_b);
+    const d = _a.distanceTo(_b); c.position.copy(_a); c.quaternion.setFromUnitVectors(_up, _b.sub(_a).normalize());
+    const { barrel, rod } = c.userData; barrel.scale.y = d * 0.62; barrel.position.y = d * 0.31; rod.scale.y = d * 0.5; rod.position.y = d * 0.75;
+  }
+  // 2本の腕で目標点に届かせる角度（ひじは上）
+  function ik2(L1, L2, x, y) {
+    let d = Math.hypot(x, y); d = Math.max(Math.abs(L1 - L2) + 0.02, Math.min(L1 + L2 - 0.02, d));
+    const phi = Math.atan2(y, x), al = Math.acos((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)), ga = Math.acos((L1 * L1 + L2 * L2 - d * d) / (2 * L1 * L2));
+    return [phi + al, -(Math.PI - ga)];
+  }
+
+  // 運転席（キャブ）：下の外板＋ガラス＋柱＋屋根
+  function cabin(parent, x0, x1, y0, y1, z0, z1, paint, frontSlant = 0.1) {
+    const g = grp(); parent.add(g);
+    const yb = y0 + (y1 - y0) * 0.33, w = z1 - z0, zc = (z0 + z1) / 2;
+    mesh(rbox(x1 - x0, yb - y0, w, 0.04), paint, g, (x0 + x1) / 2, (y0 + yb) / 2, zc);
+    const gl = mesh(prof([[x0 + 0.03, yb], [x1 - 0.03, yb], [x1 - 0.03 - frontSlant, y1 - 0.06], [x0 + 0.03, y1 - 0.06]], w - 0.03, 0.01), P.glass(), g); gl.position.z = zc;
+    mesh(rbox(x1 - x0 - frontSlant + 0.04, 0.07, w + 0.02, 0.025), paint, g, (x0 + x1 - frontSlant) / 2, y1 - 0.035, zc);
+    [[x0 + 0.03, 0], [x1 - 0.03, frontSlant]].forEach(([x, sl]) => [z0 + 0.03, z1 - 0.03].forEach(z => bar(g, [x, yb, z], [x - sl, y1 - 0.06, z], 0.03, paint, 6)));
+    bar(g, [(x0 + x1) / 2 - 0.1, yb, z0 + 0.012], [(x0 + x1) / 2 - 0.1, y1 - 0.06, z0 + 0.012], 0.018, paint, 6);
+    return g;
+  }
+
+  // ===== 油圧ショベル（0.45m³級・後方超小旋回）=====
+  function excavator() {
+    const root = grp();
+    [-1, 1].forEach(s => { const c = crawler(3.605, 0.74, 0.5); c.position.set(0, 0.37, s * 0.995); root.add(c); });
+    mesh(rbox(1.5, 0.36, 1.6, 0.05), P.dark(), root, 0, 0.52, 0);
+    mesh(new T.CylinderGeometry(0.72, 0.72, 0.12, 28), P.dark(), root, 0, 0.76, 0);
+    const up = grp(); up.position.y = 0.82; root.add(up);
+    // 上部旋回体：後ろは半径1.45の円（後端旋回半径1,480）、前は幅2.45
+    const arcPts = (r, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [r * Math.cos(a), r * Math.sin(a)]; });
+    const zr = 1.2, xr = -Math.sqrt(1.45 * 1.45 - zr * zr), aR = Math.atan2(zr, xr);
+    const deckPts = [[1.3, -zr], [1.3, zr], ...arcPts(1.45, aR, Math.PI * 2 - aR, 20).map(([x, z]) => [x, z])];
+    mesh(plan(deckPts, 0.2, 0.03), P.dark(), up);
+    const housePts = [[0.05, zr], ...arcPts(1.42, aR, Math.PI * 2 - aR, 20), [0.05, -zr]].map(([x, z]) => [x, z]);
+    const house = mesh(plan(housePts.map(([x, z]) => [Math.min(x, 0.05), z]), 0.95, 0.09), P.yellow(), up); house.position.y = 0.2;
+    mesh(plan([[0.05, 0.3], [1.28, 0.3], [1.28, 1.18], [0.05, 1.18]], 0.62, 0.06), P.yellow(), up).position.y = 0.2;   // 右前の工具箱
+    for (let i = 0; i < 6; i++) mesh(new T.BoxGeometry(0.5, 0.025, 0.02), P.dark(), up, -0.55, 0.45 + i * 0.09, 1.215);   // 側面のガラリ
+    bar(up, [-0.6, 1.15, 0.7], [-0.6, 1.42, 0.7], 0.05, P.dark(), 10);   // 排気管
+    [[-1.0, 0.3], [0.0, 1.05]].forEach(([x0, x1]) => { bar(up, [x0, 1.15, 1.05], [x0, 1.4, 1.05], 0.018, P.yellowDk(), 6); });
+    bar(up, [-1.0, 1.4, 1.05], [0.0, 1.4, 1.05], 0.018, P.yellowDk(), 6);   // 手すり
+    cabin(up, -0.3, 1.25, 0.2, 1.78, -1.2, -0.25, P.yellow(), 0.12);
+    mesh(new T.CylinderGeometry(0.06, 0.07, 0.12, 12), mat(0xff8a1c, 0.4, 0.1), up, 0.2, 1.84, -0.8);   // 回転灯（全高2,850）
+    // ブーム（フート x=0.9, 高さ 0.62。ピン間 4.6m で途中が上に曲がる）
+    const bm = grp(); bm.position.set(0.95, 0.62, 0.15); up.add(bm);
+    mesh(prof([[-0.25, -0.22], [0.3, -0.28], [2.3, 0.3], [4.6, -0.14], [4.75, 0.08], [4.55, 0.22], [2.45, 0.78], [0.2, 0.28], [-0.25, 0.18]], 0.42, 0.04), P.yellow(), bm);
+    mesh(cylZ(0.1, 0.5), P.steel(), bm); mesh(cylZ(0.09, 0.5), P.steel(), bm, 4.6, 0, 0);
+    const ar = grp(); ar.position.set(4.6, 0, 0); bm.add(ar);
+    mesh(prof([[-0.6, 0.05], [-0.45, 0.38], [0.35, 0.25], [2.5, 0.1], [2.58, -0.06], [2.45, -0.12], [0.3, -0.2], [-0.45, -0.16]], 0.32, 0.03), P.yellow(), ar);
+    mesh(cylZ(0.07, 0.42), P.steel(), ar, 2.5, 0, 0);
+    const bk = grp(); bk.position.set(2.5, 0, 0); ar.add(bk);
+    // バケット：背板は機械と反対側、口と爪は機械側（バックホウは手前へ引き寄せて掘る）。中が見えるよう側板＋背板で作る
+    const BK = [[-0.05, 0.06], [0.2, -0.1], [0.3, -0.52], [0.14, -0.9], [-0.36, -1.05]];
+    [-1, 1].forEach(s => mesh(prof([...BK, [-0.42, -0.95], [-0.2, -0.6], [-0.2, -0.2], [-0.12, 0.08]], 0.035, 0.01), P.yellowDk(), bk, 0, 0, s * 0.4));
+    for (let i = 0; i < BK.length - 1; i++) {   // 背板（曲面を板でつなぐ）
+      const [a, b] = [BK[i], BK[i + 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const pl = mesh(new T.BoxGeometry(L + 0.04, 0.04, 0.83), P.yellowDk(), bk, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0); pl.rotation.z = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    }
+    mesh(rbox(0.3, 0.22, 0.5, 0.04), P.yellowDk(), bk, 0.05, 0.0, 0);   // ピンの受け（ブラケット）
+    mesh(new T.BoxGeometry(0.1, 0.03, 0.83), P.dark(), bk, -0.38, -1.06, 0).rotation.z = Math.atan2(-0.15, -0.5);   // 刃先
+    for (let i = 0; i < 4; i++) { const t = mesh(new T.ConeGeometry(0.045, 0.17, 6), P.dark(), bk, -0.47, -1.08, -0.3 + i * 0.2); t.rotation.z = 1.85; }   // 爪は機械側を向く
+    const soil = mesh(new T.IcosahedronGeometry(0.33, 1), P.soil(), bk, 0.0, -0.6, 0); soil.scale.set(1.0, 0.6, 1.15); soil.visible = false;
+    const hook = mesh(new T.TorusGeometry(0.06, 0.018, 6, 12, Math.PI * 1.5), P.steel(), bk, -0.05, -0.15, 0);   // つり具
+    hook.visible = false;
+    const cB = hcyl(up, 0.085, P.yellowDk()), cA = hcyl(bm, 0.075, P.yellowDk()), cK = hcyl(ar, 0.065, P.yellowDk());
+    root.userData = {
+      up, bm, ar, bk, soil, hook,
+      pose(swing, bmA, arA, bkA) {
+        up.rotation.y = swing; bm.rotation.z = bmA; ar.rotation.z = arA; bk.rotation.z = bkA;
+        root.updateMatrixWorld(true);
+        setCyl(cB, up, [1.35, 0.35, 0.15], bm, [1.9, 0.05, 0]);
+        setCyl(cA, bm, [2.4, 0.86, 0], ar, [-0.5, 0.3, 0]);
+        setCyl(cK, ar, [0.35, 0.3, 0], bk, [0.15, 0.08, 0]);
+      },
+      // 旋回中心から見た水平距離 r・高さ h（旋回体の床が基準）にバケットのピンを置き、バケットの向き wb（ワールド）にする
+      reach(swing, r, h, wb) {
+        const [a1, a2] = ik2(4.6, 2.5, r - 0.95, h - 0.62);
+        this.pose(swing, a1, a2, wb - a1 - a2);
+      },
+    };
+    return root;
+  }
+
+  // ===== トラックの車台（キャブオーバー・右ハンドル）=====
+  function truckBase(o) {
+    const root = grp(), Lh = o.L / 2, W = o.W, R = o.R || 0.52;
+    const cx0 = Lh - o.cabL, cab = grp(); root.add(cab);
+    // キャブ：横から見た形を押し出す
+    mesh(prof([[cx0, 0.95], [Lh - 0.05, 0.95], [Lh, 1.25], [Lh - 0.04, 1.75], [Lh - 0.14, o.cabH - 0.12], [Lh - 0.3, o.cabH], [cx0 + 0.05, o.cabH], [cx0, o.cabH - 0.1]], W - 0.04, 0.07), o.paint, cab);
+    const ws = mesh(new T.PlaneGeometry(W - 0.32, o.cabH - 1.95), P.glass(), cab); ws.position.set(Lh - 0.06, (1.85 + o.cabH - 0.15) / 2, 0); ws.rotation.y = Math.PI / 2; ws.rotation.x = 0; ws.rotateX(0); ws.rotateOnAxis(new T.Vector3(1, 0, 0), 0); ws.rotation.z = 0.12;
+    [-1, 1].forEach(s => { const sw = mesh(new T.PlaneGeometry(o.cabL * 0.55, o.cabH - 2.0), P.glass(), cab); sw.position.set(Lh - o.cabL * 0.38, (1.9 + o.cabH - 0.15) / 2, s * (W / 2 + 0.006)); if (s < 0) sw.rotation.y = Math.PI; });
+    mesh(rbox(0.06, 0.42, W - 0.5, 0.02), P.dark(), cab, Lh + 0.005, 1.38, 0);   // グリル
+    mesh(rbox(0.14, 0.28, W + 0.02, 0.04), P.grey(), cab, Lh - 0.02, 0.88, 0);    // バンパー
+    [-1, 1].forEach(s => { mesh(rbox(0.04, 0.12, 0.3, 0.015), P.light(), cab, Lh + 0.01, 1.02, s * (W / 2 - 0.3));
+      bar(cab, [Lh - 0.25, 2.1, s * (W / 2)], [Lh - 0.05, 2.1, s * (W / 2 + 0.22)], 0.015, P.dark(), 6);
+      mesh(rbox(0.06, 0.36, 0.16, 0.02), P.dark(), cab, Lh - 0.05, 1.95, s * (W / 2 + 0.24)); });   // ライト・ミラー
+    mesh(rbox(o.L - 0.3, 0.26, W * 0.42, 0.03), P.dark(), root, -0.1, 0.82, 0);   // シャシのフレーム
+    const tR = o.R || 0.52, wheels = [];
+    o.axles.forEach(([x, dual]) => [-1, 1].forEach(s => { const w = wheel(tR, 0.3, o.rim, dual); w.position.set(x, tR, s * (W / 2 - 0.2)); if (dual && s < 0) w.rotation.y = Math.PI; root.add(w); wheels.push(w); }));
+    o.axles.forEach(([x], i) => { if (i === 0) return; [-1, 1].forEach(s => mesh(rbox(0.75, 0.06, 0.42, 0.02), P.black(), root, x, tR * 2 + 0.06, s * (W / 2 - 0.2))); });   // 泥よけ
+    [-1, 1].forEach(s => { if (o.tank !== false) mesh(cylX(0.26, 0.9), P.silver(), root, cx0 - 0.75, 0.75, s * (W / 2 - 0.35)); });
+    root.userData.wheels = wheels; root.userData.cab = cab; return root;
+  }
+  const TRUCK_AXLES = [[2.75, false], [-1.15, true], [-2.45, true]];
+
+  // ===== 10tダンプ =====
+  function dumpTruck(paint = 0xb3c8e6, load = true) {   // キャブは淡い青（白だけだと目立たない＝2026-12-13 オーナー）
+    const root = truckBase({ L: 7.65, W: 2.49, cabL: 1.9, cabH: 3.0, paint: mat(paint, 0.4, 0.1), axles: TRUCK_AXLES });
+    const bed = grp(); bed.position.set(-3.7, 1.3, 0); root.add(bed);
+    const bL = 5.1, bW = 2.38, bH = 0.85, bm = P.silver();
+    mesh(rbox(bL, 0.1, bW, 0.02), bm, bed, bL / 2, 0.05, 0);
+    [-1, 1].forEach(s => mesh(rbox(bL, bH, 0.07, 0.02), bm, bed, bL / 2, bH / 2, s * (bW / 2 - 0.035)));
+    mesh(rbox(0.07, bH, bW, 0.02), bm, bed, 0.035, bH / 2, 0);
+    mesh(rbox(0.08, bH + 0.55, bW, 0.03), bm, bed, bL - 0.04, (bH + 0.55) / 2, 0);   // 前の鳥居（プロテクタ）
+    mesh(rbox(0.5, 0.06, bW, 0.02), bm, bed, bL + 0.2, bH + 0.52, 0);
+    for (let i = 1; i < 5; i++) [-1, 1].forEach(s => mesh(new T.BoxGeometry(0.05, bH - 0.06, 0.03), mat(0x9aa2a9, 0.4, 0.5), bed, i * bL / 5, bH / 2, s * (bW / 2 + 0.005)));
+    const heap = mesh(new T.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), P.soil(), bed, bL / 2, bH * 0.55, 0); heap.scale.set(bL * 0.45, 0.55, bW * 0.45); heap.visible = load;
+    root.userData.bed = bed; root.userData.heap = heap; return root;
+  }
+
+  // ===== 生コン車（ドラムが回る）=====
+  function mixerTruck() {
+    const root = truckBase({ L: 7.9, W: 2.49, cabL: 1.9, cabH: 3.0, paint: mat(0xb9dbb0, 0.4, 0.1), axles: [[2.85, false], [-1.25, true], [-2.55, true]] });
+    const dr = grp(); dr.position.set(-3.45, 3.05, 0); dr.rotation.z = -0.19; root.add(dr);   // ドラムは架台の上に載り、軸は後ろ上がり（投入口は後ろの高さ約3.1m）。下端はタイヤより上、上端は全高約3.7m
+    const prf = [[0.0, 0.36], [0.35, 0.45], [1.2, 0.8], [2.6, 1.12], [3.6, 1.12], [4.3, 0.95], [4.62, 0.5], [4.66, 0.0]].map(([s, r]) => new T.Vector2(r, s));
+    const dg = new T.LatheGeometry(prf, 40); dg.rotateZ(Math.PI / 2); dg.rotateY(Math.PI);
+    const spin = grp(); dr.add(spin);
+    mesh(dg, mat(0xf4f4f0, 0.35, 0.15), spin);
+    const band = new T.LatheGeometry([[2.65, 1.135], [3.3, 1.135]].map(([s, r]) => new T.Vector2(r, s)), 40); band.rotateZ(Math.PI / 2); band.rotateY(Math.PI);
+    mesh(band, mat(0x2f6f9e, 0.4, 0.1), spin);
+    for (let k = 0; k < 2; k++) {   // 回っているのが分かる、らせんの帯
+      const pts = []; for (let i = 0; i <= 60; i++) { const s = 1.3 + 2.9 * i / 60, r = s < 2.6 ? 0.8 + 0.32 * (s - 1.2) / 1.4 : s < 3.6 ? 1.12 : 1.12 - 0.17 * (s - 3.6) / 0.7, a = k * Math.PI + i * 0.22; pts.push(new T.Vector3(s, (r + 0.01) * Math.cos(a), (r + 0.01) * Math.sin(a))); }
+      mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 80, 0.03, 5, false), mat(0x2f6f9e, 0.4, 0.1), spin);
+    }
+    const gm = mat(0x5d6368, 0.55, 0.35);
+    mesh(rbox(5.3, 0.16, 1.0, 0.03), gm, root, -1.1, 1.06, 0);   // 架台（シャシの上）
+    mesh(prof([[-0.45, 0], [0.45, 0], [0.3, 0.32], [-0.3, 0.32]], 1.5, 0.03), gm, root, 0.75, 1.12, 0);   // 前の受け台（ドラムの前を支える）
+    [-1, 1].forEach(s => bar(root, [-3.35, 1.12, s * 0.5], [-3.05, 2.55, s * 0.32], 0.07, gm, 10));   // 後ろの受け台（ドラムの後ろを高く支える）
+    bar(root, [-3.05, 2.55, -0.4], [-3.05, 2.55, 0.4], 0.07, gm, 10);
+    mesh(new T.CylinderGeometry(0.34, 0.14, 0.55, 16, 1, true), P.grey(), root, -3.8, 3.55, 0).material.side = T.DoubleSide;   // 投入ホッパ
+    const ch = mesh(new T.CylinderGeometry(0.18, 0.18, 1.3, 12, 1, true, 0, Math.PI), P.grey(), root, -4.15, 2.55, 0); ch.rotation.z = -1.0; ch.material.side = T.DoubleSide;   // シュート
+    mesh(new T.CylinderGeometry(0.22, 0.14, 0.35, 14, 1, true), P.grey(), root, -3.7, 2.95, 0).material.side = T.DoubleSide;   // 排出口の受け
+    mesh(cylZ(0.27, 0.9), P.silver(), root, 1.62, 2.35, 0);   // 水タンク（運転席の後ろ）
+    bar(root, [-3.95, 1.0, -0.85], [-3.8, 3.4, -0.85], 0.025, P.steel()); bar(root, [-3.95, 1.0, -0.5], [-3.8, 3.4, -0.5], 0.025, P.steel());   // 後ろのはしご
+    for (let i = 1; i < 7; i++) { const y = 1.0 + i * 0.34, x = -3.95 + 0.15 * i / 7; bar(root, [x, y, -0.85], [x, y, -0.5], 0.018, P.steel()); }
+    root.userData.spin = spin; return root;
+  }
+
+  // ===== ブーム式コンクリートポンプ車（26m級・M型4段ブーム）=====
+  // 寸法はメーカー公表の設置寸法図・カタログ（26m級ピストン式）から：全長9.46・全幅2.49・全高3.50（走行時）、前1軸・後1軸（複輪）、
+  // アウトリガ＝前（前向き斜め）・中央（後ろ向き斜め）の2組がX字に振り出し、張出幅5.43。接地点は前端から1.51・4.86m。後ろのジャッキは7.46m・幅2.30。
+  // ブームは4段（6.2・5.4・5.4・4.7m の目安）、最大地上高25.7m。走行時は旋回台から後ろへ、車体の上に重ねてたたむ。ホッパは最後尾・高さ約1.25m。
+  // 色は、白一色だと4Dの中で目立たないので淡い色を付けた（オーナー指示。メーカーの写真は白）。シャシ枠と先端ホースは黒。
+  const PUMP = { L: 9.46, LH: 4.73, TX: 1.85, PIN: [0.15, 1.05], LS: [6.2, 5.4, 5.4, 4.7], OFF: [0.4, -0.37, 0.32, 0], HOSE: 3.5 };
+  const PX = d => PUMP.LH - d;   // 前端からの距離 d → x
+  function pumpTruck() {
+    // 色：白一色だと目立たないので、淡い色を付ける（2026-12-13 オーナー）。キャブ＝淡い赤、架装＝淡い灰青、アウトリガ＝赤、ブーム＝淡いオレンジ
+    const cabC = mat(0xe9b3aa, 0.4, 0.12), white = mat(0xe3e8ec, 0.4, 0.12), legC = mat(0xc9483d, 0.45, 0.15), boomW = mat(0xf3c78f, 0.38, 0.2), grey = mat(0xa9adb1, 0.5, 0.35), dk = P.dark(), blk = mat(0x1d1e20, 0.7, 0.2);
+    const root = truckBase({ L: PUMP.L, W: 2.49, cabL: 2.0, cabH: 2.95, paint: cabC, axles: [[PX(1.41), false], [PX(6.21), true]], tank: false });
+    // 架装：サブフレーム・側面の機器箱・ポンプ部
+    mesh(rbox(7.2, 0.22, 1.0, 0.03), blk, root, PX(5.75), 1.08, 0);
+    [-1, 1].forEach(s => {
+      mesh(rbox(1.75, 0.8, 0.5, 0.05), white, root, PX(4.75), 1.55, s * 0.97);                // 前寄りの機器箱
+      mesh(rbox(1.75, 0.04, 0.42, 0.01), grey, root, PX(4.75), 1.62, s * 1.225);                // 箱の扉の線
+      mesh(rbox(1.5, 0.7, 0.45, 0.05), white, root, PX(7.55), 1.5, s * 0.99);                   // 後ろ寄りの機器箱
+      mesh(rbox(0.5, 0.5, 0.05, 0.02), mat(0x2f5fa8, 0.45, 0.2), root, PX(7.2), 1.55, s * 1.23);   // 操作盤（青）
+      mesh(rbox(1.25, 0.08, 0.5, 0.02), blk, root, PX(6.21), 1.36, s * 0.97);                   // 泥よけの上
+    });
+    [-1, 1].forEach(s => mesh(cylX(0.13, 3.2), mat(0x5f8f6a, 0.5, 0.3), root, PX(6.9), 1.38, s * 0.24));   // コンクリートシリンダ（2本）
+    mesh(rbox(0.5, 0.45, 0.9, 0.05), mat(0xd9b23a, 0.5, 0.3), root, PX(8.35), 1.32, 0);                 // 切替部（Sバルブの箱）
+    mesh(cylZ(0.45, 0.55), white, root, PX(5.05), 1.68, 0);                                               // 水タンク
+    mesh(rbox(4.2, 0.62, 1.42, 0.06), white, root, PX(6.0), 1.5, 0);                                     // ポンプ部のカバー
+    // ホッパ（最後尾。上の口の高さ約1.25m）
+    const hop = grp(); hop.position.set(PX(8.95), 0, 0); root.add(hop);
+    const hg = new T.CylinderGeometry(0.72, 0.42, 0.6, 4, 1, true); hg.rotateY(Math.PI / 4); hg.scale(0.8, 1, 1.45);
+    const hm = mesh(hg, grey, hop, 0, 0.95, 0); hm.material = hm.material.clone(); hm.material.side = T.DoubleSide;
+    for (let i = -3; i <= 3; i++) mesh(new T.BoxGeometry(0.78, 0.03, 0.025), dk, hop, 0, 1.255, i * 0.2);   // 上の格子
+    const lid = mesh(rbox(0.06, 0.55, 1.5, 0.02), white, hop, -0.42, 1.5, 0); lid.rotation.z = 0.25;      // 開けたホッパカバー
+    [-1, 1].forEach(s => mesh(rbox(0.85, 0.06, 0.06, 0.02), white, hop, 0, 1.27, s * 0.78));   // 口の縁
+    mesh(new T.PlaneGeometry(0.7, 1.3).rotateX(-Math.PI / 2), mat(0x8a8780, 0.95, 0), hop, 0, 1.0, 0);   // 中の生コン
+    bar(root, [PX(9.3), 0.75, 0.55], [PX(9.62), 0.62, 0.55], 0.09, white, 12);                          // 後ろの洗浄口の管
+    // 輸送管（ホッパ → 車体の脇 → 旋回台）
+    const pipeM = mat(0xd2d5d8, 0.35, 0.5);
+    bar(root, [PX(8.4), 1.25, 0.0], [PX(8.1), 1.25, 0.62], 0.07, pipeM, 10);
+    bar(root, [PX(8.1), 1.25, 0.62], [PX(3.2), 1.25, 0.62], 0.07, pipeM, 10);
+    bar(root, [PX(3.2), 1.25, 0.62], [PUMP.TX - 0.25, 2.1, 0.55], 0.07, pipeM, 10);
+    // 旋回台の台座
+    mesh(new T.CylinderGeometry(0.5, 0.58, 1.05, 24), grey, root, PUMP.TX, 1.6, 0);
+    // アウトリガ（k=0 走行、k=1 作業。前と中央はX字に振り出し、後ろはジャッキ）
+    const legs = [], mats = [];
+    const LEGS = [
+      { piv: [PX(2.45), 1.12, 1.02], foot: [PX(1.51), 2.715], fold: Math.PI },   // 前：たたむと後ろ向き
+      { piv: [PX(3.75), 0.92, 1.02], foot: [PX(4.86), 2.715], fold: 0 },         // 中央：たたむと前向き
+    ];
+    LEGS.forEach(L => [-1, 1].forEach(s => {
+      const g = grp(); g.position.set(L.piv[0], L.piv[1], s * L.piv[2]); root.add(g);
+      const dx = L.foot[0] - L.piv[0], dz = s * L.foot[1] - s * L.piv[2], len = Math.hypot(dx, dz);
+      mesh(rbox(len, 0.24, 0.24, 0.03), legC, g, len / 2, 0, 0);
+      mesh(rbox(len * 0.45, 0.2, 0.2, 0.03), grey, g, len * 0.76, 0, 0);
+      const jk = grp(); jk.position.set(len, 0, 0); g.add(jk);
+      const jb = mesh(rbox(0.2, 0.6, 0.2, 0.03), white, jk, 0, -0.1, 0);
+      const jr = mesh(new T.CylinderGeometry(0.07, 0.07, 1, 12), P.chrome(), jk);
+      const pad = mesh(new T.CylinderGeometry(0.2, 0.22, 0.06, 16), dk, jk);
+      const work = Math.atan2(-dz, dx);
+      g.userData = { work, fold: L.fold, s, y0: L.piv[1], jr, pad, jb };
+      legs.push(g);
+      const m = mesh(rbox(1.0, 0.04, 1.0, 0.01), mat(0x5a5f63, 0.6, 0.5), root, L.foot[0], 0.02, s * L.foot[1]); mats.push(m);   // 敷板
+    }));
+    [-1, 1].forEach(s => {   // 後ろのジャッキ（固定幅。少しハの字）
+      const g = grp(); g.position.set(PX(7.46), 0.95, s * 1.15); root.add(g);
+      const jb = mesh(rbox(0.22, 0.5, 0.22, 0.03), legC, g, 0, 0, 0);
+      const jr = mesh(new T.CylinderGeometry(0.07, 0.07, 1, 12), P.chrome(), g);
+      const pad = mesh(new T.CylinderGeometry(0.2, 0.22, 0.06, 16), dk, g);
+      g.userData = { rear: true, y0: 0.95, jr, pad, jb }; legs.push(g);
+      const m = mesh(rbox(1.0, 0.04, 1.0, 0.01), mat(0x5a5f63, 0.6, 0.5), root, PX(7.46), 0.02, s * 1.15); mats.push(m);
+    });
+    // 旋回台
+    const tur = grp(); tur.position.set(PUMP.TX, 2.2, 0); root.add(tur);
+    mesh(new T.CylinderGeometry(0.62, 0.62, 0.22, 28), dk, tur, 0, -0.08, 0);
+    mesh(prof([[-0.55, 0], [0.5, 0], [0.45, 0.75], [0.25, 1.2], [-0.05, 1.2], [-0.55, 0.55]], 0.95, 0.05), boomW, tur);
+    mesh(cylZ(0.17, 1.05), grey, tur, PUMP.PIN[0], PUMP.PIN[1], 0);
+    const lift = hcyl(tur, 0.12, grey);
+    // ブーム（4段の箱桁。輸送管は側面に沿う）
+    const secs = []; let parent = tur, ox = PUMP.PIN[0], oy = PUMP.PIN[1];
+    const HS = [0.48, 0.4, 0.33, 0.26], WS = [0.36, 0.32, 0.28, 0.24];
+    PUMP.LS.forEach((Lb, i) => {
+      const s = grp(); s.position.set(ox, oy, 0); parent.add(s); secs.push(s);
+      const h = HS[i], w = WS[i], h1 = i < 3 ? HS[i + 1] : h * 0.7;
+      mesh(prof([[-0.12, -h / 2], [Lb - 0.15, -h1 / 2 - 0.04], [Lb + 0.1, -h1 / 2], [Lb + 0.1, h1 / 2], [Lb - 0.15, h1 / 2 + 0.04], [-0.12, h / 2]], w, 0.03), boomW, s);
+      mesh(cylZ(h * 0.42, w + 0.12), grey, s);                                           // 関節のピン
+      const zp = (w / 2 + 0.09) * (i % 2 ? -1 : 1);
+      bar(s, [0.15, 0, zp], [Lb - 0.1, 0, zp], 0.065, pipeM, 10);                        // 輸送管 125A
+      mesh(new T.SphereGeometry(0.085, 10, 8), pipeM, s, Lb - 0.05, 0, zp);              // 曲がり管
+      for (let k = 1; k < 4; k++) mesh(new T.BoxGeometry(0.05, 0.12, 0.08), grey, s, Lb * k / 4, 0, zp - Math.sign(zp) * 0.06);   // 管の受け金具
+      if (i < 3) { const c = mesh(cylX(h * 0.22, Lb * 0.32), grey, s, Lb * 0.78, (i % 2 ? -1 : 1) * (h / 2 + 0.1), 0); }   // 次の段を折るシリンダ
+      if (i === 0) mesh(rbox(0.5, 0.2, 0.02, 0.01), mat(0xc81e28, 0.45, 0.1), s, 0.9, 0.02, w / 2 + 0.005);   // 根元の赤い社章（目安）
+      parent = s; ox = Lb; oy = PUMP.OFF[i];
+    });
+    const hose = grp(); hose.position.set(PUMP.LS[3] + 0.05, 0, 0); secs[3].add(hose);
+    mesh(new T.CylinderGeometry(0.075, 0.075, PUMP.HOSE, 12), mat(0x161617, 0.85, 0.05), hose, 0, -PUMP.HOSE / 2, 0);
+    mesh(new T.CylinderGeometry(0.1, 0.1, 0.18, 12), grey, hose, 0, -0.05, 0);
+    root.userData = Object.assign(root.userData, { tur, secs, hose, LS: PUMP.LS, legs, mats, lift });
+    pumpLegs(root, 1); pumpFold(root);
+    return root;
+  }
+  // アウトリガ：k=0 たたむ（走行）、k=1 張り出して接地（敷板あり）
+  function pumpLegs(pt, k) {
+    const { legs, mats } = pt.userData;
+    legs.forEach(g => {
+      const u = g.userData, ext = 0.15 + (u.y0 - 0.12) * k;   // ジャッキの伸び
+      if (!u.rear) g.rotation.y = lerpA(u.fold, u.work, k);
+      u.jr.scale.y = ext; u.jr.position.y = -0.3 - ext / 2; u.pad.position.y = -0.3 - ext;
+    });
+    mats.forEach(m => m.visible = k > 0.95);
+  }
+  function lerpA(a, b, t) { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * t; }
+  // 走行の姿：ブームを旋回台から後ろへ、車体の上に重ねる
+  function pumpFold(pt) {
+    const { tur, secs, hose, lift } = pt.userData;
+    tur.rotation.y = 0; secs[0].rotation.z = Math.PI - 0.015; secs[1].rotation.z = -Math.PI + 0.01; secs[2].rotation.z = Math.PI - 0.01; secs[3].rotation.z = -Math.PI + 0.01;
+    hose.visible = false; pt.updateMatrixWorld(true); setCyl(lift, tur, [-0.35, 0.35, 0], secs[0], [1.6, -0.2, 0]);
+  }
+  // 作業の姿：旋回台の軸から水平距離 r・高さ h（旋回台の下面 y=2.2 が基準）の点へ、ブームの先端を持っていく（M字に折る）
+  function pumpPose(pt, swing, r, h) {
+    const { tur, secs, hose, LS, lift } = pt.userData;
+    tur.rotation.y = swing; hose.visible = true;
+    const tx = r - PUMP.PIN[0], ty = h - PUMP.PIN[1], reach = LS[2] + LS[3];
+    let best = null;
+    for (let i = 0; i <= 16; i++) for (let j = 0; j <= 16; j++) {
+      const a1 = 0.75 + 0.8 * i / 16, a2 = -1.35 + 1.5 * j / 16;   // 1段目の仰角、2段目の向き（水平から）
+      const p1 = [LS[0] * Math.cos(a1) - PUMP.OFF[0] * Math.sin(a1), LS[0] * Math.sin(a1) + PUMP.OFF[0] * Math.cos(a1)];
+      const p2 = [p1[0] + LS[1] * Math.cos(a2) - PUMP.OFF[1] * Math.sin(a2), p1[1] + LS[1] * Math.sin(a2) + PUMP.OFF[1] * Math.cos(a2)];
+      if (p2[1] + 3.25 < 2.0) continue;
+      const d = Math.hypot(tx - p2[0], ty - p2[1]);
+      const c = Math.abs(d - 0.72 * reach) + 0.6 * Math.abs(a1 - 1.25) + (a2 > a1 - 0.6 ? 3 : 0);
+      if (!best || c < best.c) best = { c, a1, a2, p2 };
+    }
+    const { a1, a2, p2 } = best, [b3, b4] = ik2(LS[2], LS[3], tx - p2[0], ty - p2[1]);
+    secs[0].rotation.z = a1; secs[1].rotation.z = a2 - a1; secs[2].rotation.z = b3 - a2; secs[3].rotation.z = b4;
+    hose.rotation.z = -(b3 + b4);   // ホースは真下へ
+    pt.updateMatrixWorld(true); setCyl(lift, tur, [-0.35, 0.35, 0], secs[0], [1.6, -0.2, 0]);
+  }
+
+  // ===== 25tラフテレーンクレーン =====
+  function crane() {
+    const root = grp(), W = 2.62, wR = 0.69, body = mat(0xf1d46e, 0.4, 0.15),   // 淡い黄色
+      dk = mat(0x4a4f55, 0.55, 0.3);
+    mesh(prof([[-4.1, 0.85], [4.1, 0.85], [4.15, 1.15], [3.75, 1.72], [-3.75, 1.72], [-4.15, 1.2]], W - 0.3, 0.08), body, root);
+    [-1, 1].forEach(s => mesh(rbox(7.0, 0.07, 0.02, 0.01), mat(0xc0392b, 0.5, 0.1), root, 0, 1.45, s * (W / 2 - 0.14)));   // 側面の線
+    mesh(rbox(8.0, 0.3, W - 0.5, 0.05), P.dark(), root, 0, 0.75, 0);
+    [1.825, -1.825].forEach(x => [-1, 1].forEach(s => { const w = wheel(wR, 0.48); w.position.set(x, wR, s * (W / 2 - 0.26)); root.add(w); }));
+    [1.825, -1.825].forEach(x => [-1, 1].forEach(s => mesh(rbox(1.6, 0.08, 0.6, 0.03), P.dark(), root, x, wR * 2 + 0.04, s * (W / 2 - 0.26))));
+    [[3.6, 1], [3.6, -1], [-3.6, 1], [-3.6, -1]].forEach(([x, s]) => {   // アウトリガ（中間張出し 5.0m）
+      mesh(rbox(0.32, 0.3, 2.6, 0.04), body, root, x, 1.05, s * 1.25);
+      mesh(rbox(0.26, 0.9, 0.26, 0.04), dk, root, x, 0.55, s * 2.45);
+      mesh(new T.CylinderGeometry(0.3, 0.3, 0.07, 18), P.dark(), root, x, 0.06, s * 2.45);
+    });
+    const sup = grp(); sup.position.set(-0.6, 1.72, 0); root.add(sup);
+    mesh(new T.CylinderGeometry(0.95, 0.95, 0.18, 28), P.dark(), sup, 0, 0.05, 0);
+    mesh(rbox(3.6, 0.9, 2.2, 0.12), body, sup, -0.4, 0.6, 0);
+    mesh(rbox(1.0, 0.75, 2.0, 0.15), dk, sup, -2.15, 0.6, 0);   // カウンタウエイト
+    cabin(sup, 0.3, 2.0, 0.15, 1.85, 0.4, 1.3, body, 0.15);
+    const bm = grp(); bm.position.set(-1.8, 1.25, -0.35); sup.add(bm);
+    const nest = [];
+    [[9.4, 0.72, 0.82], [9.0, 0.6, 0.7], [8.8, 0.5, 0.58], [8.6, 0.4, 0.47]].forEach(([Lb, w, h], i) => {
+      const s = grp(); bm.add(s); nest.push(s);
+      mesh(rbox(Lb, h, w, h * 0.3), mat(i ? 0xf6f6f2 : 0xeeeeea, 0.35, 0.2), s, Lb / 2, 0, 0);
+      s.userData.L = Lb;
+    });
+    const head = grp(); nest[3].add(head); head.position.x = 8.6;
+    mesh(cylZ(0.28, 0.32), P.grey(), head, 0.15, 0, 0);
+    const cyl = hcyl(sup, 0.17, body);
+    const rope = mesh(new T.CylinderGeometry(0.014, 0.014, 1, 6), P.dark(), root);
+    const hb = grp(); root.add(hb);
+    mesh(rbox(0.45, 0.55, 0.3, 0.06), mat(0xf0b323, 0.45, 0.1), hb, 0, -0.27, 0);
+    mesh(new T.TorusGeometry(0.12, 0.035, 8, 16, Math.PI * 1.4), P.dark(), hb, 0, -0.68, 0).rotation.z = Math.PI * 0.8;
+    const load = grp(); hb.add(load); load.position.y = -0.75;
+    root.userData = { sup, bm, nest, head, cyl, rope, hb, load };
+    return root;
+  }
+  function cranePose(cr, swing, luff, ext, hookDrop) {
+    const { sup, bm, nest, head, cyl, rope, hb } = cr.userData;
+    sup.rotation.y = swing; bm.rotation.z = luff;
+    nest[1].position.x = ext / 3; nest[2].position.x = ext * 2 / 3; nest[3].position.x = ext;   // 段ごとに伸ばす
+    cr.updateMatrixWorld(true);
+    setCyl(cyl, sup, [-0.2, 0.9, -0.35], bm, [3.0, -0.3, 0]);
+    const tip = new T.Vector3(0.15, -0.28, 0); head.localToWorld(tip); cr.worldToLocal(tip);
+    hb.position.set(tip.x, tip.y - hookDrop, tip.z);
+    rope.position.set(tip.x, tip.y - hookDrop / 2, tip.z); rope.scale.y = Math.max(0.01, hookDrop - 0.05);
+    return tip;
+  }
+
+  // ===== クレーン付きトラック（4t車・2.9t吊り・4段ブーム）=====
+  // 寸法：古河ユニック 中型性能表 C-2028（URG344A：4段、ブーム 3.41〜10.00m、起伏 1〜78°、最大作業半径 9.81m、アウトリガ最大張出 3.62m）、
+  // タダノ ZR294 仕様書（クレーン本体の幅 1.86m・コラム高さ約1.6m）、レンタル会社の諸元表（全長 8.16〜8.18・全幅 2.23〜2.25・全高 3.02〜3.04、
+  // 荷台 5.40×2.13・あおり 0.40・床面地上高 1.09）。ホイールベース 4.3・前輪の位置・キャブの長さは推定（docs/research_crane_truck_20261213.md）。
+  // 走行時はブームを縮めて荷台の上に後ろ向きに寝かせる（後方格納）。ブームとコラムは赤（メーカー標準色）。キャブは淡い色（白一色にしない）
+  const CT = {   // B0・B1 は模型のブームの先端までの長さ（縮めた時・伸ばした時。公表の 3.41〜10.00 に近づけた）
+    L: 8.17, LH: 4.085, W: 2.24, CX: 4.085 - 2.4, BY: 2.65, B0: 3.13, B1: 9.72, OR: 1.81 };
+  function craneTruck(paint = 0xc9c3e6) {
+    const root = truckBase({ L: CT.L, W: CT.W, cabL: 2.0, cabH: 2.5, R: 0.45, paint: mat(paint, 0.4, 0.1), axles: [[CT.LH - 1.25, false], [CT.LH - 5.55, true]] });
+    const red = mat(0xc8463c, 0.45, 0.15), bedM = P.silver();
+    // 荷台（前端は前から 2.75、床の高さ 1.09、あおり 0.40）
+    const b0 = CT.LH - 2.75, b1 = -CT.LH + 0.02, bc = (b0 + b1) / 2, bl = b0 - b1, bw = 2.13;
+    mesh(rbox(bl, 0.12, bw + 0.08, 0.02), bedM, root, bc, 1.03, 0);
+    mesh(rbox(bl, 0.03, bw, 0.01), mat(0x8a7d68, 0.8, 0), root, bc, 1.105, 0);   // 床板
+    [-1, 1].forEach(s => mesh(rbox(bl, 0.4, 0.04, 0.01), bedM, root, bc, 1.29, s * (bw / 2 + 0.02)));
+    mesh(rbox(0.04, 0.4, bw, 0.01), bedM, root, b1 + 0.02, 1.29, 0);
+    mesh(rbox(0.06, 0.62, bw, 0.02), bedM, root, b0 - 0.03, 1.4, 0);   // 前のあおり（鳥居）
+    for (let i = 1; i < 4; i++) [-1, 1].forEach(s => mesh(new T.BoxGeometry(0.04, 0.36, 0.02), mat(0x9aa2a9, 0.4, 0.5), root, b1 + i * bl / 4, 1.29, s * (bw / 2 + 0.045)));
+    mesh(rbox(0.12, 1.5, 0.12, 0.03), P.dark(), root, CT.CX - 2.95, 1.75, 0);   // ブームの受け台（後方格納の枕）
+    mesh(rbox(0.3, 0.06, 0.4, 0.02), P.black(), root, CT.CX - 2.95, 2.52, 0);
+    // クレーン本体（キャブと荷台の間）：ベース・アウトリガ・コラム
+    const base = grp(); base.position.set(CT.CX, 0, 0); root.add(base);
+    mesh(rbox(0.42, 0.55, 1.86, 0.05), red, base, 0, 1.1, 0);
+    const legs = [];
+    [-1, 1].forEach(s => {
+      const g = grp(); g.position.set(0, 0.92, s * 0.6); base.add(g);
+      const beam = mesh(rbox(0.16, 0.14, 1.3, 0.02), mat(0x5d6368, 0.5, 0.4), g, 0, 0, s * 0.45);
+      const jk = grp(); g.add(jk);
+      mesh(rbox(0.16, 0.6, 0.16, 0.03), red, jk, 0, -0.2, 0);
+      const rod = mesh(new T.CylinderGeometry(0.045, 0.045, 1, 10), P.chrome(), jk, 0, -0.5, 0);
+      const pad = mesh(new T.CylinderGeometry(0.11, 0.11, 0.04, 16), P.dark(), jk, 0, -0.9, 0);
+      g.userData = { s, beam, jk, rod, pad }; legs.push(g);
+    });
+    const col = grp(); col.position.set(0, 1.35, 0); base.add(col);   // 旋回するコラム
+    mesh(new T.CylinderGeometry(0.33, 0.36, 0.2, 24), P.dark(), col, 0, 0.05, 0);
+    mesh(prof([[-0.28, 0], [0.28, 0], [0.22, 1.25], [-0.2, 1.3]], 0.5, 0.04), red, col, 0, 0.1, 0);
+    mesh(rbox(0.4, 0.3, 0.36, 0.05), mat(0x5d6368, 0.5, 0.3), col, -0.35, 0.95, 0.0);   // ウインチ
+    bar(col, [0.15, 0.5, 0.26], [0.15, 1.05, 0.26], 0.02, P.dark(), 6); mesh(rbox(0.06, 0.18, 0.3, 0.02), P.dark(), col, 0.2, 1.05, 0.3);   // 操作レバー
+    const bm = grp(); bm.position.set(-0.05, CT.BY - 1.35, 0); col.add(bm);   // ブームの根元のピン
+    mesh(cylZ(0.09, 0.56), P.steel(), bm);
+    const nest = [], SW = [[0.36, 0.42], [0.3, 0.35], [0.25, 0.29], [0.2, 0.23]], SL = [3.2, 3.0, 2.9, 2.85];
+    SW.forEach(([w, h], i) => { const s = grp(); (i ? nest[i - 1] : bm).add(s); nest.push(s);
+      mesh(rbox(SL[i], h, w, Math.min(w, h) * 0.22), i ? mat(i % 2 ? 0xd65448 : 0xc8463c, 0.42, 0.15) : red, s, SL[i] / 2 - (i ? 0.2 : 0), 0, 0); s.userData.L = SL[i]; });
+    [-1, 1].forEach(s => mesh(rbox(1.1, 0.12, 0.01, 0.01), P.white(), nest[0], 1.9, 0.03, s * 0.185));   // 側面の白い文字の帯（名前は出さない）
+    const head = grp(); nest[3].add(head); head.position.x = 2.6;
+    mesh(cylZ(0.13, 0.2), P.grey(), head, 0.08, -0.05, 0);
+    const cyl = hcyl(col, 0.09, red);   // 起伏シリンダ
+    const rope = mesh(new T.CylinderGeometry(0.009, 0.009, 1, 6), P.dark(), root);
+    const hb = grp(); root.add(hb);
+    mesh(rbox(0.22, 0.26, 0.16, 0.04), mat(0xf0b323, 0.45, 0.1), hb, 0, -0.13, 0);
+    mesh(new T.TorusGeometry(0.07, 0.02, 8, 14, Math.PI * 1.4), P.dark(), hb, 0, -0.33, 0).rotation.z = Math.PI * 0.8;
+    const load = grp(); hb.add(load); load.position.y = -0.4;
+    const cargo = grp(); root.add(cargo); cargo.position.set(b1 + 2.7, 1.12, 0);   // 荷台の上の資材
+    root.userData = { base, legs, col, bm, nest, head, cyl, rope, hb, load, cargo, bedTop: 1.12, bedX: [b1 + 0.3, b0 - 0.3] };
+    craneTruckLegs(root, 0); craneTruckFold(root);
+    return root;
+  }
+  // アウトリガ：k=0 格納（車幅の中）、k=1 最大張出 3.62m で接地
+  function craneTruckLegs(ct, k) {
+    ct.userData.legs.forEach(g => { const { s, beam, jk, rod, pad } = g.userData, z = s * (0.5 + (CT.OR - 0.6 - 0.5) * k);
+      beam.position.z = (z) / 2 + s * 0.2; beam.scale.z = Math.max(0.3, Math.abs(z) / 1.1); jk.position.z = z;
+      // ジャッキの下端（-0.5）から地面（-0.92）まで
+      const stroke = 0.05 + 0.37 * k; rod.scale.y = stroke; rod.position.y = -0.5 - stroke / 2; pad.position.y = -0.5 - stroke - 0.02; });
+  }
+  function craneTruckPose(ct, swing, luff, ext, hookDrop) {
+    const { col, bm, nest, head, cyl, rope, hb } = ct.userData, e = Math.max(0, Math.min(CT.B1 - CT.B0, ext));
+    col.rotation.y = swing; bm.rotation.z = luff;
+    nest[1].position.x = 0.15 + e / 3; nest[2].position.x = 0.15 + e / 3; nest[3].position.x = 0.15 + e / 3;   // 段ごとに順に伸ばす
+    ct.updateMatrixWorld(true);
+    setCyl(cyl, col, [0.12, 0.25, 0], bm, [1.3, -0.2, 0]);
+    const tip = new T.Vector3(0.08, -0.12, 0); head.localToWorld(tip); ct.worldToLocal(tip);
+    hb.position.set(tip.x, tip.y - hookDrop, tip.z);
+    rope.position.set(tip.x, tip.y - hookDrop / 2, tip.z); rope.scale.y = Math.max(0.01, hookDrop - 0.05); rope.visible = hookDrop > 0.12;
+    return tip;
+  }
+  // 走行・待機：ブームを縮めて荷台の上に後ろ向きに寝かせ、フックは先端に納める
+  function craneTruckFold(ct) { craneTruckPose(ct, Math.PI, -0.035, 0, 0.1); }
+  // 吊り点（車の座標：コラムの軸から水平距離 r、地上からの高さ h）の真上にフックを下ろす
+  function craneTruckReach(ct, swing, r, h, clearance = 1.2) {
+    const tipH = h + clearance + 0.45, dh = tipH - CT.BY, len = Math.hypot(r, dh);
+    return craneTruckPose(ct, swing, Math.atan2(dh, r), len - CT.B0, clearance);
+  }
+
+  // ===== タンデム振動ローラ =====
+  function roller() {
+    const root = grp(), y = P.yellow();
+    [1.0, -1.0].forEach(x => { mesh(cylZ(0.36, 1.2, 28), P.steel(), root, x, 0.36, 0); [-1, 1].forEach(s => mesh(rbox(0.85, 0.6, 0.06, 0.03), y, root, x, 0.48, s * 0.64)); mesh(rbox(0.9, 0.12, 1.32, 0.04), y, root, x, 0.86, 0); });
+    mesh(rbox(1.3, 0.75, 1.15, 0.14), y, root, -0.25, 1.15, 0);   // エンジン
+    mesh(rbox(0.9, 0.35, 1.15, 0.08), P.dark(), root, 0.55, 0.95, 0);
+    mesh(rbox(0.5, 0.45, 0.5, 0.08), P.dark(), root, 0.35, 1.35, 0);   // 座席
+    bar(root, [0.95, 1.0, 0], [0.8, 1.6, 0], 0.025, P.dark()); mesh(new T.TorusGeometry(0.17, 0.02, 6, 16), P.dark(), root, 0.78, 1.62, 0).rotation.x = Math.PI / 2;
+    [-1, 1].forEach(s => { bar(root, [-0.6, 1.4, s * 0.6], [-0.6, 2.5, s * 0.6], 0.04, P.dark()); bar(root, [0.9, 1.0, s * 0.6], [0.9, 2.5, s * 0.6], 0.04, P.dark()); });
+    mesh(rbox(1.75, 0.07, 1.4, 0.03), y, root, 0.15, 2.55, 0);   // 屋根
+    return root;
+  }
+
+  // ===== アスファルトフィニッシャ（ホイール式）=====
+  function finisher() {
+    const root = grp(), y = P.yellow();
+    [-1, 1].forEach(s => { const w = wheel(0.55, 0.42); w.position.set(-0.6, 0.55, s * 0.75); root.add(w); [1.2, 1.6].forEach(x => mesh(cylZ(0.22, 0.3), P.rubber(), root, x, 0.22, s * 0.7)); });
+    mesh(rbox(3.0, 0.7, 1.7, 0.08), y, root, 0.3, 0.85, 0);
+    // ホッパ（前）
+    [-1, 1].forEach(s => mesh(prof([[0, 0], [1.1, 0], [1.25, 0.65], [-0.05, 0.65]], 0.05, 0.01), y, root, 1.3, 0.75, s * 0.88).rotation.x = s * 0.35);
+    mesh(rbox(0.06, 0.6, 1.8, 0.02), y, root, 2.55, 1.05, 0);
+    mesh(rbox(1.0, 0.6, 1.5, 0.1), y, root, -0.55, 1.5, 0);   // エンジン
+    mesh(rbox(0.5, 0.45, 0.5, 0.08), P.dark(), root, -0.7, 2.0, 0.35);   // 座席
+    [-1, 1].forEach(s => { bar(root, [-1.25, 1.2, s * 0.75], [-1.25, 2.55, s * 0.75], 0.035, P.dark()); bar(root, [0.0, 1.2, s * 0.75], [0.0, 2.55, s * 0.75], 0.035, P.dark()); });
+    mesh(rbox(1.5, 0.06, 1.7, 0.03), y, root, -0.62, 2.6, 0);
+    const sc = mesh(rbox(0.6, 0.38, 1, 0.04), P.dark(), root, -1.6, 0.3, 0);   // スクリード（舗装の幅に伸ばす）
+    mesh(rbox(0.25, 0.25, 1.8, 0.04), P.grey(), root, -1.15, 0.55, 0);
+    root.userData.screed = sc; return root;
+  }
+
+  // ===== 乗用車・バン・小型トラック =====
+  // 下半分（ボディ）＋窓（ガラス）＋屋根＋柱。横から見た形に丸みを付けて押し出す
+  function curve(pts, n = 6) {   // 角を丸めた多角形（各頂点を2次曲線で丸める）
+    const out = [], m = pts.length;
+    for (let i = 0; i < m; i++) {
+      const p0 = pts[(i - 1 + m) % m], p1 = pts[i], p2 = pts[(i + 1) % m], r = p1[2] || 0;
+      if (!r) { out.push([p1[0], p1[1]]); continue; }
+      const d0 = Math.hypot(p0[0] - p1[0], p0[1] - p1[1]), d2 = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+      const a = [p1[0] + (p0[0] - p1[0]) * Math.min(0.45, r / d0), p1[1] + (p0[1] - p1[1]) * Math.min(0.45, r / d0)], b = [p1[0] + (p2[0] - p1[0]) * Math.min(0.45, r / d2), p1[1] + (p2[1] - p1[1]) * Math.min(0.45, r / d2)];
+      for (let k = 0; k <= n; k++) { const u = k / n; out.push([(1 - u) * (1 - u) * a[0] + 2 * u * (1 - u) * p1[0] + u * u * b[0], (1 - u) * (1 - u) * a[1] + 2 * u * (1 - u) * p1[1] + u * u * b[1]]); }
+    }
+    return out;
+  }
+  const CAR = {
+    sedan: { W: 1.8, body: [[-2.35, 0.32, 0.12], [2.3, 0.32, 0.12], [2.38, 0.62, 0.25], [2.1, 0.82, 0.3], [0.95, 0.98, 0.2], [-1.75, 0.98, 0.15], [-2.32, 0.92, 0.2]], glass: [[0.95, 0.96], [0.05, 1.42, 0.25], [-0.95, 1.43, 0.25], [-1.75, 0.98]], pill: [0.0, -0.95] },
+    van: { W: 1.72, body: [[-2.33, 0.3, 0.12], [2.25, 0.3, 0.12], [2.36, 0.6, 0.2], [2.15, 0.95, 0.3], [1.55, 1.08, 0.15], [-2.3, 1.08, 0.1], [-2.36, 0.7, 0.1]], glass: [[1.55, 1.06], [0.75, 1.82, 0.3], [-2.2, 1.84, 0.2], [-2.3, 1.06]], pill: [0.65, -0.35, -1.35] },
+  };
+  function car(kind, paint) {
+    const root = grp(), pm = new T.MeshStandardMaterial({ roughness: 0.28, metalness: 0.5 }); pm.color.set(paint).convertSRGBToLinear();
+    const gl = new T.MeshStandardMaterial({ roughness: 0.06, metalness: 0.55 }); gl.color.set(0x5d7180).convertSRGBToLinear();
+    const trim = new T.MeshStandardMaterial({ roughness: 0.6, metalness: 0.1 }); trim.color.set(0x1e1f21).convertSRGBToLinear();
+    const R = 0.33;
+    if (kind === 'truck') {   // 2t 平ボディ
+      mesh(prof(curve([[0.95, 0.35], [2.3, 0.35, 0.1], [2.36, 0.8, 0.2], [2.26, 1.75, 0.25], [2.05, 2.0, 0.2], [0.95, 2.0, 0.08]]), 1.7, 0.08), pm, root);
+      mesh(prof([[1.35, 1.2], [2.27, 1.2], [2.13, 1.88], [1.35, 1.88]], 1.73, 0.01), gl, root);
+      const dk = mat(0xb9bec2, 0.5, 0.4);
+      mesh(rbox(3.2, 0.12, 1.75, 0.02), dk, root, -0.75, 0.85, 0);
+      [-1, 1].forEach(s => mesh(rbox(3.2, 0.4, 0.04, 0.01), dk, root, -0.75, 1.1, s * 0.86));
+      mesh(rbox(0.04, 0.4, 1.75, 0.01), dk, root, -2.33, 1.1, 0);
+      mesh(rbox(4.4, 0.18, 0.7, 0.03), P.dark(), root, 0, 0.55, 0);
+      [-1, 1].forEach(s => mesh(rbox(0.04, 0.12, 0.32, 0.02), P.light(), root, 2.37, 0.7, s * 0.55));
+      [1.75, -1.3].forEach(x => [-1, 1].forEach(s => { const w = wheel(R + 0.03, 0.22); w.position.set(x, R + 0.03, s * 0.7); root.add(w); }));
+      root.userData.mats = [pm, gl, trim]; return root;
+    }
+    const C = CAR[kind], W = C.W;
+    mesh(prof(curve(C.body), W, 0.1), pm, root);
+    mesh(prof(curve(C.glass), W - 0.2, 0.04), gl, root);
+    const roof = curve(C.glass).filter(p => p[1] > 1.2).map(p => [p[0], p[1] + 0.02]); if (roof.length > 1) {
+      const top = [...roof, ...roof.slice().reverse().map(p => [p[0], p[1] - 0.06])]; mesh(prof(top, W - 0.16, 0.02), pm, root); }
+    C.pill.forEach(x => [-1, 1].forEach(s => mesh(new T.BoxGeometry(0.09, (kind === 'van' ? 1.8 : 1.4) - 1.0, 0.02), pm, root, x, (kind === 'van' ? 1.42 : 1.2), s * (W / 2 - 0.095))));
+    [-1, 1].forEach(s => {
+      mesh(rbox(0.06, 0.1, 0.38, 0.03), P.light(), root, C.body[2][0] - 0.02, 0.7, s * (W / 2 - 0.3));   // ヘッドライト
+      mesh(rbox(0.05, 0.1, 0.34, 0.02), P.red(), root, C.body[0][0] - 0.03, 0.82, s * (W / 2 - 0.28));   // テールランプ
+      mesh(rbox(0.12, 0.09, 0.12, 0.03), pm, root, C.glass[0][0] - 0.15, C.glass[0][1] + 0.08, s * (W / 2 + 0.06));   // ドアミラー
+      [0.2, -1.0].forEach(x => mesh(new T.BoxGeometry(0.012, 0.5, 0.005), trim, root, x, 0.68, s * (W / 2 + 0.003)));   // ドアの継ぎ目
+      [1.45, -1.4].forEach(x => { const a = mesh(new T.CylinderGeometry(R + 0.05, R + 0.05, 0.06, 18, 1, false, Math.PI / 2, Math.PI), trim, root, x, R + 0.02, s * (W / 2 - 0.01)); a.rotation.x = Math.PI / 2; });   // タイヤハウス
+    });
+    mesh(rbox(0.06, 0.16, W - 0.5, 0.03), trim, root, C.body[2][0] + 0.005, 0.52, 0);   // 前のグリル
+    [1.45, -1.4].forEach(x => [-1, 1].forEach(s => { const w = wheel(R, 0.21); w.position.set(x, R, s * (W / 2 - 0.12)); root.add(w); }));
+    root.userData.mats = [pm, gl, trim]; return root;
+  }
+
+  // ===== 荷（クレーンで吊る）=====
+  function rebarBundle(len = 5.0) {
+    const g = grp();
+    for (let i = 0; i < 12; i++) { const o = mesh(cylX(0.012, len, 6), P.rebar(), g, 0, 0.03 * (i % 3), -0.08 + 0.035 * Math.floor(i / 3)); }
+    [-1.6, 1.6].forEach(x => { bar(g, [x, 0.06, 0], [0, 0.75, 0], 0.008, P.dark(), 4); });
+    return g;
+  }
+  function formPanels() {
+    const g = grp();
+    for (let i = 0; i < 4; i++) mesh(new T.BoxGeometry(1.8, 0.03, 0.9), P.plywood(), g, 0, 0.04 * i, 0);
+    [[-0.8, -0.4], [0.8, -0.4], [-0.8, 0.4], [0.8, 0.4]].forEach(([x, z]) => bar(g, [x, 0.15, z], [0, 0.75, 0], 0.008, P.dark(), 4));
+    return g;
+  }
+  function bigBag() {
+    const g = grp();
+    const b = mesh(new T.CylinderGeometry(0.5, 0.48, 0.95, 18), mat(0x2c2f33, 0.85, 0), g, 0, 0.0, 0); b.scale.z = 0.95;
+    [[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]].forEach(([x, z]) => bar(g, [x, 0.47, z], [0, 0.9, 0], 0.012, mat(0xe0e0e0, 0.7, 0), 4));
+    return g;
+  }
+
+  const HOOKUP = -8.92;   // 生コン車をポンプ車の後ろに後ろ向きで付けるときの、生コン車の中心の x（ポンプ車の中心が0）
+  window.Machines = { HOOKUP, excavator, dumpTruck, mixerTruck, pumpTruck, pumpPose, pumpFold, pumpLegs, crane, cranePose, craneTruck, craneTruckPose, craneTruckReach, craneTruckLegs, craneTruckFold, CT, roller, finisher, car, rebarBundle, formPanels, bigBag, mat, ik2 };
+})();
+
+</script>
 <script>/* model.js */
 // 現場打ボックスカルバート 1連（ハンチつき）の 4D（3D＋施工の順番）モデル
 // 出典：近畿農政局の発注図面（公開・PDL1.0）の現場打ボックスカルバート配筋図。外形 3400×2100・部材厚 250・ハンチ 150×150・延長 約1.6m・鉄筋 D13@250
@@ -1396,6 +2028,23 @@
 
     // ---- 2 掘削工（地盤の形が変わる）
     stage(2); sub(0); sub(1);
+    // 掘削の間のバックホウと立入禁止の範囲（2026-12-13 オーナー指示「安全管理が抜けていた。作業半径に人が入ってはいけないことを4Dで」）
+    // 根拠：安衛則158条（運転中の機械に接触するおそれのある箇所は立入禁止。誘導者を置くときは除く）。範囲は半径8m の目安（0.45m³級のバケットが届く範囲。旋回中心から）。地盤の外は切る
+    if (window.Machines) {
+      const g = sub(0, 0, { instant: true, removeAt: [3, 0] });
+      const EXX = -6000, EXY = -1500, R = 8000;
+      const exv = window.Machines.excavator(); exv.position.set(mm(EXX), 0, mm(EXY)); exv.rotation.y = 0; g.add(exv); exv.updateMatrixWorld(true); if (exv.userData.reach) exv.userData.reach(0, 5.5, -1.5, 0.2);   // 旋回0・水平5.5m先の掘削の中でバケットを構える
+      const sh = new THREE.Shape();
+      for (let i = 0; i <= 96; i++) { const a = i / 96 * Math.PI * 2, x = Math.max(GX0, EXX + R * Math.cos(a)), y = EXY + R * Math.sin(a); i ? sh.lineTo(mm(x), mm(-y)) : sh.moveTo(mm(x), mm(-y)); }
+      const zone = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ color: 0xd9480f, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false }));
+      zone.rotation.x = -Math.PI / 2; zone.position.y = 0.05; zone.renderOrder = 2; g.add(zone);
+      const edge = new THREE.Line(new THREE.BufferGeometry().setFromPoints(sh.getPoints().map(p => new THREE.Vector3(p.x, 0.06, -p.y))), new THREE.LineBasicMaterial({ color: 0xe8590c })); g.add(edge);
+      const c = document.createElement('canvas'); c.width = 960; c.height = 128; const x = c.getContext('2d');
+      x.fillStyle = 'rgba(255,255,255,0.92)'; x.fillRect(0, 14, 960, 100); x.fillStyle = '#e8590c'; x.fillRect(0, 14, 12, 100);
+      x.fillStyle = '#1d2329'; x.font = 'bold 54px "Yu Gothic UI","Meiryo",sans-serif'; x.textBaseline = 'middle'; x.fillText('立入禁止（バックホウの作業範囲）', 32, 66);
+      const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false })); sp.scale.set(8.25, 1.1, 1); sp.position.set(mm(EXX), 2.6, mm(EXY - R * 0.75)); sp.renderOrder = 10; g.add(sp);
+    }
 
     // ---- 3 基礎工
     const BW = W / 2 + 100;
@@ -1719,6 +2368,7 @@
   const ST0 = STAGES.findIndex(st => /側壁/.test(st.t)), START_DAY = ST0 >= 0 ? (STAGES[ST0].days[0] + STAGES[ST0].days[1]) / 2 : DAYS * 0.5;
   curDay = START_DAY;
   if (!REC) setDay(START_DAY);
+  window.setDay = setDay;
 
   // ---- 録画モード ----
   const RV = META.recViews || STAGES.map(() => 'all');
