@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>L型擁壁の4D施工計画｜途切れた歩道を道路擁壁でつなぐ｜civilAI（技術士）</title>
-<meta name="description" content="用地が買えず歩道が途切れていた10mを、用地ぎりぎりの現場打ちL型擁壁（高さ3m）で支えて歩道をつなぐ4D施工計画。工程表の日を動かすと、工事前（人が車道の端を歩く）から、掘削・打設・埋戻し、工事中の仮の歩行者通路、完成（歩道を人が歩く）までを見られます。">
-<meta property="og:title" content="L型擁壁の4D施工計画｜途切れた歩道を道路擁壁でつなぐ｜civilAI（技術士）">
-<meta property="og:description" content="途切れた歩道を、用地ぎりぎりの道路擁壁でつなぐ。工事前から完成まで、工程表と連動する4Dでブラウザで触れます。">
+<title>L型擁壁の4D施工計画｜途切れた歩道を道路擁壁で連続させる｜civilAI（技術士）</title>
+<meta name="description" content="用地が買えず歩道が途切れていた10mを、用地ぎりぎりの現場打ちL型擁壁（高さ3m）で支えて歩道を連続させる4D施工計画。工程表の日を動かすと、工事前（人が車道の端を歩く）から、掘削・打設・埋戻し、工事中の仮の歩行者通路、完成（歩道を人が歩く）までを見られます。">
+<meta property="og:title" content="L型擁壁の4D施工計画｜途切れた歩道を道路擁壁で連続させる｜civilAI（技術士）">
+<meta property="og:description" content="途切れた歩道を、用地ぎりぎりの道路擁壁で連続させる。工事前から完成まで、工程表と連動する4Dでブラウザで触れます。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://civil-ai-study.github.io/civilai-site/4d/lwall/">
 <meta property="og:image" content="https://civil-ai-study.github.io/civilai-site/images/hero_4d.jpg">
@@ -43,7 +43,7 @@
 <div id="ctrl"><nav id="back" aria-label="サイト内の移動"><a href="../../">← civilAI トップ</a><a href="../../3d.html">3D・4Dを触る</a><a href="../../lwall.html">施工手順の解説</a></nav><div style="display:none"><b id="ttl"></b><span id="stl"></span></div>
   <div class="row"><button id="play" class="primary">▶ 着工から再生</button><button id="prev">◀ 前の作業</button><button id="next">次の作業 ▶</button><button class="small" type="button" onclick="document.getElementById('credit').classList.toggle('show')">出典・解説</button></div>
 </div>
-<div id="credit">擁壁の寸法は、<a href="https://www.city.sapporo.jp/toshi/takuchi/kisei/wall.html" rel="noopener" target="_blank">札幌市「擁壁の標準設計図」</a>の L型擁壁 H3000-B3000 の寸法をもとに加工して作成（札幌市が作成したものではありません。図面の画像は載せていません。作成：civilAI（技術士））。この図面は宅地の擁壁のもので、道路擁壁に置いたのは<b>形だけを借りた仮定</b>です（道路の擁壁は道路土工－擁壁工指針などで設計します）。筋書き（前後の区間は歩道まで広がっていて、この10mだけ用地が買えず歩道が途切れていた。用地ぎりぎりで盛土の法面が置けないので、擁壁で歩道を支えてつなぐ。車道の幅は変えない）・延長10m・掘削の勾配・足場・借りる畑・歩行者通路・工期・機械は仮定 ／ <a href="../../lwall.html">施工手順の解説</a> ／ <a href="https://civil-ai-study.github.io/civilai-site/3d.html">3D・4Dを触る</a> ／ <a href="https://civil-ai-study.github.io/civilai-site/">civilAI（技術士）</a></div>
+<div id="credit">擁壁の寸法は、<a href="https://www.city.sapporo.jp/toshi/takuchi/kisei/wall.html" rel="noopener" target="_blank">札幌市「擁壁の標準設計図」</a>の L型擁壁 H3000-B3000 の寸法をもとに加工して作成（札幌市が作成したものではありません。図面の画像は載せていません。作成：civilAI（技術士））。この図面は宅地の擁壁のもので、道路擁壁に置いたのは<b>形だけを借りた仮定</b>です（道路の擁壁は道路土工－擁壁工指針などで設計します）。筋書き（前後の区間は歩道まで広がっていて、この10mだけ用地が買えず歩道が途切れていた。用地ぎりぎりで盛土の法面が置けないので、擁壁で歩道を支えて連続させる。車道の幅は変えない）・延長10m・掘削の勾配・足場・借りる畑・歩行者通路・工期・機械は仮定 ／ <a href="../../lwall.html">施工手順の解説</a> ／ <a href="https://civil-ai-study.github.io/civilai-site/3d.html">3D・4Dを触る</a> ／ <a href="https://civil-ai-study.github.io/civilai-site/">civilAI（技術士）</a></div>
 
 <script>/* lib/three.min.js */
 /**
@@ -1791,9 +1791,9 @@
 
 </script>
 <script>/* model.js */
-// 現場打ちL型擁壁（H3.0m・延長10m）の 4D（3D＋工程表＋施工機械）モデル — 用地が買えず歩道が途切れていた区間を、道路擁壁で歩道をつなぐ
+// 現場打ちL型擁壁（H3.0m・延長10m）の 4D（3D＋工程表＋施工機械）モデル — 用地が買えず歩道が途切れていた区間を、道路擁壁で歩道を連続させる
 // 筋書き（オーナー 2026-12-13）：前後の区間は2車線＋歩道（盛土）にすでに広がっている。この10mだけ用地が買えず、歩道が途切れ、人は車道の端を歩いていた。
-//   用地ぎりぎりで盛土の法面が置けないので、道路擁壁で歩道を支えてつなぐ。車道の幅は変えない。前面の畑は工事中だけ借りる。工事中の歩行者は規制帯の中の仮の通路
+//   用地ぎりぎりで盛土の法面が置けないので、道路擁壁で歩道を支えて連続させる。車道の幅は変えない。前面の畑は工事中だけ借りる。工事中の歩行者は規制帯の中の仮の通路
 // 寸法：札幌市「擁壁の標準設計図」L型擁壁 H3000-B3000 の寸法をもとに作成（底版幅3000＝たて壁400＋かかと2600、底版厚400、
 //   たて壁厚400、根入れ600、均しコンクリート100、基礎砕石200、裏込砕石の幅300、水抜き管φ75を3m²に1か所、止水コンクリート t=100）。
 //   この図面は宅地の擁壁のもの。道路の拡幅に置いたのは「形だけを借りた仮定」
@@ -1809,20 +1809,24 @@
   const ZLB = -700, ZGB = -900;                         // 均しコンクリートの下面・基礎砕石の下面（＝床付け）
   // ---- 現場（仮定） ----
   const ZS = 2400, ZR = 2250;                            // 歩道の高さ（＝擁壁の天端）・車道の高さ（歩道より150低い）
-  const XE = 2500, XM = 9500, XC = 6000, XCL = 6200;     // 車道の谷側の端・山側の端（2車線 3.5m×2、幅は変えない）・中央線・工事中の規制の線
-  const XWK = 5575;                                      // 工事中の仮の歩行者通路の中心（柵 5150〜6000 の間）
+  const XE = 2500, XM = 9500, XC = 6000, XCL = 6400;     // 車道の谷側の端・山側の端（2車線 3.5m×2、幅は変えない）・中央線・工事中の規制の線
+  // 工事中の仮の歩行者通路の中心（柵 5150〜6150 の間＝幅1.0m）。要綱（土木工事編・R1改正）第27：幅0.90m以上・有効高さ2.1m以上、第25：残る車線3m以上（ここは 6400〜9500＝3.1m）
+  const XWK = 5650;
   const YG = L / 2 - 1000;                               // 歩道が途切れていた区間（擁壁の両端の1mで、前後の盛土にすり付く）
   const XB0 = -1500, XB1 = FTW + 300, SLOPE = 0.5;       // 掘削の底の範囲（前は足場の幅を見込む）・法勾配 1:0.5
   const YB = L / 2 + 500;
+  // 土留め（2026-12-13 オーナー指示「土留めを入れて」）：道路側は鋼矢板で垂直に止め、規制帯の中の仮の歩行者通路（柵 5150〜）から掘削を離す
+  // 鋼矢板の線 XSH（底版のかかとから 400）・範囲 ±YS（掘削の端の法面が車道の高さに届く所まで）。形式は自立式・根入れ 3.0m の仮定（実際は設計で決める）
+  const XSH = 3400, YS = 7100;
   const YARDS = [[-9000, -3800, -14000, 9000], [-3800, -2200, -YG, YG]];   // 工事中だけ借りる畑（敷鉄板）X0,X1,Y0,Y1
 
   const META = {
-    title: 'L型擁壁の4D施工計画｜途切れた歩道を道路擁壁でつなぐ',
-    subtitle: '現場打ちL型擁壁 H3.0m ／ 用地が買えず歩道が途切れていた10mを、用地ぎりぎりの道路擁壁でつなぐ',
-    panelSub: '道路擁壁（途切れた歩道をつなぐ）',
+    title: 'L型擁壁の4D施工計画｜途切れた歩道を道路擁壁で連続させる',
+    subtitle: '現場打ちL型擁壁 H3.0m ／ 用地が買えず歩道が途切れていた10mを、用地ぎりぎりの道路擁壁で連続させる',
+    panelSub: '道路擁壁（途切れた歩道を連続させる）',
     footnote: '※ 寸法は札幌市の標準設計図（宅地）をもとにした形だけの仮定。現場の筋書き・工期・仮設・機械の位置は仮定',
-    startDay: 16.45, startView: 'pour',
-    slow: [[16, 17, 4], [10, 11, 3]],   // 打設の日は再生をゆっくりにする
+    startDay: 17.45, startView: 'pour',
+    slow: [[17, 18, 4], [11, 12, 3]],   // 打設の日は再生をゆっくりにする
     views: {
       all: { t: [-1.0, 0.8, 0.5], az: -1.0, el: 0.5, d: 34 },
       walk: { t: [2.0, 2.0, 0], az: -0.55, el: 0.42, d: 26 },
@@ -1832,22 +1836,23 @@
       back: { t: [2.5, 1.5, 0], az: 1.05, el: 0.55, d: 22 },
       road: { t: [3.5, 1.8, 0], az: -0.75, el: 0.5, d: 36 },
     },
-    recViews: ['walk', 'pit', 'pit', 'pit', 'wall', 'pour', 'wall', 'pour', 'wall', 'back', 'road'],
+    recViews: ['walk', 'walk', 'pit', 'pit', 'pit', 'wall', 'pour', 'wall', 'pour', 'wall', 'back', 'road'],
   };
 
   // 工程表（日数は目安）。marks＝段階確認（◆）
   const STAGES = [
     { t: '準備工・交通規制', days: [0, 1], subDays: [[0, 0.5], [0.5, 1]], sub: ['丁張り・用地境界の確認', '交通規制・歩行者通路・借地の敷鉄板'], cp: true },
-    { t: '掘削工', days: [1, 4], sub: ['掘削（法面 1:0.5）', '床付け'], cp: true },
-    { t: '地耐力の確認', days: [4, 5], sub: ['平板載荷試験'], cp: true, marks: [[4.6, '段階確認（床掘）']] },
-    { t: '基礎工', days: [5, 7], sub: ['基礎砕石', '均しコンクリート'], cp: true },
-    { t: '底版の鉄筋・型枠', days: [7, 10], subDays: [[7, 8.7], [8.7, 10]], sub: ['底版の鉄筋・たて壁の差し筋', '底版の型枠'], cp: true, marks: [[8.7, '段階確認（鉄筋）']] },
-    { t: '底版の打設', days: [10, 12], subDays: [[10, 11], [11, 12]], sub: ['底版の打設（ポンプ車）', '養生・打継目の処理'], cp: true },
-    { t: 'たて壁の足場・鉄筋・型枠', days: [12, 16], subDays: [[12, 13], [13, 14.8], [14.8, 16]], sub: ['足場', 'たて壁の鉄筋・水抜き管', 'たて壁の型枠'], cp: true, marks: [[14.8, '段階確認（鉄筋）']] },
-    { t: 'たて壁の打設', days: [16, 17], sub: ['たて壁の打設（ポンプ車）'], cp: true },
-    { t: '養生・脱型', days: [17, 23], subDays: [[17, 21], [21, 23]], sub: ['湿潤養生', '脱型・足場の解体'], cp: true },
-    { t: '裏込め・埋戻し', days: [23, 27], subDays: [[23, 24], [24, 25.5], [25.5, 27]], sub: ['止水コンクリート', '裏込砕石・埋戻し（下層）', '埋戻し（上層）'], cp: true, marks: [[24, '段階確認（埋戻し前）']] },
-    { t: '歩道の舗装・防護柵', days: [27, 30], subDays: [[27, 29], [29, 30]], sub: ['歩道と車線の舗装', '防護柵・規制の解除'], cp: true },
+    { t: '土留め工', days: [1, 2], sub: ['鋼矢板の打込み（道路側）'], cp: true },
+    { t: '掘削工', days: [2, 5], sub: ['掘削（法面 1:0.5・道路側は土留め）', '床付け'], cp: true },
+    { t: '地耐力の確認', days: [5, 6], sub: ['平板載荷試験'], cp: true, marks: [[5.6, '段階確認（床掘）']] },
+    { t: '基礎工', days: [6, 8], sub: ['基礎砕石', '均しコンクリート'], cp: true },
+    { t: '底版の鉄筋・型枠', days: [8, 11], subDays: [[8, 9.7], [9.7, 11]], sub: ['底版の鉄筋・たて壁の差し筋', '底版の型枠'], cp: true, marks: [[9.7, '段階確認（鉄筋）']] },
+    { t: '底版の打設', days: [11, 13], subDays: [[11, 12], [12, 13]], sub: ['底版の打設（ポンプ車）', '養生・打継目の処理'], cp: true },
+    { t: 'たて壁の足場・鉄筋・型枠', days: [13, 17], subDays: [[13, 14], [14, 15.8], [15.8, 17]], sub: ['足場', 'たて壁の鉄筋・水抜き管', 'たて壁の型枠'], cp: true, marks: [[15.8, '段階確認（鉄筋）']] },
+    { t: 'たて壁の打設', days: [17, 18], sub: ['たて壁の打設（ポンプ車）'], cp: true },
+    { t: '養生・脱型', days: [18, 24], subDays: [[18, 22], [22, 24]], sub: ['湿潤養生', '脱型・足場の解体'], cp: true },
+    { t: '裏込め・埋戻し', days: [24, 28], subDays: [[24, 25], [25, 26.5], [26.5, 27.4], [27.4, 28]], sub: ['止水コンクリート', '裏込砕石・埋戻し（下層）', '埋戻し（上層）', '鋼矢板の引抜き'], cp: true, marks: [[25, '段階確認（埋戻し前）']] },
+    { t: '歩道の舗装・防護柵', days: [28, 31], subDays: [[28, 30], [30, 31]], sub: ['歩道と車線の舗装', '防護柵・規制の解除'], cp: true },
   ];
   STAGES.forEach(st => { st.d = ''; if (st.subDays && st.cp) st.cpSub = st.subDays.map(() => true); });
   const DAYS = Math.max(...STAGES.map(st => st.days[1]));
@@ -1930,7 +1935,8 @@
       const w = Math.max(0, Math.min(1, (Math.abs(y) - YG) / (L / 2 - YG)));
       return gap0(x) + (adj(x) - gap0(x)) * w;
     };
-    const trench = (x, y) => { const dx = Math.max(0, x < XB0 ? XB0 - x : x - XB1), dy = Math.max(0, Math.abs(y) - YB); return ZGB + Math.hypot(dx, dy) / SLOPE; };
+    const trench = (x, y) => { if (x > XSH && Math.abs(y) <= YS) return 1e9;   // 鋼矢板の外（道路側）は掘らない
+      const dx = Math.max(0, x < XB0 ? XB0 - x : x - XB1), dy = Math.max(0, Math.abs(y) - YB); return ZGB + Math.hypot(dx, dy) / SLOPE; };
     const S1 = (x, y) => Math.min(S0(x, y), trench(x, y));
     const inWall = (x, y) => x >= -20 && x <= WT + 20 && Math.abs(y) <= L / 2;
     const FINAL = (x, y) => {   // 完成：擁壁の前は畑のまま、後ろは歩道の高さ
@@ -1939,7 +1945,7 @@
       return x < XE ? ZS : S0(x, y);
     };
     const lift = lev => (x, y) => Math.max(S1(x, y), Math.min(lev, FINAL(x, y)));
-    const TSTATES = [[[0, 0], S0], [[1, 0], S1], [[9, 1], lift(1000)], [[9, 2], FINAL]];
+    const TSTATES = [[[0, 0], S0], [[2, 0], S1], [[10, 1], lift(1000)], [[10, 2], FINAL]];
     const GX0 = -14000, GX1 = 16000, GY0 = -16000, GY1 = 16000, GS = 100, ED = -3200;
     const nx = (GX1 - GX0) / GS + 1, ny = (GY1 - GY0) / GS + 1, NX = nx + 2, NY = ny + 2;
     const hs = TSTATES.map(([, f]) => { const a = new Float32Array(nx * ny); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) a[j * nx + i] = f(GX0 + i * GS, GY0 + j * GS); return a; });
@@ -2035,9 +2041,9 @@
 
     // ---- 0 準備工・交通規制・歩行者通路・借地
     stage(0);
-    sub(0, 0.6, { removeAt: [1, 0] });   // 丁張り
+    sub(0, 0.6, { removeAt: [2, 0] });   // 丁張り
     [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy]) => box((sx < 0 ? -2400 : 4600) - 25, sy * (L / 2 + 1500) - 25, sx < 0 ? 0 : ZR, (sx < 0 ? -2400 : 4600) + 25, sy * (L / 2 + 1500) + 25, (sx < 0 ? 0 : ZR) + 600, M(0, 'stake')));
-    sub(1, 0, { instant: true, removeAt: [10, 1] });   // 交通規制（谷側の車線を閉じる）と、規制帯の中の仮の歩行者通路
+    sub(1, 0, { instant: true, removeAt: [11, 1] });   // 交通規制（谷側の車線を閉じる）と、規制帯の中の仮の歩行者通路
     { const coneM = lin(new THREE.MeshStandardMaterial({ color: 0xff6a1a, roughness: 0.6 })), whM = lin(new THREE.MeshStandardMaterial({ color: 0xf5f5f5, roughness: 0.5 }));
       const cone = (X, Y) => { const g = new THREE.Group(); const c = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.7, 12), coneM); c.position.y = 0.35; g.add(c);
         const s = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.135, 0.12, 12), whM); s.position.y = 0.38; g.add(s);
@@ -2051,7 +2057,7 @@
         [[550, rR], [900, rW]].forEach(([z, m]) => tube([A[0], A[1], ZR + z], [B[0], B[1], ZR + z], 30, m)); };
       [-1, 1].forEach(s => {
         fenceLine([5150, 0], [5150, s * 7700]); fenceLine([5150, s * 7700], [XE + 150, s * 10300]);   // 工事側
-        fenceLine([6000, 0], [6000, s * 7700]); fenceLine([6000, s * 7700], [XE + 1150, s * 10800]);  // 車線側
+        fenceLine([6150, 0], [6150, s * 7700]); fenceLine([6150, s * 7700], [XE + 1150, s * 10800]);  // 車線側
       });
       [-1, 1].forEach(sy => {   // 看板（工事中・片側交互通行・歩行者通路）
         const g = new THREE.Group(), bd = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.1, 0.9), lin(new THREE.MeshStandardMaterial({ color: 0xf6d21b, roughness: 0.6 }))); bd.position.y = 1.2; g.add(bd);
@@ -2060,51 +2066,59 @@
         const p = person(0xfff14d); placeP(p, XCL + 300, sy * 13800, ZR + 64, sy > 0 ? Math.PI : 0); add(p);   // 交通誘導員
       });
     }
-    sub(1, 0, { instant: true, removeAt: [10, 0] });   // 工事中だけ借りる畑（敷鉄板）
+    sub(1, 0, { instant: true, removeAt: [11, 0] });   // 工事中だけ借りる畑（敷鉄板）
     { const pm = lin(new THREE.MeshStandardMaterial({ color: 0x5f6468, metalness: 0.5, roughness: 0.55 }));
       YARDS.forEach(([X0, X1, Y0, Y1]) => { for (let x = X0; x < X1 - 10; x += 1524) for (let y = Y0; y < Y1 - 10; y += 3048) { const m = new THREE.Mesh(new THREE.BoxGeometry(Math.min(1.5, mm(X1 - x) - 0.02), 0.022, Math.min(3.02, mm(Y1 - y) - 0.02)), pm); m.position.set(mm(x) + Math.min(1.5, mm(X1 - x) - 0.02) / 2, 0.011, mm(y) + Math.min(3.02, mm(Y1 - y) - 0.02) / 2); m.userData.noCast = true; add(m); } }); }
 
-    // ---- 1 掘削工（地盤の形が変わる）
-    stage(1); sub(0); sub(1);
+    // ---- 1 土留め工：鋼矢板を道路側に打ち込む（規制した車線から、バックホウで押し込む）。引抜きは埋戻しの最後（10-3）
+    stage(1);
+    sub(0, 1.6, { removeAt: [10, 3] });
+    { const sp = lin(new THREE.MeshStandardMaterial({ color: 0x4f5b66, metalness: 0.45, roughness: 0.55 })), top = ZR + 20, bot = ZGB - 3000;   // 頭は車道とほぼ同じ高さ（上を機械が通れる）
+      box(XSH - 8, -YS, bot, XSH + 8, YS, top, sp);   // 連続した壁（すき間なし）
+      for (let y = -YS + 200; y < YS; y += 400) box(XSH - 100, y - 90, bot, XSH - 8, y + 90, top, sp);   // 波形の山（掘削側へ出る。幅400ごと）
+    }
+
+    // ---- 2 掘削工（地盤の形が変わる）
+    stage(2); sub(0); sub(1);
     // ---- 2 地耐力の確認（平板載荷試験。反力はバックホウ）
-    stage(2);
-    sub(0, 0.2, { removeAt: [3, 0] });
+    stage(3);
+    sub(0, 0.2, { removeAt: [4, 0] });
     { const sM = lin(BASE_MATS.steel()); tube([1200, 0, ZGB], [1200, 0, ZGB + 25], 150, sM, null, 20); tube([1200, 0, ZGB + 25], [1200, 0, ZGB + 650], 70, sM, null, 12);
       box(-200, -900, ZGB + 300, 2600, -860, ZGB + 340, sM); box(-200, 860, ZGB + 300, 2600, 900, ZGB + 340, sM);   // ダイヤルゲージの基準梁
       const p = person(); placeP(p, 400, 1300, ZGB, -0.6); add(p); }
 
     // ---- 3 基礎工
-    stage(3);
+    stage(4);
     sub(0); box(-100, -L / 2 - 100, ZGB, FTW + 100, L / 2 + 100, ZLB, M(3, 'gravel'));
     sub(1, 0.2); box(-100, -L / 2 - 100, ZLB, FTW + 100, L / 2 + 100, ZFB, M(3, 'lean'));
 
     // ---- 4 底版の鉄筋・型枠（たて壁の差し筋を立てる）
-    stage(4);
+    stage(5);
     sub(0, 0.6);
     { const R = M(4, 'rebar');
       [ZFB + 70, ZFT - 70].forEach(z => { for (let x = 80; x <= FTW - 80; x += 250) tube([x, -L / 2 + 70, z], [x, L / 2 - 70, z], 8, R); for (let y = -L / 2 + 100; y <= L / 2 - 100; y += 250) tube([60, y, z], [FTW - 60, y, z], 8, R); });
       [70, WT - 70].forEach(x => { for (let y = -L / 2 + 100; y <= L / 2 - 100; y += 250) tube([x, y, ZFB + 70], [x, y, ZFT + 900], 8, R); });
     }
-    sub(0, 0, { instant: true, removeAt: [5, 0], vanish: true });   // 鉄筋工（打設の前にいなくなる）
+    sub(0, 0, { instant: true, removeAt: [6, 0], vanish: true });   // 鉄筋工（打設の前にいなくなる）
     { const p1 = person(); placeP(p1, 1500, -2000, ZFT - 70, 0.4); add(p1); const p2 = person(0x2f7fd0); placeP(p2, 2200, 1500, ZFT - 70, 2.2); add(p2); }
-    sub(1, 0.4, { removeAt: [6, 0], dismantle: true });   // 底版の型枠（たて壁の足場の前に外す）
+    sub(1, 0.4, { removeAt: [7, 0], dismantle: true });   // 底版の型枠（たて壁の足場の前に外す）
     { const F = M(4, 'form'), Wd = M(4, 'wood');
       box(-30, -L / 2, ZFB, 0, L / 2, ZFT + 30, F); box(FTW, -L / 2, ZFB, FTW + 30, L / 2, ZFT + 30, F);
       [-1, 1].forEach(s => box(0, s > 0 ? L / 2 : -L / 2 - 30, ZFB, FTW, s > 0 ? L / 2 + 30 : -L / 2, ZFT + 30, F));
       for (let y = -L / 2 + 500; y < L / 2; y += 1000) { box(-130, y - 40, ZFB, -30, y + 40, ZFT + 30, Wd); box(FTW + 30, y - 40, ZFB, FTW + 130, y + 40, ZFT + 30, Wd); } }
 
     // ---- 5 底版の打設 → 養生・打継目の処理
-    stage(5);
+    stage(6);
     const gFt = sub(0, 0, { grow: true, baseY: mm(ZFB) });
     box(0, -L / 2, ZFB, FTW, L / 2, ZFT, M(5, 'concreteOld'), gFt);
-    sub(1, 0, { instant: true, removeAt: [6, 0] });   // 湿潤養生のマット
+    sub(1, 0, { instant: true, removeAt: [7, 0] });   // 湿潤養生のマット
     box(WT + 20, -L / 2, ZFT, FTW, L / 2, ZFT + 15, M(5, 'cure'));
-    sub(1, 0, { instant: true, removeAt: [7, 0] });   // 打継目の処理（レイタンスを除いて目荒らし）
+    sub(1, 0, { instant: true, removeAt: [8, 0] });   // 打継目の処理（レイタンスを除いて目荒らし）
     box(0, -L / 2, ZFT, WT, L / 2, ZFT + 6, M(5, 'chip'));
 
     // ---- 6 たて壁：足場 → 鉄筋・水抜き管 → 型枠
-    stage(6);
-    sub(0, 0.5, { removeAt: [8, 1], dismantle: true });   // 枠組足場（両面。作業床に手すり）
+    stage(7);
+    sub(0, 0.5, { removeAt: [9, 1], dismantle: true });   // 枠組足場（両面。作業床に手すり）
     { const P = M(6, 'pipe'), K = M(6, 'plank');
       const sides = [{ xi: -350, xo: -1250, z0: ZGB }, { xi: WT + 350, xo: WT + 1250, z0: ZFT }];
       sides.forEach(({ xi, xo, z0 }) => {
@@ -2124,9 +2138,9 @@
       const pv = M(6, 'pvc');   // 水抜き管 φ75（3m² に1か所。前面の見える部分 2.4m×10m＝24m² → 8か所。2段に千鳥）
       [[500, [-3750, -1250, 1250, 3750]], [1600, [-2500, 0, 2500, -4600 + 9200 * 0.999]]].forEach(([z, ys]) => ys.forEach(y => tube([-60, y, z], [WT + 20, y, z - 40], 38, pv, null, 12)));
     }
-    sub(1, 0, { instant: true, removeAt: [6, 2], vanish: true });   // 鉄筋工（足場の上）
+    sub(1, 0, { instant: true, removeAt: [7, 2], vanish: true });   // 鉄筋工（足場の上）
     { const p1 = person(); placeP(p1, -800, -1500, 1900 + 40, 1.57); add(p1); }
-    sub(2, 0.4, { removeAt: [8, 1], dismantle: true });   // たて壁の型枠（合板・端太・フォームタイ）
+    sub(2, 0.4, { removeAt: [9, 1], dismantle: true });   // たて壁の型枠（合板・端太・フォームタイ）
     { const F = M(6, 'form'), P = M(6, 'pipe'), St = M(6, 'steel');
       box(-30, -L / 2, ZFT, 0, L / 2, ZTOP + 50, F); box(WT, -L / 2, ZFT, WT + 30, L / 2, ZTOP + 50, F);
       [-1, 1].forEach(s => box(-30, s > 0 ? L / 2 : -L / 2 - 30, ZFT, WT + 30, s > 0 ? L / 2 + 30 : -L / 2, ZTOP + 50, F));
@@ -2134,25 +2148,25 @@
       for (let y = -L / 2 + 450; y < L / 2; y += 900) for (let z = ZFT + 300; z < ZTOP; z += 600) { tube([-160, y, z], [-30, y, z], 14, St, null, 8); tube([WT + 30, y, z], [WT + 160, y, z], 14, St, null, 8); } }
 
     // ---- 7 たて壁の打設（ポンプ車）
-    stage(7);
+    stage(8);
     const gW = sub(0, 0, { grow: true, baseY: mm(ZFT) });
     box(0, -L / 2, ZFT, WT, L / 2, ZTOP, M(7, 'concrete'), gW);
     const pourCrew = [person(), person(0x2f7fd0)]; pourCrew.forEach(p => { p.visible = false; scene.add(p); });   // 打設の日の作業員（筒先・バイブレータ）
 
     // ---- 8 養生・脱型
-    stage(8);
-    sub(0, 0, { instant: true, removeAt: [8, 1] });   // 天端の養生マット
+    stage(9);
+    sub(0, 0, { instant: true, removeAt: [9, 1] });   // 天端の養生マット
     box(-30, -L / 2, ZTOP, WT + 30, L / 2, ZTOP + 20, M(8, 'cure'));
     sub(1);
 
     // ---- 9 裏込め・埋戻し
-    stage(9);
+    stage(10);
     sub(0, 0.2); box(WT, -L / 2, ZFT, WT + 700, L / 2, ZFT + 100, M(9, 'lean'));   // 止水コンクリート t=100
     const gBk = sub(1, 0, { grow: true, baseY: mm(ZFT + 100) }); box(WT, -L / 2, ZFT + 100, WT + 300, L / 2, ZTOP - 300, M(9, 'gravel'), gBk);   // 裏込砕石 幅300
     sub(2);
 
     // ---- 10 舗装・防護柵
-    stage(10);
+    stage(11);
     sub(0, 0, { instant: true });
     sub(1, 0.8);   // 防護柵（擁壁の天端）
     { const Rl = M(10, 'rail');
@@ -2215,28 +2229,35 @@
       jobs = []; pourT = null; crJob = null;
       const R = (k, s) => subRange(k, s), raw = subRaw;
       // 舗装・防護柵
-      const [p0, p1] = R(10, 0), pp = raw(10, 0, day);
-      newPave.visible = day >= p0 && pp > 0.001; newPave.scale.z = Math.max(0.001, pp); newEdge.visible = day >= R(10, 1)[0] + 0.4;
-      oldInner.visible = day < R(1, 0)[0]; bnd.visible = day < R(1, 0)[0] || day >= R(9, 2)[1];
+      const [p0, p1] = R(11, 0), pp = raw(11, 0, day);
+      newPave.visible = day >= p0 && pp > 0.001; newPave.scale.z = Math.max(0.001, pp); newEdge.visible = day >= R(11, 1)[0] + 0.4;
+      oldInner.visible = day < R(2, 0)[0]; bnd.visible = day < R(2, 0)[0] || day >= R(10, 2)[1];
 
-      if (inWin(day, R(1, 0)[0], R(1, 1)[1])) {   // 掘削：前面の作業ヤードから。ダンプはヤードで受ける
-        const q = (day - R(1, 0)[0]) / (R(1, 1)[1] - R(1, 0)[0]), y = lerp(-4500, 4500, q);
+      const pile = inWin(day, ...R(1, 0)) ? raw(1, 0, day) : inWin(day, ...R(10, 3)) ? 1 - raw(10, 3, day) : -1;
+      if (pile >= 0) {   // 鋼矢板の打込み・引抜き：規制した車線の中（谷側の車線）から。歩行者通路の柵の内側に収める
+        // 中央から片側ずつ：前半は -Y の端へ、後半は +Y の端へ。機械は ±3900 の中（斜めの通路にかからない）、バケットは 3200 先の矢板の頭
+        const u = inWin(day, ...R(1, 0)) ? pile : 1 - pile, s = u < 0.5 ? -1 : 1, y = s * lerp(0, YS - 3200, u < 0.5 ? u * 2 : u * 2 - 1);
+        place(ex, 3830, y, s > 0 ? Math.PI / 2 : -Math.PI / 2, ZR + 64);   // 全幅2.49m：2585〜5075（車道の端 2500 と通路の柵 5150 の間）
+        jobs.push({ m: ex, press: [XSH, y + s * 3200, ZR + 900] }); ex.visible = true;
+      }
+      if (inWin(day, R(2, 0)[0], R(2, 1)[1])) {   // 掘削：前面の作業ヤードから。ダンプはヤードで受ける
+        const q = (day - R(2, 0)[0]) / (R(2, 1)[1] - R(2, 0)[0]), y = lerp(-4500, 4500, q);
         place(ex, -4300, y, 0, YD); place(dump, -7600, y + 2600, Math.PI / 2, YD);
         jobs.push({ m: ex, A: [lerp(2600, 400, (q * 3) % 1), y, lerp(900, ZGB + 300, Math.min(1, q * 1.5))], B: [-7600, y + 1700, 2300] }); ex.visible = dump.visible = true;
-      } else if (inWin(day, ...R(2, 0))) {   // 平板載荷試験：バックホウのバケットで反力をとる
+      } else if (inWin(day, ...R(3, 0))) {   // 平板載荷試験：バックホウのバケットで反力をとる
         place(ex, -4300, 0, 0, YD); const P = polar(ex, 1200, 0, ZGB + 1150); ex.userData.reach(P.s, P.r, P.h, -0.2); ex.visible = true;
-      } else if (inWin(day, ...R(3, 0))) {   // 基礎砕石：ダンプから受けて敷き均す
-        const y = lerp(-4000, 4000, raw(3, 0, day)); place(ex, -4300, y, 0, YD); place(dump, -7600, y - 2400, -Math.PI / 2, YD);
-        jobs.push({ m: ex, A: [-6800, y - 1500, 1600], B: [lerp(400, 2600, (raw(3, 0, day) * 4) % 1), y, ZGB + 400] }); ex.visible = dump.visible = true;
-      } else if (inWin(day, ...R(3, 1))) {   // 均しコンクリート：生コン車のシュートから直接
-        place(mixer, -6400, lerp(-3500, 3500, raw(3, 1, day)), Math.PI, YD); mixer.visible = true;
+      } else if (inWin(day, ...R(4, 0))) {   // 基礎砕石：ダンプから受けて敷き均す
+        const y = lerp(-4000, 4000, raw(4, 0, day)); place(ex, -4300, y, 0, YD); place(dump, -7600, y - 2400, -Math.PI / 2, YD);
+        jobs.push({ m: ex, A: [-6800, y - 1500, 1600], B: [lerp(400, 2600, (raw(4, 0, day) * 4) % 1), y, ZGB + 400] }); ex.visible = dump.visible = true;
+      } else if (inWin(day, ...R(4, 1))) {   // 均しコンクリート：生コン車のシュートから直接
+        place(mixer, -6400, lerp(-3500, 3500, raw(4, 1, day)), Math.PI, YD); mixer.visible = true;
       }
       // 資材の荷下ろし（クレーン付きトラック）
-      if (ctk && (inWin(day, ...R(4, 0)) || inWin(day, ...R(4, 1)) || inWin(day, ...R(6, 0)) || inWin(day, ...R(6, 2)) || inWin(day, ...R(8, 1)))) {
+      if (ctk && (inWin(day, ...R(5, 0)) || inWin(day, ...R(5, 1)) || inWin(day, ...R(7, 0)) || inWin(day, ...R(7, 2)) || inWin(day, ...R(9, 1)))) {
         place(ctk, -5600, -8000, Math.PI / 2, YD); ctk.visible = true; MC.craneTruckLegs(ctk, 1);
         // 吊って下ろす先：底版の鉄筋は均しコンクリートの上、たて壁の型枠は底版の上、脱型の日は逆に積み込む
-        const k = inWin(day, ...R(4, 0)) || inWin(day, ...R(4, 1)) ? 0 : 1;
-        crJob = { to: k ? V(1500, -3500, ZFT) : V(900, -3500, ZFB), kind: inWin(day, ...R(6, 2)) || inWin(day, ...R(8, 1)) ? 'form' : 'rebar', back: inWin(day, ...R(8, 1)) };
+        const k = inWin(day, ...R(5, 0)) || inWin(day, ...R(5, 1)) ? 0 : 1;
+        crJob = { to: k ? V(1500, -3500, ZFT) : V(900, -3500, ZFB), kind: inWin(day, ...R(7, 2)) || inWin(day, ...R(9, 1)) ? 'form' : 'rebar', back: inWin(day, ...R(9, 1)) };
       }
       // ポンプ車での打設（底版・たて壁）。生コン車はポンプ車のホッパに後ろ向きで付ける
       const PX = -6300, PY = -1500, phd = Math.PI / 2;   // 借りた畑の敷鉄板の上（アウトリガの張出 5.43m が収まる幅）
@@ -2244,24 +2265,24 @@
         place(pump, PX, PY, phd, YD); place(mixer, PX, PY + MC.HOOKUP * 1000, phd + Math.PI, YD); pump.visible = mixer.visible = true;
         const q = raw(k, 0, day); pourT = { k, q };
       };
-      if (inWin(day, ...R(5, 0))) pourAt(5);
-      if (inWin(day, ...R(7, 0))) pourAt(7);
+      if (inWin(day, ...R(6, 0))) pourAt(6);
+      if (inWin(day, ...R(8, 0))) pourAt(8);
       // 埋戻し：借りた畑のバックホウが、たて壁の上を越えて背面へ入れる（道路側は歩行者通路があるので使わない）。プレートで締め固め
-      if (inWin(day, R(9, 1)[0], R(9, 2)[1])) {
-        const q = (day - R(9, 1)[0]) / (R(9, 2)[1] - R(9, 1)[0]), y = lerp(-3800, 3800, (q * 2) % 1), lev = q < 0.5 ? lerp(ZFT, 1000, q * 2) : lerp(1000, ZS, q * 2 - 1);
+      if (inWin(day, R(10, 1)[0], R(10, 2)[1])) {
+        const q = (day - R(10, 1)[0]) / (R(10, 2)[1] - R(10, 1)[0]), y = lerp(-3800, 3800, (q * 2) % 1), lev = q < 0.5 ? lerp(ZFT, 1000, q * 2) : lerp(1000, ZS, q * 2 - 1);
         place(ex, -3300, y, 0, YD); place(dump2, -7000, y + 2600, Math.PI / 2, YD);
         jobs.push({ m: ex, A: [-7000, y + 1700, 2300], B: [lerp(900, 2600, (q * 5) % 1), y, lev + 1300] }); ex.visible = dump2.visible = true;
         plate.visible = true; plate.position.set(mm(700), mm(lev) + 0.02, mm(lerp(-4200, 4200, (q * 6) % 1))); plate.rotation.y = Math.PI / 2;
       }
       if (inWin(day, p0, p1)) {   // 歩道と、掘った車線の舗装し直し：歩道はフィニッシャ（小型）＋ローラ、ダンプは規制した車線から
         const yf = -YI + 2 * YI * pp;
-        place(fin, 1250, yf - 1500, Math.PI / 2, ZS + 10); place(rol, 1250, yf - 5500, Math.PI / 2, ZS + 10); place(dump, 3900, yf + 2500, Math.PI / 2, ZR + 64);
+        place(fin, 1250, yf - 1500, Math.PI / 2, ZS + 10); place(rol, 1250, yf - 5500, Math.PI / 2, ZS + 10); place(dump, 3800, yf + 2500, Math.PI / 2, ZR + 64);   // 全幅2.49m：2555〜5045（通路の柵 5150 から離す）
         fin.visible = rol.visible = dump.visible = true;
       }
     }
     // 時刻で機械を動かす（掘る・運ぶの1サイクル 6秒）。ポンプのブームは打設の位置を往復。車は片側交互通行、完成後は2車線
     function tick(t) {
-      jobs.forEach(j => { if (j.m.visible) dig(j.m, (t / 6) % 1, j.A, j.B); });
+      jobs.forEach(j => { if (!j.m.visible) return; if (j.press) { const P = polar(j.m, ...j.press), w = (Math.sin(t * 2.4) + 1) / 2; j.m.userData.reach(P.s, P.r, P.h + 0.5 * w, -0.4); return; } dig(j.m, (t / 6) % 1, j.A, j.B); });
       if (crJob && ctk.visible) {   // 荷台から吊り上げ、旋回して下ろす（1サイクル 12秒）。脱型の日は逆向き
         const C = MC.CT, tl = ctk.worldToLocal(crJob.to.clone()), at = { s: Math.atan2(-tl.z, tl.x - C.CX), r: Math.hypot(tl.x - C.CX, tl.z), h: tl.y + 0.05 };
         const bed = { s: Math.PI, r: C.CX + 1.0, h: 1.45 }, [A, B] = crJob.back ? [at, bed] : [bed, at], up = 3.6, TIP = 6.2;
@@ -2276,14 +2297,14 @@
       if (pourT) {
         const { k, q } = pourT, w = (Math.sin(t * 0.35) + 1) / 2;
         let X, Y, Z;
-        if (k === 5) { Y = lerp(-4300, 4300, q); X = lerp(500, 2600, w); Z = ZFT + 3500 + 300; }
+        if (k === 6) { Y = lerp(-4300, 4300, q); X = lerp(500, 2600, w); Z = ZFT + 3500 + 300; }
         else { Y = lerp(-4600, 4600, q) + 400 * Math.sin(t * 0.5); X = WT / 2; Z = ZTOP + 3500 - 600; }
         const tl = pump.worldToLocal(V(X, Y, Z)), dx = tl.x - 1.85;
         MC.pumpPose(pump, Math.atan2(-tl.z, dx), Math.hypot(dx, tl.z), tl.y - 2.2);
-        const [a, b] = k === 5 ? [[X - 600, Y - 500, ZFT], [X + 700, Y + 900, ZFT]] : [[-800, Y - 300, 1900 + 40], [WT + 800, Y + 900, 1900 + 40]];
+        const [a, b] = k === 6 ? [[X - 600, Y - 500, ZFT], [X + 700, Y + 900, ZFT]] : [[-800, Y - 300, 1900 + 40], [WT + 800, Y + 900, 1900 + 40]];
         placeP(pourCrew[0], a[0], a[1], a[2], 1.2); placeP(pourCrew[1], b[0], b[1], b[2], -1.6); pourCrew.forEach(p => { p.visible = true; });
       }
-      const R = (k, s) => subRange(k, s), pre = D < R(0, 1)[0], done = D >= R(10, 1)[0], phase = Math.floor(t / 14) % 2;   // 片側交互通行：14秒ごとに向きを替える
+      const R = (k, s) => subRange(k, s), pre = D < R(0, 1)[0], done = D >= R(11, 1)[0], phase = Math.floor(t / 14) % 2;   // 片側交互通行：14秒ごとに向きを替える
       cars.forEach(({ o, off, i }) => {
         const span = 34000, u = ((t * 7000 / span + off) % 1);
         if (pre || done) { const dir = i % 2 ? 1 : -1, y = dir > 0 ? -17000 + u * span : 17000 - u * span; place(o, dir > 0 ? (XE + XC) / 2 + 150 : (XC + XM) / 2, y, dir > 0 ? Math.PI / 2 : -Math.PI / 2, ZR + 64); o.visible = true; return; }
