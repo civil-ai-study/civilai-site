@@ -257,7 +257,7 @@
   <a class="nav" href="../../3d.html">3D・4Dを触る</a>
 </nav>
 
-<div id="chainMenu" role="menu" aria-label="変状連鎖"><b>損傷が連なる例（路面排水3つ・川の水1つ・上面と下面の重なり）</b></div>
+<div id="chainMenu" role="menu" aria-label="変状連鎖"><b>損傷が連なる例（路面排水3つ・川の水1つ・荷重1つ）</b></div>
 
 <div id="hint">損傷箇所（丸い印）を押すと、損傷程度の評価と写真が出ます。左の<b>「変状連鎖」</b>で路面排水の経路を見られます</div>
 
@@ -1461,11 +1461,9 @@ const RECORDS = [
     pattern:'上部構造 パターン①②', basis:'最大幅0.15mm（PC構造：中）× 最小間隔0.3m（大）', spots:[
     { id:'S01', surface:'under', at:[8.4,2.6], shape:'crack', opt:{ to:[8.5,3.9], wig:0.06 }, size:'幅0.15mm・長さ1.3m', where:'支間中央・G4〜G5下面（橋軸直角方向）', photo:'crack' },
     { id:'S02', surface:'under', at:[8.7,2.5], shape:'crack', opt:{ to:[8.8,3.6], wig:0.05 }, size:'幅0.10mm・長さ1.1m', where:'支間中央・G4〜G5下面（S01から0.3m）', photo:'crack' },
-    { id:'S03', surface:'under', at:[6.2,4.81], shape:'crack', opt:{ to:[10.4,4.81], wig:0.02 }, size:'幅0.12mm・長さ4.2m', where:'G7下面・橋軸方向', photo:'crack2' } ] },
-  { id:'R02', work:'上部構造', member:'主桁', code:'Mg', elem:'0102', elemNote:'中間部', typeNo:'⑧', type:'漏水・遊離石灰', grade:'d',
-    pattern:'間詰めの目地から', basis:'目地から遊離石灰。錆汁はほとんど見られない', spots:[
-    { id:'S04', surface:'under', at:[5.0,4.44], shape:'lime', opt:{ to:[7.2,4.44] }, size:'長さ2.2m', where:'G6とG7の間の目地', photo:'lime' },
-    { id:'S05', surface:'under', at:[10.6,1.48], shape:'lime', opt:{ to:[11.9,1.48] }, size:'長さ1.3m', where:'G2とG3の間の目地', photo:'lime' } ] },
+    { id:'S03', surface:'under', at:[6.2,4.81], shape:'crack', opt:{ to:[10.4,4.81], wig:0.02 }, size:'幅0.12mm・長さ4.2m', where:'G7下面・橋軸方向', photo:'crack2' },
+    { id:'S04', surface:'under', at:[5.0,4.44], shape:'crack', opt:{ to:[7.2,4.44], wig:0.02 }, size:'幅0.15mm・長さ2.2m', where:'G6とG7の間・舗装のひびわれの真下（橋軸方向）', photo:'crack2' },
+    { id:'S05', surface:'under', at:[10.6,1.48], shape:'crack', opt:{ to:[11.9,1.48], wig:0.02 }, size:'幅0.10mm・長さ1.3m', where:'G2とG3の間・舗装のひびわれの真下（橋軸方向）', photo:'crack2' } ] },
   { id:'R03', work:'上部構造', member:'主桁', code:'Mg', elem:'0102', elemNote:'中間部', typeNo:'⑦', type:'剥離・鉄筋露出', grade:'d',
     pattern:'', basis:'鉄筋が露出。腐食は軽微', spots:[
     { id:'S06', surface:'under', at:[9.3,0.35], shape:'spall', opt:{ w:0.45, h:0.22, rebar:true }, size:'0.45m×0.22m', where:'G1（外桁）下面', photo:'rebar' },
@@ -1593,14 +1591,14 @@ const CHAINS = [
     steps:[ { spots:['S30'], text:'伸縮装置の前後に段差' }, { spots:['S32'], text:'伸縮装置から漏水' }, { spots:['S21'], text:'橋座に滞水' },
             { spots:['S14','S15'], text:'支承の変形・ゴムの劣化' }, { spots:['S09','S10'], text:'桁端のひびわれ・つらら状の遊離石灰' }, { spots:['S18','S19','S20'], text:'竪壁のひびわれ・遊離石灰' } ],
     paths:[ [[0.12,0.0,3.3],[0.0,-0.45,3.3],[0.15,-0.9,3.3],[0.85,-0.9,3.3],[0.85,-3.4,3.3]], [[0.12,0.0,4.8],[0.0,-0.45,4.8],[0.3,-0.9,4.8]], [[0.12,0.0,1.9],[0.0,-0.45,1.9],[0.3,-0.9,1.9]] ] },
-  { id:'C2', name:'路面のひびわれと、真下の目地の遊離石灰', short:'上面と下面が同じ位置',
-    lead:'舗装のひびわれの真下で、桁の間の目地から遊離石灰が出ています。構造を半透明にすると、同じ位置だと分かります。右車線のひびわれ（S44）の真下には変状がありません。',
-    steps:[ { spots:['S28','S29'], text:'舗装のひびわれ（上面）' }, { spots:['S04','S05'], text:'真下の目地から遊離石灰（下面）' }, { spots:['S44'], text:'比較：真下に変状のないひびわれ' } ],
-    paths:[ [[6.2,0.0,4.44],[6.2,-0.78,4.44],[6.2,-1.3,4.44]], [[11.2,0.0,1.48],[11.2,-0.78,1.48],[11.2,-1.3,1.48]] ] },
+  { id:'C2', name:'路面の損傷から、荷重で上部工の下面へ', short:'荷重の影響が下面に及ぶ',
+    lead:'舗装のひびわれの真下で、桁下面にひびわれが入っています。輪荷重の衝撃やせん断の影響が、下面まで及んでいます。構造を半透明にすると、同じ位置だと分かります。右車線のひびわれ（S44）の真下には変状がありません。',
+    steps:[ { spots:['S28','S29'], text:'舗装のひびわれ（上面）に輪荷重' }, { spots:['S04','S05'], text:'真下の桁下面にひびわれ（下面）' }, { spots:['S44'], text:'比較：真下に変状のないひびわれ' } ],
+    paths:[] }, // 荷重の連鎖。水ではないので水滴は描かない（縦の点線と「同じ位置」の札で示す）
   { id:'C3', name:'排水管の欠損から、橋台へ', short:'排水の流末が橋台に当たる',
     lead:'排水管の下端が欠け、路面の水が橋台の竪壁に当たって、竪壁が剥離しています。',
     steps:[ { spots:['S42'], text:'排水管の下端が欠損' }, { spots:['S23'], text:'水が当たる竪壁の剥離' } ],
-    paths:[ [[15.4,0.0,0.58],[15.4,-0.2,-0.08],[15.4,-1.35,-0.08],[15.75,-2.3,0.3],[15.75,-4.2,0.3]] ] },
+    paths:[ [[15.4,-1.30,-0.06],[15.47,-1.75,0.0],[15.75,-2.3,0.3],[15.75,-3.45,0.3]] ] }, // 水は欠けた管の下端から落ちる（管の中は見えないので描かない）
   { id:'C4', name:'排水ますの詰まりから、外桁・沓座へ', short:'詰まった水が桁の側面を伝う',
     lead:'排水ますが土砂で詰まり、あふれた水が桁の側面を伝って、外桁の桁端と沓座を傷めています。',
     steps:[ { spots:['S41'], text:'排水ますに土砂詰まり' }, { spots:['S43'], text:'取付け部から漏水し桁の側面を伝う' }, { spots:['S11'], text:'外桁の桁端で鉄筋露出' }, { spots:['S16','S17'], text:'沓座モルタルの欠落・土砂の堆積' } ],
@@ -2528,26 +2526,28 @@ const PHOTO_CREDIT2 = '写真の出典：国土技術政策総合研究所「道
     $('legend').classList.toggle('on', t); refreshEmph();
   }
 
-  // ───── 変状連鎖：排水の経路（青い線と、上から下へ流れる粒）
+  // ───── 変状連鎖：排水の経路（上から下へ落ちる水滴の列。管の線にはしない）
   var FLOWS = {}, WATER_TOP = BridgeModel.WATER_Y + 0.03;
+  var dropTex = (function () { // 水滴：青い丸に白いふち
+    var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d');
+    x.beginPath(); x.arc(32, 32, 24, 0, Math.PI * 2); x.fillStyle = '#1e6fe0'; x.fill(); x.lineWidth = 6; x.strokeStyle = '#ffffff'; x.stroke();
+    x.beginPath(); x.arc(25, 24, 6, 0, Math.PI * 2); x.fillStyle = 'rgba(255,255,255,.75)'; x.fill();
+    var t = new THREE.CanvasTexture(c); if ('encoding' in t) t.encoding = THREE.sRGBEncoding; return t;
+  })();
   CHAINS.forEach(function (c) {
     var g = new THREE.Group(); g.visible = false; scene.add(g);
     var paths = [], pos = [];
-    var tubeMat = new THREE.MeshBasicMaterial({ color: Damage3D.lin(0x0a4fc4), transparent: true, opacity: 0.92, depthTest: false });
     c.paths.forEach(function (pa) {
       var pts = pa.map(function (p) { return new V3(p[0], p[1], p[2]); }), cum = [0];
       for (var i = 1; i < pts.length; i++) {
         cum.push(cum[i - 1] + pts[i].distanceTo(pts[i - 1]));
-        var d = pts[i].clone().sub(pts[i - 1]), len = d.length(); if (len < 1e-4) continue;
-        var cy = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, len, 10), tubeMat);
-        cy.position.copy(pts[i - 1]).addScaledVector(d, 0.5); cy.quaternion.setFromUnitVectors(new V3(0, 1, 0), d.normalize()); cy.renderOrder = 7; g.add(cy);
       }
-      var len2 = cum[cum.length - 1], n = Math.max(6, Math.round(len2 / 0.22));
+      var len2 = cum[cum.length - 1], n = Math.max(5, Math.round(len2 / 0.17)); // 排水は管の線にしない。ちょろちょろ落ちる水滴の列で示す
       paths.push({ pts: pts, cum: cum, len: len2, n: n, first: pos.length / 3 });
       for (var k = 0; k < n; k++) pos.push(0, 0, 0);
     });
     var geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    var pts3 = new THREE.Points(geo, new THREE.PointsMaterial({ color: Damage3D.lin(0xcfe6ff), size: 8, sizeAttenuation: false, depthTest: false, transparent: true, opacity: 0.95 }));
+    var pts3 = new THREE.Points(geo, new THREE.PointsMaterial({ map: dropTex, size: 13, sizeAttenuation: false, depthTest: false, transparent: true, alphaTest: 0.05 }));
     pts3.renderOrder = 7; pts3.frustumCulled = false; g.add(pts3);
     FLOWS[c.id] = { group: g, paths: paths, geo: geo };
   });
@@ -2831,7 +2831,7 @@ const PHOTO_CREDIT2 = '写真の出典：国土技術政策総合研究所「道
     $('ibLead').innerHTML = '<b>' + esc(c.id) + '　' + esc(c.short) + '</b>' + esc(c.lead);
     var h = ''; c.steps.forEach(function (st, i) { h += (i ? '<span class="arw">→</span>' : '') + '<button class="stp" data-i="' + i + '"><b>' + (i + 1) + '</b><span class="t">' + esc(st.text) + '</span></button>'; });
     $('ibSteps').innerHTML = h;
-    $('ibNote').textContent = '連鎖はこの架空の橋の設定です。原因の推定は人が行います。番号を押すと、その箇所へ寄ります。1つの段階に箇所が2つあるときは「3a・3b」のように分けています。';
+    $('ibNote').textContent = '変状連鎖は、この架空の橋の設定です。番号を押すと、その箇所へ寄ります。1つの段階に箇所が2つあるときは「3a・3b」のように分けています。';
     applyXray(); setBar(true);
     var v = chainView(c); flyTo([v.p.x, v.p.y, v.p.z], [v.t.x, v.t.y, v.t.z], 1200, true);
   }
