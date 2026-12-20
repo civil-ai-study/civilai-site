@@ -237,7 +237,7 @@
 </header>
 
 <nav id="dock" aria-label="視点と表示">
-  <button class="chainbtn pulse" id="bChain">変状の連鎖</button>
+  <button class="chainbtn pulse" id="bChain">変状連鎖</button>
   <hr>
   <button data-view="all">全体</button>
   <button data-view="under">桁の下</button>
@@ -257,9 +257,9 @@
   <a class="nav" href="../../3d.html">3D・4Dを触る</a>
 </nav>
 
-<div id="chainMenu" role="menu" aria-label="変状の連鎖"><b>損傷が連なる例（路面排水3つ・川の水1つ・上面と下面の重なり）</b></div>
+<div id="chainMenu" role="menu" aria-label="変状連鎖"><b>損傷が連なる例（路面排水3つ・川の水1つ・上面と下面の重なり）</b></div>
 
-<div id="hint">損傷箇所（丸い印）を押すと、損傷程度の評価と写真が出ます。左の<b>「変状の連鎖」</b>で路面排水の経路を見られます</div>
+<div id="hint">損傷箇所（丸い印）を押すと、損傷程度の評価と写真が出ます。左の<b>「変状連鎖」</b>で路面排水の経路を見られます</div>
 
 <section id="infoBar" aria-live="polite">
   <div class="l1"><div id="ibLead"></div><div class="ctl"><button id="ibPrev">前へ</button><button id="ibNext">次へ</button><button id="ibClose">閉じる</button></div></div>
@@ -1584,7 +1584,7 @@ const RECORDS = [
     { id:'S43', surface:'sideR', at:[15.4,-0.45], shape:'wet', opt:{ w:0.5, h:0.6, streak:true }, size:'幅0.5mの水の跡', where:'G10（外桁）側面・排水管の取付け部', photo:'leak_pipe' } ] }
 ];
 
-// 変状の連鎖（排水の経路に沿って，上から下へ損傷を並べる。この橋は架空で，連鎖は設定。原因の推定は人が行う）
+// 変状連鎖（排水の経路に沿って，上から下へ損傷を並べる。この橋は架空で，連鎖は設定。原因の推定は人が行う）
 // DRAINS：排水ますの位置（x）。左右とも同じ。path：排水の経路（[x,y,z] の折れ線。流れる向きの順）
 const DRAINS = [4.0, 15.4];
 const CHAINS = [
@@ -1608,7 +1608,7 @@ const CHAINS = [
   ,{ id:'C5', name:'河川の流れから、橋台の水際・基礎へ', short:'川の水が橋台をすりへらす',
     lead:'川の水位の高さで橋台の水際がすりへり、基礎の前の河床が掘られています。',
     steps:[ { spots:['S45'], text:'竪壁の水際が摩耗' }, { spots:['S27'], text:'基礎の前が洗掘' } ],
-    paths:[ [[15.3,-3.3,-3.0],[15.5,-3.3,2.0],[15.6,-3.35,5.4],[15.2,-3.5,5.8],[15.0,-3.3,10.5]] ] }
+    paths:[], stream:{ xs:[13.0,13.7,14.4,15.1], z:[-3.6,11.0], label:[14.2,7.4] } } // 川は管ではない。水面の全体が流れるので、線でなく水面の矢印で示す
 ];
 
 // 写真の出どころ（要領の参考資料のページ）。写真は損傷の種類の例で，この橋の写真ではない。
@@ -2528,8 +2528,8 @@ const PHOTO_CREDIT2 = '写真の出典：国土技術政策総合研究所「道
     $('legend').classList.toggle('on', t); refreshEmph();
   }
 
-  // ───── 変状の連鎖：排水の経路（青い線と、上から下へ流れる粒）
-  var FLOWS = {};
+  // ───── 変状連鎖：排水の経路（青い線と、上から下へ流れる粒）
+  var FLOWS = {}, WATER_TOP = BridgeModel.WATER_Y + 0.03;
   CHAINS.forEach(function (c) {
     var g = new THREE.Group(); g.visible = false; scene.add(g);
     var paths = [], pos = [];
@@ -2573,7 +2573,26 @@ const PHOTO_CREDIT2 = '写真の出典：国土技術政策総合研究所「道
     var c = centerOf(BY_ID.S44.spot); textSprite('真下に変状なし', '#16202a', g).position.set(c[0], -0.4, c[1]);
   }
   fillPairs(FLOWS.C2 && FLOWS.C2.group); fillPairs(pairGroup);
+  // 川の流れ：管の線にしない。水面の全体が流れる向きを、水面に寝かせた矢印で示す
+  CHAINS.forEach(function (c) {
+    if (!c.stream) return;
+    var st = c.stream, f = FLOWS[c.id], sh = new THREE.Shape();
+    sh.moveTo(-0.16, -0.8); sh.lineTo(0.16, -0.8); sh.lineTo(0.16, 0.15); sh.lineTo(0.42, 0.15); sh.lineTo(0, 0.8); sh.lineTo(-0.42, 0.15); sh.lineTo(-0.16, 0.15); sh.closePath();
+    var ag = new THREE.ShapeGeometry(sh), len = st.z[1] - st.z[0], per = 7; ag.scale(0.4, 0.4, 1); f.arrows = []; f.stream = st;
+    st.xs.forEach(function (x, li) {
+      for (var k = 0; k < per; k++) {
+        var m = new THREE.Mesh(ag, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false }));
+        m.rotation.x = Math.PI / 2; m.position.set(x, WATER_TOP, st.z[0]); m.renderOrder = 6; f.group.add(m);
+        f.arrows.push({ m: m, off: (k + (li % 2) * 0.5) / per * len });
+      }
+    });
+    textSprite('川の流れ', '#0a4fc4', f.group).position.set(st.label[0], WATER_TOP + 0.25, st.label[1]);
+  });
   function updateFlow(f, t) {
+    if (f.arrows) {
+      var z0 = f.stream.z[0], L2 = f.stream.z[1] - z0;
+      f.arrows.forEach(function (a) { var u = ((t * 0.9 + a.off) % L2 + L2) % L2; a.m.position.z = z0 + u; a.m.material.opacity = 0.7 * Math.min(1, u / 1.2, (L2 - u) / 1.2); });
+    }
     var a = f.geo.attributes.position;
     f.paths.forEach(function (p) {
       for (var k = 0; k < p.n; k++) {
@@ -2724,6 +2743,7 @@ const PHOTO_CREDIT2 = '写真の出典：国土技術政策総合研究所「道
   function chainPoints(c) {
     var pts = [];
     if (c.id !== 'C5') c.paths.forEach(function (pa) { pa.forEach(function (q) { pts.push(new V3(q[0], q[1], q[2])); }); }); // 排水の経路の全体（排水ますから流末まで）も画面に入れる
+    if (c.stream) pts.push(new V3(c.stream.label[0], WATER_TOP + 0.25, c.stream.label[1]));
     c.steps.forEach(function (st) { st.spots.forEach(function (id) { var it = BY_ID[id]; pts.push(centerWorld(it)); pts.push(it.flag.end.clone()); }); });
     return pts;
   }
@@ -2768,7 +2788,7 @@ const PHOTO_CREDIT2 = '写真の出典：国土技術政策総合研究所「道
   var CHVIEW = {
     C1: { p: [4.5, -2.2, 0.5], t: [0.3, -1.2, 3.6], fix: true }, C2: { p: [8.7, 4.6, -7.2], t: [8.7, -0.4, 3.4] },
     C3: { p: [11.0, -1.4, -3.6], t: [15.6, -2.0, 0.4] }, C4: { p: [10.5, 0.4, 11.2], t: [15.9, -0.7, 6.9] },
-    C5: { p: [11.2, -2.55, 1.3], t: [15.7, -3.4, 5.4] }
+    C5: { p: [10.4, -1.3, -0.4], t: [15.6, -3.45, 4.8] }
   };
   // 「構造を半透明に」：真上に近い斜め（俯角 72°）から、橋全体が入る距離で見る
   function xrayView() {
@@ -2790,7 +2810,7 @@ const PHOTO_CREDIT2 = '写真の出典：国土技術政策総合研究所「道
   }
   function ease(k) { return k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; }
 
-  // ───── 変状の連鎖
+  // ───── 変状連鎖
   function setBar(show) { $('infoBar').classList.toggle('open', !!show); resize(); }
   function exitChain() {
     if (!state.chain) return;
