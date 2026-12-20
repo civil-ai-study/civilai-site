@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>橋梁点検の3D損傷図（架空の橋）｜civilAI（技術士）</title>
-<meta name="description" content="架空のPCプレテン中空床版橋に、国の橋梁定期点検要領に準拠した損傷を入れた3Dビューア。水の道すじで連なる変状と、路面の損傷と桁下面の損傷が同じ位置にあるかを、3Dで見られます。">
+<meta name="description" content="架空のPCプレテン中空床版橋に、国の橋梁定期点検要領に準拠した損傷を入れた3Dビューア。路面排水の経路に連なる変状と、路面の損傷と桁下面の損傷が同じ位置にあるかを、3Dで見られます。">
 <meta property="og:title" content="橋梁点検の3D損傷図（架空の橋）｜civilAI（技術士）">
-<meta property="og:description" content="構造を半透明にすると、路面と桁下面の損傷が同じ位置に重なって見えます。水の道すじで連なる損傷もたどれます。">
+<meta property="og:description" content="構造を半透明にすると、路面と桁下面の損傷が同じ位置に重なって見えます。路面排水の経路に連なる損傷や、川の水位の影響もたどれます。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://civil-ai-study.github.io/civilai-site/3d/bridge/">
 <meta property="og:image" content="https://civil-ai-study.github.io/civilai-site/images/bridge3d_ogp.jpg">
@@ -257,9 +257,9 @@
   <a class="nav" href="../../3d.html">3D・4Dを触る</a>
 </nav>
 
-<div id="chainMenu" role="menu" aria-label="変状の連鎖"><b>損傷が連なる例（水の道すじ4つと、上面と下面の重なり）</b></div>
+<div id="chainMenu" role="menu" aria-label="変状の連鎖"><b>損傷が連なる例（路面排水3つ・川の水1つ・上面と下面の重なり）</b></div>
 
-<div id="hint">丸い印を押すと損傷の詳細が出ます。左の<b>「変状の連鎖」</b>で水の道すじを見られます</div>
+<div id="hint">損傷箇所（丸い印）を押すと、損傷程度の評価と写真が出ます。左の<b>「変状の連鎖」</b>で路面排水の経路を見られます</div>
 
 <section id="infoBar" aria-live="polite">
   <div class="l1"><div id="ibLead"></div><div class="ctl"><button id="ibPrev">前へ</button><button id="ibNext">次へ</button><button id="ibClose">閉じる</button></div></div>
@@ -1584,8 +1584,8 @@ const RECORDS = [
     { id:'S43', surface:'sideR', at:[15.4,-0.45], shape:'wet', opt:{ w:0.5, h:0.6, streak:true }, size:'幅0.5mの水の跡', where:'G10（外桁）側面・排水管の取付け部', photo:'leak_pipe' } ] }
 ];
 
-// 変状の連鎖（水の道すじに沿って，上から下へ損傷を並べる。この橋は架空で，連鎖は設定。原因の推定は人が行う）
-// DRAINS：排水ますの位置（x）。左右とも同じ。path：水の道すじ（[x,y,z] の折れ線。流れる向きの順）
+// 変状の連鎖（排水の経路に沿って，上から下へ損傷を並べる。この橋は架空で，連鎖は設定。原因の推定は人が行う）
+// DRAINS：排水ますの位置（x）。左右とも同じ。path：排水の経路（[x,y,z] の折れ線。流れる向きの順）
 const DRAINS = [4.0, 15.4];
 const CHAINS = [
   { id:'C1', name:'伸縮装置の漏水から、橋座・支承・桁端・竪壁へ', short:'伸縮装置からの水',
@@ -1606,7 +1606,7 @@ const CHAINS = [
     steps:[ { spots:['S41'], text:'排水ますに土砂詰まり' }, { spots:['S43'], text:'取付け部から漏水し桁の側面を伝う' }, { spots:['S11'], text:'外桁の桁端で鉄筋露出' }, { spots:['S16','S17'], text:'沓座モルタルの欠落・土砂の堆積' } ],
     paths:[ [[15.4,0.0,6.82],[15.4,-0.25,7.42],[15.4,-0.78,7.42],[16.05,-0.78,7.1],[16.3,-0.9,6.6]] ] }
   ,{ id:'C5', name:'河川の流れから、橋台の水際・基礎へ', short:'川の水が橋台をすりへらす',
-    lead:'川の流れが橋台の水際をすりへらし、基礎の前の河床を掘っています。',
+    lead:'川の水位の高さで橋台の水際がすりへり、基礎の前の河床が掘られています。',
     steps:[ { spots:['S45'], text:'竪壁の水際が摩耗' }, { spots:['S27'], text:'基礎の前が洗掘' } ],
     paths:[ [[15.3,-3.3,-3.0],[15.5,-3.3,2.0],[15.6,-3.35,5.4],[15.2,-3.5,5.8],[15.0,-3.3,10.5]] ] }
 ];
@@ -2528,7 +2528,7 @@ const PHOTO_CREDIT2 = '写真の出典：国土技術政策総合研究所「道
     $('legend').classList.toggle('on', t); refreshEmph();
   }
 
-  // ───── 変状の連鎖：水の道すじ（青い線と、上から下へ流れる粒）
+  // ───── 変状の連鎖：排水の経路（青い線と、上から下へ流れる粒）
   var FLOWS = {};
   CHAINS.forEach(function (c) {
     var g = new THREE.Group(); g.visible = false; scene.add(g);
@@ -2723,7 +2723,7 @@ const PHOTO_CREDIT2 = '写真の出典：国土技術政策総合研究所「道
   // 連鎖の視点：全段階（印と番号の札）が 3D 領域に入るように、距離を広げて決める
   function chainPoints(c) {
     var pts = [];
-    if (c.id !== 'C5') c.paths.forEach(function (pa) { pa.forEach(function (q) { pts.push(new V3(q[0], q[1], q[2])); }); }); // 水の道すじの全体（排水ますから流末まで）も画面に入れる
+    if (c.id !== 'C5') c.paths.forEach(function (pa) { pa.forEach(function (q) { pts.push(new V3(q[0], q[1], q[2])); }); }); // 排水の経路の全体（排水ますから流末まで）も画面に入れる
     c.steps.forEach(function (st) { st.spots.forEach(function (id) { var it = BY_ID[id]; pts.push(centerWorld(it)); pts.push(it.flag.end.clone()); }); });
     return pts;
   }
@@ -2933,7 +2933,7 @@ const PHOTO_CREDIT2 = '写真の出典：国土技術政策総合研究所「道
   }
   (function mkFilters() {
     var cnt = { b: 0, c: 0, d: 0, e: 0 }; ITEMS.forEach(function (it) { cnt[it.rec.grade]++; });
-    var h = ''; GRADES.forEach(function (g) { h += '<button class="fb" data-g="' + g + '" style="--c:var(--g' + g + ')"><i>' + g + '</i>' + cnt[g] + '</button>'; });
+    var h = ''; GRADES.slice().reverse().forEach(function (g) { h += '<button class="fb" data-g="' + g + '" title="損傷程度 ' + g + ' だけを表示（もう一度押すと全部を表示）" aria-label="損傷程度 ' + g + ' だけを表示" style="--c:var(--g' + g + ')"><i>' + g + '</i>' + cnt[g] + '</button>'; });
     $('filters').innerHTML = h;
     $('filters').addEventListener('click', function (e) { var b = e.target.closest('.fb'); if (b) setFilter(b.getAttribute('data-g')); });
   })();
