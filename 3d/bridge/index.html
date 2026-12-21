@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>橋梁点検の3D損傷図（架空の橋）｜civilAI（技術士）</title>
-<meta name="description" content="架空のPCプレテン中空床版橋に、国の橋梁定期点検要領に準拠した損傷を入れた3Dビューア。路面排水の経路に連なる変状と、路面の損傷と桁下面の損傷が同じ位置にあるかを、3Dで見られます。">
+<meta name="description" content="架空のPCプレテン中空床版橋に、国の橋梁定期点検要領に準拠した損傷を入れた3Dビューア。路面排水の経路に連なる変状と、路面の損傷と桁下面の損傷が同じ位置にあるかを、3Dで確認できます。">
 <meta property="og:title" content="橋梁点検の3D損傷図（架空の橋）｜civilAI（技術士）">
-<meta property="og:description" content="構造を半透明にすると、路面と桁下面の損傷が同じ位置に重なって見えます。路面排水の経路に連なる損傷や、川の水位の影響もたどれます。">
+<meta property="og:description" content="構造を半透明にすると、路面と桁下面の損傷が同じ位置に重なって表示されます。路面排水の経路に連なる損傷や、川の水位の影響も確認できます。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://civil-ai-study.github.io/civilai-site/3d/bridge/">
 <meta property="og:image" content="https://civil-ai-study.github.io/civilai-site/images/bridge3d_ogp.jpg">
@@ -259,7 +259,7 @@
 
 <div id="chainMenu" role="menu" aria-label="変状連鎖"><b>損傷が連なる例（路面排水3つ・川の水1つ・荷重1つ）</b></div>
 
-<div id="hint">損傷箇所（丸い印）を押すと、損傷程度の評価と写真が出ます。左の<b>「変状連鎖」</b>で路面排水の経路を見られます</div>
+<div id="hint">損傷箇所（丸い印）を押すと、損傷程度の評価と写真が表示されます。左の<b>「変状連鎖」</b>で路面排水の経路を確認できます</div>
 
 <section id="infoBar" aria-live="polite">
   <div class="l1"><div id="ibLead"></div><div class="ctl"><button id="ibPrev">前へ</button><button id="ibNext">次へ</button><button id="ibClose">閉じる</button></div></div>
@@ -268,7 +268,7 @@
 </section>
 
 
-<div id="legend"><div><i style="background:#b5532a"></i>路面の損傷</div><div><i style="background:#1d5fd6"></i>桁下面の損傷</div><small>真上から見ると、同じ位置かが分かります</small></div>
+<div id="legend"><div><i style="background:#b5532a"></i>路面の損傷</div><div><i style="background:#1d5fd6"></i>桁下面の損傷</div><small>真上から見ると、同じ位置かを確認できます</small></div>
 
 <aside id="drawer" aria-label="調書">
   <div class="hd"><b>調書</b><small>データ記録様式（その3-3）損傷程度の評価記入表の形に倣った表です。要素番号は仮の番号。行を押すと3Dのその箇所へ寄ります。</small><button id="dClose">閉じる</button></div>
@@ -1592,7 +1592,7 @@ const CHAINS = [
             { spots:['S14','S15'], text:'支承の変形・ゴムの劣化' }, { spots:['S09','S10'], text:'桁端のひびわれ・つらら状の遊離石灰' }, { spots:['S18','S19','S20'], text:'竪壁のひびわれ・遊離石灰' } ],
     paths:[ [[0.12,0.0,3.3],[0.0,-0.45,3.3],[0.15,-0.9,3.3],[0.85,-0.9,3.3],[0.85,-3.4,3.3]], [[0.12,0.0,4.8],[0.0,-0.45,4.8],[0.3,-0.9,4.8]], [[0.12,0.0,1.9],[0.0,-0.45,1.9],[0.3,-0.9,1.9]] ] },
   { id:'C2', name:'路面の損傷から、荷重で上部工の下面へ', short:'荷重の影響が下面に及ぶ',
-    lead:'舗装のひびわれの真下で、桁下面にひびわれが入っています。輪荷重の衝撃やせん断の影響が、下面まで及んでいます。構造を半透明にすると、同じ位置だと分かります。右車線のひびわれ（S44）の真下には変状がありません。',
+    lead:'舗装のひびわれの真下で、桁下面にひびわれが入っています。輪荷重の衝撃やせん断の影響が、下面まで及んでいます。構造を半透明にすると、同じ位置にあることを確認できます。右車線のひびわれ（S44）の真下には変状がありません。',
     steps:[ { spots:['S28','S29'], text:'舗装のひびわれ（上面）に輪荷重' }, { spots:['S04','S05'], text:'真下の桁下面にひびわれ（下面）' }, { spots:['S44'], text:'比較：真下に変状のないひびわれ' } ],
     paths:[] }, // 荷重の連鎖。水ではないので水滴は描かない（縦の点線と「同じ位置」の札で示す）
   { id:'C3', name:'排水管の欠損から、橋台へ', short:'排水の流末が橋台に当たる',
@@ -2913,7 +2913,7 @@ const PHOTO_CREDIT2 = '写真の出典：国土技術政策総合研究所「道
     if (key) {
       var src = (window.PHOTO_DATA && window.PHOTO_DATA[key]) || ('photos/' + key + '.jpg'), page = (typeof PHOTO_SRC !== 'undefined' && PHOTO_SRC[key]) ? PHOTO_SRC[key] : '';
       var credit = (page.indexOf('国総研') === 0 && typeof PHOTO_CREDIT2 === 'string') ? PHOTO_CREDIT2 : PHOTO_CREDIT;
-      ph.innerHTML = '<a href="' + src + '" target="_blank" rel="noopener" title="押すと原寸で開きます"><img alt="要領の例写真（' + esc(r.type) + '）" src="' + src + '"></a><div class="cr">' + esc(credit) + '</div>';
+      ph.innerHTML = '<a href="' + src + '" target="_blank" rel="noopener" title="押すと原寸で表示されます"><img alt="要領の例写真（' + esc(r.type) + '）" src="' + src + '"></a><div class="cr">' + esc(credit) + '</div>';
       if (src.indexOf('data:') === 0) { var pa = ph.querySelector('a'); pa.removeAttribute('href'); pa.removeAttribute('target'); pa.removeAttribute('title'); }
       ph.querySelector('img').onerror = noPhoto;
       ph.querySelector('img').onload = resize;
@@ -2996,7 +2996,7 @@ const PHOTO_CREDIT2 = '写真の出典：国土技術政策総合研究所「道
     { id: 'top', label: '路面の見下げ図', surf: 'top', desc: '路面の見下げ図（舗装・地覆・伸縮装置・排水ます）' },
     { id: 'a1', label: 'A1竪壁の正面図', surf: 'a1face', desc: 'A1 竪壁前面の正面図（横が幅方向 z、縦が高さ y）' },
     { id: 'a2', label: 'A2竪壁の正面図', surf: 'a2face', desc: 'A2 竪壁前面の正面図（横が幅方向 z、縦が高さ y）' },
-    { id: 'pair', label: '上面と下面を並べる', surf: null, desc: '従来の見方：路面と桁下面を別の図で並べます。同じ位置かどうかは、図を見比べて確かめることになります。' }
+    { id: 'pair', label: '上面と下面を並べる', surf: null, desc: '従来の見方：路面と桁下面を別の図で並べます。同じ位置かどうかは、図を照合して確かめることになります。' }
   ];
   var mapTab = 'under', X0 = 44;
   function band(sp, kz) { return sp; }
@@ -3088,7 +3088,7 @@ const PHOTO_CREDIT2 = '写真の出典：国土技術政策総合研究所「道
           h += '<g class="mk" data-id="' + it.spot.id + '" data-g="' + it.rec.grade + '">' + markHtml(it, f.T, kx) + (pick ? '<path d="M' + px + ' ' + py + 'L' + (tx + 17) + ' ' + (ty + (offs[pick][1] < 0 ? 15 : 0)) + '" stroke="#56636f" stroke-width="1" fill="none"/>' : '') + '<g class="lab"><rect x="' + tx + '" y="' + ty + '" width="34" height="15" rx="7" fill="#fff" stroke="' + GCOL(it.rec.grade) + '" stroke-width="1.4"/><text x="' + (tx + 17) + '" y="' + (ty + 11.5) + '" font-size="12" text-anchor="middle" fill="#16202a">' + it.spot.id + '</text></g></g>';
         });
       });
-      h += '<text x="' + X0 + '" y="' + (VH - 4) + '" font-size="12" fill="#56636f">同じ位置かどうかは、2つの図を見比べて確かめます。3D の「構造を半透明に」は、これを1つの画面で見せます。</text>';
+      h += '<text x="' + X0 + '" y="' + (VH - 4) + '" font-size="12" fill="#56636f">同じ位置かどうかは、2つの図を照合して確かめます。3D の「構造を半透明に」は、これを1つの画面で見せます。</text>';
     } else {
       var LH = 24, fs = 13, cfg = tab.id === 'under' ? { surf: 'under', U: [0, 16.6], V: [0, 7.4], flip: false } : tab.id === 'top' ? { surf: 'top', U: [0, 16.6], V: [0, 7.4], flip: false } : { surf: tab.surf, U: [0, 7.4], V: [-3.75, -0.4], flip: true };
       var items = ITEMS.filter(function (it) { return it.spot.surface === cfg.surf; });
@@ -3103,7 +3103,7 @@ const PHOTO_CREDIT2 = '写真の出典：国土技術政策総合研究所「道
       if (tab.id === 'under' || tab.id === 'top') kz2 = Math.min(44, plotAvail / 7.4); else { kx2 = kz2 = Math.min(plotW / 7.4, plotAvail / 3.5, 110); px0 = X0 + (plotW - 7.4 * kx2) / 2; }
       var f2 = figBase(cfg, px0, bandH, kx2, kz2, false);
       h += f2.h + drawLabels(chosen.res, f2.T, 2, bandH + f2.Hp + 22, rows, LH, fs);
-      h += '<text x="' + X0 + '" y="' + (VH - 4) + '" font-size="12" fill="#56636f">' + (chosen.mode === 'id' ? '印の番号（S09 など）を押すと、札に詳細が出ます。' : '') + 'ひびわれ＝線／剥離＝点線の輪郭／鉄筋露出＝縦線／遊離石灰＝ひげ／うき＝格子／漏水＝斜線</text>';
+      h += '<text x="' + X0 + '" y="' + (VH - 4) + '" font-size="12" fill="#56636f">' + (chosen.mode === 'id' ? '印の番号（S09 など）を押すと、札に詳細が表示されます。' : '') + 'ひびわれ＝線／剥離＝点線の輪郭／鉄筋露出＝縦線／遊離石灰＝ひげ／うき＝格子／漏水＝斜線</text>';
     }
     svg.setAttribute('viewBox', '0 0 ' + VW + ' ' + VH); svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
     svg.innerHTML = '<rect x="0" y="0" width="' + VW + '" height="' + VH + '" fill="#fff"/>' + h;
