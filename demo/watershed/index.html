@@ -28,9 +28,9 @@ table{border-collapse:collapse;width:100%;margin:5px 0}th,td{border:1px solid #5
 <label>地図 <select id="base" style="width:auto"><option value="std">標準地図<option value="pale">淡色地図<option value="hill">陰影<option value="seamlessphoto">写真</select></label></div>
 <div id="map"><canvas id="cv"></canvas><div id="msg" role="status">川の線の上をクリックしてください</div><div id="zm"><button aria-label="拡大">＋</button><button aria-label="縮小">－</button></div>
 <div id="src">出典：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院（地理院タイル）</a>に流域界・川の線を追記</div></div>
-<div id="ans"><div>流域面積<br><b id="oA">－</b> km²</div><div>流下区間の延長<br><b id="oL">－</b> km</div><div>計画高水流量<br><b id="oQ">－</b> m³/s</div><span class="b"><button id="word">Word</button><button onclick="print()">PDF・印刷</button><button id="hb">ヘルプ</button></span></div></div>
+<div id="ans"><div>流域面積<br><b id="oA">－</b> km²</div><div>流路延長<br><b id="oL">－</b> km</div><div>計画高水流量<br><b id="oQ">－</b> m³/s</div><span class="b"><button id="word">Word</button><button onclick="print()">PDF・印刷</button><button id="hb">ヘルプ</button></span></div></div>
 <div id="hp" role="dialog" aria-label="ヘルプ" hidden><div id="hd"><b>ヘルプ</b><button id="hx">閉じる</button></div><div id="hc"><h3>操作手順</h3><ol><li>地図を移動・拡大し、山地の川を表示する</li><li>計算地点とする川の線をクリックする</li><li>流域界・流域面積・流量計算書を確認する</li><li>「Word」または「PDF・印刷」で計算書を出力する</li></ol>
-<h3>確認する項目</h3><ul><li>流域界が尾根と一致しているか</li><li>流域界が川を横切っていないか</li><li>クリックした地点で閉じているか</li></ul><p>道路の側溝や下水道で水の流れが変わる市街地、平地は対象外です。降雨強度式の係数は説明用の仮の値で、設計には使用できません。</p></div></div><div id="right"><main id="sheet"><p class="e">川をクリックすると、ここに計算書が作成されます</p></main></div>
+<h3>確認する項目</h3><ul><li>流域界が尾根と一致しているか</li><li>流域界が川を横切っていないか</li><li>クリックした地点で閉じているか</li><li>流路が流域最遠点（白い丸）から始まっているか</li></ul><p>道路の側溝や下水道で水の流れが変わる市街地、平地は対象外です。降雨強度式の係数は説明用の仮の値で、設計には使用できません。</p></div></div><div id="right"><main id="sheet"><p class="e">川をクリックすると、ここに計算書が作成されます</p></main></div>
 <script>
 const $=i=>document.getElementById(i),TS=256,GSI='https://cyberjapandata.gsi.go.jp/xyz/';
 const BASE={std:['std','png',18],pale:['pale','png',18],hill:['hillshademap','png',16],seamlessphoto:['seamlessphoto','jpg',18]};
@@ -49,6 +49,7 @@ function paint(g,w,h,v,dpr){const S=TS*2**v.z*dpr,x0=v.c[0]*S-w/2,y0=v.c[1]*S-h/
  g.strokeStyle='#1f78c8';g.lineWidth=2.2*dpr;g.beginPath();for(const s of R.streams){g.moveTo(X(s[0]),Y(s[0]));g.lineTo(X(s[1]),Y(s[1]))}g.stroke();
  if(R.main.length>1){line(R.main);g.lineWidth=5*dpr;g.strokeStyle='#0b4f9c';g.stroke()}
  line(R.ring);g.closePath();g.lineWidth=7*dpr;g.strokeStyle='rgba(255,255,255,.85)';g.stroke();g.lineWidth=3.6*dpr;g.strokeStyle='#d2241a';g.stroke();
+ g.beginPath();g.arc(X(R.main[0]),Y(R.main[0]),6*dpr,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=3*dpr;g.strokeStyle='#0b4f9c';g.stroke();
  g.beginPath();g.arc(X(R.pt),Y(R.pt),8*dpr,0,7);g.fillStyle='#d2241a';g.fill();g.lineWidth=3*dpr;g.strokeStyle='#fff';g.stroke();return miss}
 function size(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;cv.d=d;req()}
 {const p0=paint;paint=(g,w,h,v,d)=>p0(g,w,h,v,g===cx?cv.d:d)}
@@ -76,14 +77,14 @@ function flow(D){const{E,N}=D,M=N*N,F=Float32Array.from(E),P=new Int32Array(M).f
  for(let c=0;c<M;c++)A[c]=E[c]<-9000?0:(row[(c/N)|0]/1000)**2;for(let i=M-1;i>=0;i--){const c=O[i],p=P[c];if(p>=0)A[p]+=A[c]}
  return{P,O,A,row}}
 /* ---------- クリックした点の上流を集める ---------- */
-const STEP=[[14,3],[14,7],[13,7],[12,7],[11,5]],IN=2; // IN：流入時間でみる区域（km²）
+const STEP=[[14,3],[14,7],[13,7],[12,7],[11,5]];
 async function basin(w,rad=45){let last=null;/* 範囲を広げても同じ面積になったときだけ採用する */for(const[z,n]of STEP){const S=TS*2**z,px=Math.floor(w[0]*S),py=Math.floor(w[1]*S),D=await dem(z,Math.floor(px/TS),Math.floor(py/TS),n),{E,N}=D,W=flow(D);
   let cx0=px-D.x0,cy0=py-D.y0,r=Math.max(1,Math.round(rad/W.row[cy0])),c=cy0*N+cx0;for(let y=cy0-r;y<=cy0+r;y++)for(let x=cx0-r;x<=cx0+r;x++)if(W.A[y*N+x]>W.A[c])c=y*N+x;
   const M=N*N,m=new Uint8Array(M);m[c]=1;let touch=false,area=0;for(let i=0;i<M;i++){const k=W.O[i],p=W.P[k];if(k!==c&&p>=0&&m[p])m[k]=1;if(m[k]){const x=k%N,y=(k/N)|0;area+=(W.row[y]/1000)**2;if(x<2||y<2||x>N-3||y>N-3)touch=true}}
   if(touch){last=null;continue}if(last&&Math.abs(last.area-area)<.05*area+.01){if(area<.05)throw Error('流域が求まりません。山地の川の線の上をクリックしてください');return last}
   const G=k=>[(D.x0+k%N+.5)/S,(D.y0+((k/N)|0)+.5)/S],dist=(a,b)=>{const d=Math.abs(a-b);return W.row[(a/N)|0]*(d===1||d===N?1:Math.SQRT2)};
-  // 主流路：流入時間でみる区域より下流の、いちばん長い川
-  const len=new Float64Array(M);let far=c;const st=[],thr=Math.max(.04,area/250);for(let i=0;i<M;i++){const k=W.O[i];if(!m[k]||k===c)continue;const p=W.P[k];len[k]=len[p]+dist(k,p);if(W.A[k]>=IN&&len[k]>len[far])far=k;if(W.A[k]>=thr)st.push([G(k),G(p)])}
+  // 主流路：流域最遠点から計算地点までの、水の流れる道筋
+  const len=new Float64Array(M);let far=c;const st=[],thr=Math.max(.04,area/250);for(let i=0;i<M;i++){const k=W.O[i];if(!m[k]||k===c)continue;const p=W.P[k];len[k]=len[p]+dist(k,p);if(len[k]>len[far])far=k;if(W.A[k]>=thr)st.push([G(k),G(p)])}
   const path=[];for(let k=far;;k=W.P[k]){path.push(k);if(k===c)break}
   last={z,area,L:len[far],H:Math.max(0,E[far]-E[c]),pt:G(c),main:smooth(path.map(G),4,false),streams:st,ring:smooth(ring(m,N).map(p=>[(D.x0+p[0])/S,(D.y0+p[1])/S]),3,true)}}
  throw Error('流域が大きすぎます。より上流の川をクリックしてください')}
@@ -93,18 +94,18 @@ function ring(m,N){const nx=new Map(),K=(x,y)=>y*(N+1)+x,add=(a,b)=>{const l=nx.
 function smooth(P,r,loop){const n=P.length;if(n<3*r)return P;return P.map((_,i)=>{let x=0,y=0,k=0;for(let j=-r;j<=r;j++){let q=i+j;if(loop)q=(q+n)%n;else if(i<r||i>=n-r)q=i;x+=P[q][0];y+=P[q][1];k++}return[x/k,y/k]})}
 /* ---------- 計算と計算書 ---------- */
 const RAIN={10:[5200,40],30:[6400,42],50:[7000,43],100:[7900,44]},rd=(x,n)=>Math.round(+(x*10**n).toPrecision(12))/10**n; // 説明用の仮の係数
-function calc(p){const i=p.L>0?p.H/(p.L*1000):0,W=i>=1/100?3.5:i>=1/200?3:2.1,t2=p.L>0?rd(p.L*1000/W/60,1):0,t=rd(30+t2,1),one=T=>{const[a,b]=RAIN[T],r=rd(a/(t+b),1);return{r,Q:rd(p.f*r*p.A/3.6,1)}};return{i,W,t2,t,a:RAIN[p.T][0],b:RAIN[p.T][1],...one(p.T),all:Object.keys(RAIN).map(T=>[+T,one(T).Q])}}
+function calc(p){const i=p.H/(p.L*1000),t=rd(60*1.67e-3*(p.L*1000/Math.sqrt(i))**.7,1),one=T=>{const[a,b]=RAIN[T],r=rd(a/(t+b),1);return{r,Q:rd(p.f*r*p.A/3.6,1)}};return{i,t,a:RAIN[p.T][0],b:RAIN[p.T][1],...one(p.T),all:Object.keys(RAIN).map(T=>[+T,one(T).Q])}}
 async function figure(){const xs=R.ring.map(p=>p[0]),ys=R.ring.map(p=>p[1]),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys),w=880,h=760;let z=16;const need=z=>Math.min(w*.8/((b-a)*TS*2**z),h*.86/((d-c)*TS*2**z));while(z>7&&need(z)<1)z--;const sc=Math.min(2,need(z));
  const v={z,c:[(a+b)/2,(c+d)/2]},k=document.createElement('canvas');k.width=w;k.height=h;const g=k.getContext('2d');for(let i=0;i<60&&paint(g,w,h,v,sc);i++)await new Promise(r=>setTimeout(r,100));
  const m=40075016.7*Math.cos(latOf(v.c[1])*Math.PI/180)/(TS*2**z)/sc;let s=10000;for(const t of[5000,2000,1000,500,200,100])if(s/m>w*.24)s=t;const L=s/m;g.fillStyle='#fffe';g.fillRect(16,h-66,L+40,52);g.fillStyle='#17324d';g.fillRect(36,h-30,L,7);g.font='700 24px "Yu Gothic UI",sans-serif';g.textAlign='center';g.fillText(s>=1000?s/1000+' km':s+' m',36+L/2,h-38);
  g.fillStyle='#fffe';g.fillRect(w-66,14,50,74);g.fillStyle='#17324d';g.beginPath();g.moveTo(w-41,18);g.lineTo(w-26,56);g.lineTo(w-41,48);g.lineTo(w-56,56);g.fill();g.fillText('N',w-41,82);
- const box=(x,y,t,c)=>{g.font='700 30px "Yu Gothic UI",sans-serif';const q=g.measureText(t).width+28;g.fillStyle='#fff';g.fillRect(x,y,q,46);g.strokeStyle=c;g.lineWidth=3;g.strokeRect(x,y,q,46);g.fillStyle='#17324d';g.textAlign='left';g.fillText(t,x+14,y+34)};box(16,14,'A＝'+R.area.toFixed(2)+' km²','#d2241a');if(R.L>0)box(16,68,'L＝'+(R.L/1000).toFixed(2)+' km（流下区間）','#0b4f9c');return k.toDataURL('image/jpeg',.92)}
+ const box=(x,y,t,c)=>{g.font='700 30px "Yu Gothic UI",sans-serif';const q=g.measureText(t).width+28;g.fillStyle='#fff';g.fillRect(x,y,q,46);g.strokeStyle=c;g.lineWidth=3;g.strokeRect(x,y,q,46);g.fillStyle='#17324d';g.textAlign='left';g.fillText(t,x+14,y+34)};box(16,14,'A＝'+R.area.toFixed(2)+' km²','#d2241a');box(16,68,'L＝'+(R.L/1000).toFixed(2)+' km','#0b4f9c');return k.toDataURL('image/jpeg',.92)}
 let img='';
 function sheet(){if(!R)return;const p={A:rd(R.area,2),L:rd(R.L/1000,2),H:Math.round(R.H),f:+$('f').value,T:+$('T').value};if(!(p.f>0&&p.f<=1))return;const c=calc(p);
  $('oA').textContent=p.A.toFixed(2);$('oL').textContent=p.L.toFixed(2);$('oQ').textContent=c.Q.toFixed(1);
  $('sheet').innerHTML=`<h2>流量計算書</h2><p style="text-align:right">〇〇川　〇〇地点</p><h3>1. 流域図</h3><img src="${img}" width="440" height="380" style="width:440px;margin:0 auto" alt="流域図"><p class="n">出典：国土地理院（地理院タイル）に流域界・川の線を追記</p>
-<h3>2. 計算条件</h3><table><tr><th>流域面積 A</th><th>流下区間の延長 L</th><th>高低差 H</th><th>流出係数 f</th><th>計画規模</th></tr><tr><td>${p.A.toFixed(2)} km²</td><td>${p.L.toFixed(2)} km</td><td>${p.H} m</td><td>${p.f.toFixed(2)}</td><td>1/${p.T}</td></tr></table>
-<h3>3. 洪水到達時間と降雨強度</h3>${p.L>0?`<p>勾配は 1/${c.i>0?Math.round(1/c.i):'－'} であり、流速は ${c.W.toFixed(1)} m/s とする。</p>`:''}<p>t ＝ 流入時間 ＋ 流下時間 ＝ 30 ＋ ${c.t2.toFixed(1)} ＝ ${c.t.toFixed(1)} 分</p>${p.L>0?`<p class="n">流入時間は上流 ${IN} km² 分を 30 分とし、L はその下流の河道延長とする。</p>`:''}<p>r ＝ ${c.a} ÷（${c.t.toFixed(1)} ＋ ${c.b}）＝ ${c.r.toFixed(1)} mm/h</p>
+<h3>2. 計算条件</h3><table><tr><th>流域面積 A</th><th>流路延長 L</th><th>高低差 H</th><th>流出係数 f</th><th>計画規模</th></tr><tr><td>${p.A.toFixed(2)} km²</td><td>${p.L.toFixed(2)} km</td><td>${p.H} m</td><td>${p.f.toFixed(2)}</td><td>1/${p.T}</td></tr></table>
+<h3>3. 洪水到達時間と降雨強度</h3><p>T ＝ 1.67 × 10<sup>-3</sup> ×（L／√S）<sup>0.7</sup> ＝ ${(c.t/60).toFixed(2)} 時間 ＝ ${c.t.toFixed(1)} 分</p><p class="n">L は流域最遠点から計算地点までの流路延長、S はその区間の平均勾配（1/${(1/c.i).toFixed(1)}）。建設省土木研究所の式（自然流域）による。</p>${p.A<50&&c.i>1/500?'':'<p class="n" style="color:#b3261e">式の適用範囲（流域面積 50 km² 未満、勾配 1/500 超）の外です。</p>'}<p>r ＝ ${c.a} ÷（${c.t.toFixed(1)} ＋ ${c.b}）＝ ${c.r.toFixed(1)} mm/h</p>
 <h3>4. 計画高水流量</h3><p>Q ＝ 1/3.6 × f × r × A ＝ 1/3.6 × ${p.f.toFixed(2)} × ${c.r.toFixed(1)} × ${p.A.toFixed(2)} ＝ <b>${c.Q.toFixed(1)} m³/s</b></p><table><tr><th>計画規模</th>${c.all.map(d=>`<th>1/${d[0]}</th>`).join('')}</tr><tr><td>流量（m³/s）</td>${c.all.map(d=>`<td>${d[1].toFixed(1)}</td>`).join('')}</tr></table>
 <p class="n">※流域は国土地理院の標高データから計算した概略。降雨強度式の係数は説明用の仮の値。設計には使えません。</p>`}
 async function go(w,rad){if(busy)return;busy=true;$('msg').textContent='標高データを計算しています…';R=null;req();await new Promise(r=>setTimeout(r,40));
