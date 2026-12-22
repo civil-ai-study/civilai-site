@@ -14,7 +14,7 @@
 #zm{position:absolute;right:12px;top:12px;display:grid;gap:4px}#zm button{width:36px;height:36px;font-size:20px;border:0;border-radius:5px;background:#fff;color:#17324d;cursor:pointer}
 #src{position:absolute;right:0;bottom:0;background:#fffc;color:#17324d;font-size:11px;padding:2px 6px}#src a{color:inherit}
 #ans{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:8px;padding:10px 14px}#ans div{background:#ffc400;color:#17324d;border-radius:7px;padding:5px 12px;font-size:13px;font-weight:700}#ans b{font-size:26px;line-height:1.15}
-#ans button{font:700 14px inherit;border:0;border-radius:6px;background:#fff;color:#17324d;cursor:pointer;padding:0 12px}#ans span.b{display:grid;gap:5px}
+#ans button{font:700 14px inherit;border:0;border-radius:6px;background:#fff;color:#17324d;cursor:pointer;padding:0 12px}#ans span.b{display:grid;gap:5px;grid-column:4;grid-row:1/3}
 #hp{position:fixed;z-index:9;left:12px;bottom:96px;width:min(480px,94vw);max-height:80vh;overflow:auto;background:#fff;color:#1b2733;border-radius:10px;box-shadow:0 8px 32px #0006}#hd{background:#2f9e6e;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-size:18px}#hd button{border:0;border-radius:6px;padding:6px 14px;font:700 14px inherit;font-family:inherit;background:#fff;color:#17324d;cursor:pointer}#hc{padding:8px 20px 14px;font-size:15px;line-height:1.7}#hc h3{margin:8px 0 2px;font-size:16px}#hc ol,#hc ul{margin:0;padding-left:24px}#hc p{margin:8px 0 0;font-size:13px;color:#444}#ans #hb{background:#2f9e6e;color:#fff}
 #back{padding:8px 14px 0}#back a{color:#cfe0ee;font-size:13px;margin-right:12px}
 #right{overflow:auto}#sheet{width:680px;min-height:962px;margin:16px auto;background:#fff;padding:38px 48px;box-shadow:0 2px 14px #0003;font-family:"Yu Mincho","MS Mincho",serif;font-size:14.5px;line-height:1.6}
@@ -22,13 +22,13 @@
 table{border-collapse:collapse;width:100%;margin:5px 0}th,td{border:1px solid #555;padding:2px 8px;text-align:center;font-weight:400}th{background:#eef2f5}
 #sheet img{display:block;width:100%;border:1px solid #777}.n{font-size:12px;color:#444}.e{color:#9aa7b3;text-align:center;padding-top:300px;font-size:18px}
 @page{size:A4 portrait;margin:14mm}@media print{body{display:block;height:auto;overflow:visible;background:#fff}#left,#hp{display:none}#right{overflow:visible}#sheet{margin:0;padding:0;width:auto;min-height:0;box-shadow:none}}
-@media(max-width:1100px){body{display:block;height:auto;overflow:auto}#map{height:58vh}#sheet{width:100%;padding:22px 14px;min-height:0}#ans{grid-template-columns:repeat(3,1fr)}#ans span.b{grid-column:1/-1;grid-template-columns:1fr 1fr}#ans button{padding:9px}}
+@media(max-width:1100px){body{display:block;height:auto;overflow:auto}#map{height:58vh}#sheet{width:100%;padding:22px 14px;min-height:0}#ans{grid-template-columns:repeat(3,1fr)}#ans span.b{grid-column:1/-1;grid-row:auto;grid-template-columns:repeat(3,1fr)}#ans div{padding:5px 8px}#ans b{font-size:clamp(20px,5.4vw,26px)}#ans button{padding:9px}}
 </style></head><body>
 <div id="left"><nav id="back"><a href="../../index.html">← civilAI トップ</a><a href="../../genba.html">実務で使う</a></nav><div id="bar"><b>川をクリック</b><label>流出係数 <input id="f" type="number" step="0.05" min="0.05" max="1" value="0.75"></label><label>計画規模 1/<select id="T"><option>10<option>30<option selected>50<option>100</select></label>
 <label>地図 <select id="base" style="width:auto"><option value="std">標準地図<option value="pale">淡色地図<option value="hill">陰影<option value="seamlessphoto">写真</select></label></div>
 <div id="map"><canvas id="cv"></canvas><div id="msg" role="status">川の線の上をクリックしてください</div><div id="zm"><button aria-label="拡大">＋</button><button aria-label="縮小">－</button></div>
 <div id="src">出典：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院（地理院タイル）</a>に流域界・川の線を追記</div></div>
-<div id="ans"><div>流域面積<br><b id="oA">－</b> km²</div><div>流路延長<br><b id="oL">－</b> km</div><div>計画高水流量<br><b id="oQ">－</b> m³/s</div><span class="b"><button id="word">Word</button><button onclick="print()">PDF・印刷</button><button id="hb">ヘルプ</button></span></div></div>
+<div id="ans"><div>流域面積<br><b id="oA">－</b> km²</div><div>流路延長<br><b id="oL">－</b> km</div><div>計画高水流量<br><b id="oQ">－</b> m³/s</div><div>最遠点の標高<br><b id="oU">－</b> m</div><div>計算地点の標高<br><b id="oD">－</b> m</div><div>高低差<br><b id="oH">－</b> m</div><span class="b"><button id="word">Word</button><button onclick="print()">PDF・印刷</button><button id="hb">ヘルプ</button></span></div></div>
 <div id="hp" role="dialog" aria-label="ヘルプ" hidden><div id="hd"><b>ヘルプ</b><button id="hx">閉じる</button></div><div id="hc"><h3>操作手順</h3><ol><li>地図を移動・拡大し、山地の川を表示する</li><li>計算地点とする川の線をクリックする</li><li>流域界・流域面積・流量計算書を確認する</li><li>「Word」または「PDF・印刷」で計算書を出力する</li></ol>
 <h3>確認する項目</h3><ul><li>流域界が尾根と一致しているか</li><li>流域界が川を横切っていないか</li><li>クリックした地点で閉じているか</li><li>流路が流域最遠点（白い丸）から始まっているか</li></ul><p>道路の側溝や下水道で水の流れが変わる市街地、平地は対象外です。降雨強度式の係数は説明用の仮の値で、設計には使用できません。</p></div></div><div id="right"><main id="sheet"><p class="e">川をクリックすると、ここに計算書が作成されます</p></main></div>
 <script>
@@ -86,7 +86,7 @@ async function basin(w,rad=45){let last=null;/* 範囲を広げても同じ面�
   // 主流路：流域最遠点から計算地点までの、水の流れる道筋
   const len=new Float64Array(M);let far=c;const st=[],thr=Math.max(.04,area/250);for(let i=0;i<M;i++){const k=W.O[i];if(!m[k]||k===c)continue;const p=W.P[k];len[k]=len[p]+dist(k,p);if(len[k]>len[far])far=k;if(W.A[k]>=thr)st.push([G(k),G(p)])}
   const path=[];for(let k=far;;k=W.P[k]){path.push(k);if(k===c)break}
-  last={z,area,L:len[far],H:Math.max(0,E[far]-E[c]),pt:G(c),main:smooth(path.map(G),4,false),streams:st,ring:smooth(ring(m,N).map(p=>[(D.x0+p[0])/S,(D.y0+p[1])/S]),3,true)}}
+  last={z,area,L:len[far],U:Math.round(E[far]),D:Math.round(E[c]),pt:G(c),main:smooth(path.map(G),4,false),streams:st,ring:smooth(ring(m,N).map(p=>[(D.x0+p[0])/S,(D.y0+p[1])/S]),3,true)}}
  throw Error('流域が大きすぎます。より上流の川をクリックしてください')}
 function ring(m,N){const nx=new Map(),K=(x,y)=>y*(N+1)+x,add=(a,b)=>{const l=nx.get(a);l?l.push(b):nx.set(a,[b])};
  for(let c=0;c<N*N;c++)if(m[c]){const x=c%N,y=(c/N)|0;if(!m[c-N])add(K(x,y),K(x+1,y));if(!m[c+1])add(K(x+1,y),K(x+1,y+1));if(!m[c+N])add(K(x+1,y+1),K(x,y+1));if(!m[c-1])add(K(x,y+1),K(x,y))}
@@ -101,10 +101,10 @@ async function figure(){const xs=R.ring.map(p=>p[0]),ys=R.ring.map(p=>p[1]),a=Ma
  g.fillStyle='#fffe';g.fillRect(w-66,14,50,74);g.fillStyle='#17324d';g.beginPath();g.moveTo(w-41,18);g.lineTo(w-26,56);g.lineTo(w-41,48);g.lineTo(w-56,56);g.fill();g.fillText('N',w-41,82);
  const box=(x,y,t,c)=>{g.font='700 30px "Yu Gothic UI",sans-serif';const q=g.measureText(t).width+28;g.fillStyle='#fff';g.fillRect(x,y,q,46);g.strokeStyle=c;g.lineWidth=3;g.strokeRect(x,y,q,46);g.fillStyle='#17324d';g.textAlign='left';g.fillText(t,x+14,y+34)};box(16,14,'A＝'+R.area.toFixed(2)+' km²','#d2241a');box(16,68,'L＝'+(R.L/1000).toFixed(2)+' km','#0b4f9c');return k.toDataURL('image/jpeg',.92)}
 let img='';
-function sheet(){if(!R)return;const p={A:rd(R.area,2),L:rd(R.L/1000,2),H:Math.round(R.H),f:+$('f').value,T:+$('T').value};if(!(p.f>0&&p.f<=1))return;const c=calc(p);
- $('oA').textContent=p.A.toFixed(2);$('oL').textContent=p.L.toFixed(2);$('oQ').textContent=c.Q.toFixed(1);
+function sheet(){if(!R)return;const p={A:rd(R.area,2),L:rd(R.L/1000,2),U:R.U,D:R.D,H:Math.max(0,R.U-R.D),f:+$('f').value,T:+$('T').value};if(!(p.f>0&&p.f<=1))return;const c=calc(p);
+ $('oA').textContent=p.A.toFixed(2);$('oL').textContent=p.L.toFixed(2);$('oQ').textContent=c.Q.toFixed(1);$('oU').textContent=p.U;$('oD').textContent=p.D;$('oH').textContent=p.H;
  $('sheet').innerHTML=`<h2>流量計算書</h2><p style="text-align:right">〇〇川　〇〇地点</p><h3>1. 流域図</h3><img src="${img}" width="440" height="380" style="width:440px;margin:0 auto" alt="流域図"><p class="n">出典：国土地理院（地理院タイル）に流域界・川の線を追記</p>
-<h3>2. 計算条件</h3><table><tr><th>流域面積 A</th><th>流路延長 L</th><th>高低差 H</th><th>流出係数 f</th><th>計画規模</th></tr><tr><td>${p.A.toFixed(2)} km²</td><td>${p.L.toFixed(2)} km</td><td>${p.H} m</td><td>${p.f.toFixed(2)}</td><td>1/${p.T}</td></tr></table>
+<h3>2. 計算条件</h3><table><tr><th>流域面積 A</th><th>流路延長 L</th><th>標高<br>流域最遠点</th><th>標高<br>計算地点</th><th>高低差 H</th><th>流出係数 f</th><th>計画規模</th></tr><tr><td>${p.A.toFixed(2)} km²</td><td>${p.L.toFixed(2)} km</td><td>${p.U} m</td><td>${p.D} m</td><td>${p.H} m</td><td>${p.f.toFixed(2)}</td><td>1/${p.T}</td></tr></table>
 <h3>3. 洪水到達時間と降雨強度</h3><p>T ＝ 1.67 × 10<sup>-3</sup> ×（L／√S）<sup>0.7</sup> ＝ ${(c.t/60).toFixed(2)} 時間 ＝ ${c.t.toFixed(1)} 分</p><p class="n">L は流域最遠点から計算地点までの流路延長、S はその区間の平均勾配（1/${(1/c.i).toFixed(1)}）。建設省土木研究所の式（自然流域）による。</p>${p.A<50&&c.i>1/500?'':'<p class="n" style="color:#b3261e">式の適用範囲（流域面積 50 km² 未満、勾配 1/500 超）の外です。</p>'}<p>r ＝ ${c.a} ÷（${c.t.toFixed(1)} ＋ ${c.b}）＝ ${c.r.toFixed(1)} mm/h</p>
 <h3>4. 計画高水流量</h3><p>Q ＝ 1/3.6 × f × r × A ＝ 1/3.6 × ${p.f.toFixed(2)} × ${c.r.toFixed(1)} × ${p.A.toFixed(2)} ＝ <b>${c.Q.toFixed(1)} m³/s</b></p><table><tr><th>計画規模</th>${c.all.map(d=>`<th>1/${d[0]}</th>`).join('')}</tr><tr><td>流量（m³/s）</td>${c.all.map(d=>`<td>${d[1].toFixed(1)}</td>`).join('')}</tr></table>
 <p class="n">※流域は国土地理院の標高データから計算した概略。降雨強度式の係数は説明用の仮の値。設計には使えません。</p>`}
