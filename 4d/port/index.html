@@ -2254,7 +2254,9 @@ window.FX = (function () {
   let FXQ = null;
   function draw() { machines(); effects(); const pr = rd.getPixelRatio(), w = $('view').clientWidth * pr | 0, h = $('view').clientHeight * pr | 0, V = PO.A; if (V.width !== w || V.height !== h) PO.size(w, h); rd.setRenderTarget(V);
     if (mode === 'split') { const x = split * w | 0; V.scissorTest = true; [[A, 0, x], [B, x, w - x]].forEach(([k, a, b]) => { if (W.pk !== k) { paint(W.tr, W.ep[k].h); stream(W.ep[k].h); W.pk = k; } V.scissor.set(a, 0, b, h); rd.setRenderTarget(V); rd.render(W.sc, cam); }); V.scissorTest = false; } else { W.pk = -1; V.scissorTest = false; rd.setRenderTarget(V); rd.render(W.sc, cam); } PO.done(); rd.setRenderTarget(null); }
-  open(Math.max(0, Q.get('s') ? +Q.get('s') : Scenes4D.findIndex(s => s.id === window.SCENE))); size(); requestAnimationFrame(loop);
+  open(Math.max(0, Q.get('s') ? +Q.get('s') : Scenes4D.findIndex(s => s.id === window.SCENE))); size();
+  { const d = /^(\d+)-(\d+)$/.exec(Q.get('d') || ''); if (d && +d[1] < +d[2] && +d[2] < W.ep.length) { A = +d[1]; B = +d[2]; setMode('diff'); } }   // ?d=前-後 で、2時期の差分を最初から表示する
+  requestAnimationFrame(loop);
   window.S4D = { set scan(v) { FXQ = v; }, get rd() { return rd; }, set clock(v) { clock = v; }, open, setMode, setT, setAB: (a, b) => { A = a; B = b; refresh(); }, sec: v => { secPos = v; refresh(); }, get W() { return W; }, cam, ctl, draw, ov: v => { ovOn = v; refresh(); }, get rect() { return TX; }, touch: () => { touched = true; } };
 })();
 
