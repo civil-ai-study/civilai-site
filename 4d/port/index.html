@@ -1857,7 +1857,7 @@
       tick: t => t % 10 === 0 ? (t ? `${t}年` : '竣工') : '', when: t => `竣工から${Math.floor(t)}年`,
       epochs: [{ t: 0, n: '竣工時', f: e0 }, { t: 15, n: '15年後', f: e1, ch: [1, 14], how: 'slow' }, { t: 28, n: '28年後', f: e2, ch: [16, 27], how: 'slow' }, { t: 38, n: '大きな出水のあと', f: e3, ch: [36, 37], how: 'flood' }, { t: 40, n: '当初の掘削計画', f: pl, plan: true }, { t: 47, n: '掘削のあと', f: e4, ch: [41, 46], how: 'work' }],
       events: [{ t: 36, n: '大出水', k: 'flood' }, { t: 41, e: 46, n: '貯水池の掘削', k: 'work' }],
-      limit: { q: 0.8, n: '計画堆砂量' }, workR: [430, 1130], sec: 760, secR: [60, 1240], h: 2.5, water: { y: 60, z: [0, 1280], op: 0.5, work: 33 },
+      limit: { q: 0.8, n: '計画堆砂量' }, workR: [430, 1130], sec: 760, secR: [60, 1240], h: 2.5, boat: true, shallow: 16, water: { y: 60, z: [0, 1280], op: 0.5, work: 33 },
       cam: { p: [-250, 560, -430], t: [10, 0, 420] }, sand: 0xb0a184, tree: (x, z, y) => y > 66 + (z < 0 ? -40 : 0), treeN: 4200, treeS: 3.6, kind: 'dam', xc, bed, mach: [[-25, 12], [22, 26]], dumps: [[0, 60], [30, 95]], machS: 5 });
   }
 
@@ -1901,7 +1901,7 @@
     const e1 = silt(1.3, 1), e2 = silt(3.4, 3), e3 = (x, z) => Math.min(e2(x, z), z < 0 ? 9 : bk(x, z) + (bk(x, z) < -6.5 ? .25 + .12 * ns(x, z, 9) : 9)), e4 = silt(1.7, 5);
     S.push(Object.assign({ id: 'port', name: '港の航路', x: [-170, 170], z: [-50, 330], cell: 2.2, base, T: 48, unit: '航路の堆積量', plus: '堆積', minus: '浚渫',
       epochs: [{ t: 3, n: '定期の深浅測量', f: e1 }, { t: 20, n: '台風のあと', f: e2, ch: [18, 18.8], how: 'flood' }, { t: 23, n: '当初の浚渫計画', f: base, plan: true }, { t: 31, n: '浚渫のあと', f: e3, ch: [25, 30], how: 'work' }, { t: 44, n: '次の深浅測量', f: e4, ch: [32, 43], how: 'slow' }],
-      events: [{ t: 18, n: '台風', k: 'flood' }, { t: 25, e: 30, n: '維持浚渫', k: 'work' }], limit: { q: .7, n: '浚渫の目安の量' }, workR: [10, 330], sec: 160, secR: [10, 320], h: .35, water: { y: 0, z: [0, 330], op: .42 },
+      events: [{ t: 18, n: '台風', k: 'flood' }, { t: 25, e: 30, n: '維持浚渫', k: 'work' }], limit: { q: .7, n: '浚渫の目安の量' }, workR: [10, 330], sec: 160, secR: [10, 320], h: .35, boat: true, water: { y: 0, z: [0, 330], op: .42 },
       cam: { p: [-135, 150, -120], t: [5, -10, 125] }, sand: 0xc9b487, kind: 'port', xc: () => 0, bed: () => 0, mach: [], dumps: [], barge: true, secX: [-100, 100],
       col: (x, z, y, dep, C, cc, sd) => { if (z < 0) cc.copy(C.pave); else { cc.copy(C.sea).multiplyScalar(.62 + .38 * cl((y + 12) / 7, 0, 1)); if (dep > .2) cc.lerp(sd, sm(.2, 1.2, dep)); } } }, mon(4)));
   }
@@ -1936,7 +1936,7 @@
 <script>/* fx.js */
 // 見た目の部品：地形の質感・等高線・差分の発光・切り出しの側面・水・木・岩・測量ドローン・雨・光のにじみ
 window.FX = (function () {
-  const T = THREE, U = { uT: { value: 0 }, uScan: { value: -1e6 }, uAx: { value: 0 }, uCi: { value: 2 }, uDim: { value: 0 }, uStorm: { value: 0 }, uSc: { value: 1 } };
+  const T = THREE, U = { uT: { value: 0 }, uScan: { value: -1e6 }, uTop: { value: 1e6 }, uAx: { value: 0 }, uCi: { value: 2 }, uDim: { value: 0 }, uStorm: { value: 0 }, uSc: { value: 1 } };
   const lin = h => new T.Color(h).convertSRGBToLinear();
   const NOISE = `float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
     float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
@@ -1946,7 +1946,7 @@ window.FX = (function () {
     const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .96, side: T.DoubleSide });
     m.onBeforeCompile = s => { Object.assign(s.uniforms, U);
       s.vertexShader = 'attribute float aD; varying float vD; varying vec3 vP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vD=aD; vP=position;');
-      s.fragmentShader = 'varying float vD; varying vec3 vP; uniform float uT,uScan,uAx,uCi,uDim,uSc;\n' + NOISE + s.fragmentShader
+      s.fragmentShader = 'varying float vD; varying vec3 vP; uniform float uT,uTop,uScan,uAx,uCi,uDim,uSc;\n' + NOISE + s.fragmentShader
         .replace('#include <color_fragment>', `#include <color_fragment>
           vec2 q=vP.xz/uSc; float n1=fb(q*.55),n2=fb(q*2.6+vP.y*.3); diffuseColor.rgb*=.62+.55*n1+.34*(n2-.45);
           float g0=dot(diffuseColor.rgb,vec3(.3,.6,.1)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.028,.045,.07)+g0*vec3(.10,.13,.17),uDim);`)
@@ -1959,7 +1959,7 @@ window.FX = (function () {
             float on=smoothstep(.0,.05,a),k=mix(.80,.94,uDim); float lum=.55+.45*dot(diffuseColor.rgb,vec3(1.))+.25*(n1-.5); diffuseColor.rgb=mix(diffuseColor.rgb,cp*.55*lum,on*k); totalEmissiveRadiance+=cp*on*mix(.10,.22,uDim)*lum;
             float ed=1.-smoothstep(0.,2.2,abs(a-.05)/max(fwidth(a),1e-4)); totalEmissiveRadiance+=(vD>0.?vec3(1.,.55,.3):vec3(.45,.85,1.))*ed*.75;
             float iso=a*8.,fi=fwidth(iso); totalEmissiveRadiance+=vec3(1.)*(1.-smoothstep(0.,1.5,abs(fract(iso-.5)-.5)/max(fi,1e-4)))*on*.16*step(a,.985); }
-          float ds=(uAx>.5?vP.x:vP.z)-uScan, w=2.2*uSc; totalEmissiveRadiance+=vec3(.15,1.,.95)*(exp(-ds*ds/(w*w))*1.15+smoothstep(26.*uSc,0.,-ds)*step(ds,0.)*.22*(.4+.6*step(.72,h21(floor(vP.xz*1.6/uSc)))));`); };
+          float ds=(uAx>.5?vP.x:vP.z)-uScan, w=2.2*uSc; totalEmissiveRadiance+=step(vP.y,uTop)*vec3(.15,1.,.95)*(exp(-ds*ds/(w*w))*1.15+smoothstep(26.*uSc,0.,-ds)*step(ds,0.)*.22*(.4+.6*step(.72,h21(floor(vP.xz*1.6/uSc)))));`); };
     return m;
   }
   function sideMat() {
@@ -2010,10 +2010,14 @@ window.FX = (function () {
     const a = []; a.push(new T.HemisphereLight(0x86b4e0, 0x2b2118, .46)); const sun = new T.DirectionalLight(0xffd9a6, 1.75); sun.position.set(-R * .62, R * .62, cz - R * .42); sun.target.position.set(0, 0, cz); sun.castShadow = true; sun.shadow.mapSize.set(...(innerWidth < 760 ? [2048, 2048] : [4096, 4096])); sun.shadow.normalBias = cell * .45; Object.assign(sun.shadow.camera, { left: -R * .72, right: R * .72, top: R * .72, bottom: -R * .72, near: 1, far: R * 2.8 });
     const rim = new T.DirectionalLight(0x4fa8ff, .6); rim.position.set(R * .7, R * .35, cz + R * .8); rim.target.position.set(0, 0, cz); a.push(sun, sun.target, rim, rim.target); sc.add(...a); return sun;
   }
-  function survey(sc, k) {   // 測量ドローンとレーザーの扇
+  function survey(sc, k, boat) {   // 測量ドローンとレーザーの扇（boat＝測深の船と音波の扇）
     const G = new T.Group(), M = (c, e) => new T.MeshStandardMaterial({ color: lin(c), roughness: .35, metalness: .3, emissive: e ? lin(e) : new T.Color(0) }), B = (w, h, l, x, y, z, m) => { const o = new T.Mesh(new T.BoxGeometry(w, h, l), m); o.position.set(x, y, z); G.add(o); return o; }, w = M(0xf4f7fa), d = M(0x1c232c);
+    const rot = []; if (boat) {
+      const H = (s, h, y, m) => { const q = new T.Shape(); [[-1.5, -4.2], [1.5, -4.2], [1.6, 1.4], [0, 4.8], [-1.6, 1.4]].forEach(([a, b], i) => q[i ? 'lineTo' : 'moveTo'](a * s, b * s)); const o = new T.Mesh(new T.ExtrudeGeometry(q, { depth: h, bevelEnabled: false }), m); o.rotation.x = Math.PI / 2; o.position.y = y; o.castShadow = true; G.add(o); };
+      H(1, 1, .9, w); H(1.06, .28, 1.05, M(0xd8452f)); H(.86, .06, 1.1, M(0xb8a57f)); B(1.9, 1.7, 2.1, 0, 1.95, -.7, w); B(1.96, .62, 2.16, 0, 2.2, -.7, d); B(2.2, .16, 2.5, 0, 2.86, -.7, w); B(.12, 1.7, .12, 0, 3.7, -1.1, d); B(1.1, .12, .16, 0, 4.2, -1.1, d); B(.3, 2.2, .3, 1.75, .2, .2, d);
+    } else {
     B(3.2, 1, 4.2, 0, 0, 0, w); B(1.5, .5, 3.2, 0, .7, 0, d); B(1.3, 1.1, 1.3, 0, -1, .2, d); const lens = new T.Mesh(new T.SphereGeometry(.5, 16, 12), new T.MeshBasicMaterial({ color: new T.Color(.4, 3, 2.8) })); lens.position.set(0, -1.6, .2); G.add(lens);
-    const rot = []; [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([a, b]) => { const o = B(5, .34, .34, a * 2.3, .25, b * 2.3, d); o.rotation.y = -a * b * Math.PI / 4; const hub = new T.Mesh(new T.CylinderGeometry(.34, .34, .8, 12), d); hub.position.set(a * 4, .6, b * 4); G.add(hub); const r = new T.Mesh(new T.RingGeometry(.2, 2.2, 32), new T.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: .3, side: T.DoubleSide, depthWrite: false })); r.rotation.x = -Math.PI / 2; r.position.set(a * 4, 1.05, b * 4); G.add(r); const bl = B(4.2, .06, .3, a * 4, 1.05, b * 4, d); rot.push(bl); const led = new T.Mesh(new T.SphereGeometry(.2, 8, 8), new T.MeshBasicMaterial({ color: b < 0 ? new T.Color(3, .3, .2) : new T.Color(.3, 3, .8) })); led.position.set(a * 4, .05, b * 4); G.add(led); });
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([a, b]) => { const o = B(5, .34, .34, a * 2.3, .25, b * 2.3, d); o.rotation.y = -a * b * Math.PI / 4; const hub = new T.Mesh(new T.CylinderGeometry(.34, .34, .8, 12), d); hub.position.set(a * 4, .6, b * 4); G.add(hub); const r = new T.Mesh(new T.RingGeometry(.2, 2.2, 32), new T.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: .3, side: T.DoubleSide, depthWrite: false })); r.rotation.x = -Math.PI / 2; r.position.set(a * 4, 1.05, b * 4); G.add(r); const bl = B(4.2, .06, .3, a * 4, 1.05, b * 4, d); rot.push(bl); const led = new T.Mesh(new T.SphereGeometry(.2, 8, 8), new T.MeshBasicMaterial({ color: b < 0 ? new T.Color(3, .3, .2) : new T.Color(.3, 3, .8) })); led.position.set(a * 4, .05, b * 4); G.add(led); }); }
     G.scale.setScalar(k); sc.add(G); const n = 72, fg = new T.BufferGeometry(); fg.setAttribute('position', new T.BufferAttribute(new Float32Array((n + 2) * 3), 3)); fg.setAttribute('a', new T.BufferAttribute(new Float32Array(n + 2).fill(0), 1)); fg.attributes.a.array[0] = 1; const ix = []; for (let i = 1; i <= n; i++) ix.push(0, i, i + 1); fg.setIndex(ix);
     const fan = new T.Mesh(fg, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { uT: U.uT }, vertexShader: 'attribute float a; varying float v; varying vec3 p; void main(){v=a;p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying float v; varying vec3 p; uniform float uT; void main(){ gl_FragColor=vec4(vec3(.08,.75,.72)*(.16+.75*v*v),1.); }' })); fan.frustumCulled = false; sc.add(fan);
     return { G, fan, rot, set(on) { G.visible = fan.visible = on; }, at(x, y, z, pts, c) { G.position.set(x, y, z); G.rotation.z = Math.sin(c * 1.3) * .05; rot.forEach((r, i) => r.rotation.y = c * 30 + i); const a = fg.attributes.position.array; a.set([x, y - 1.6 * k, z], 0); for (let i = 0; i <= n; i++) a.set(pts(i / n), (i + 1) * 3); fg.attributes.position.needsUpdate = true; } };
@@ -2141,7 +2145,7 @@ window.FX = (function () {
       W.ep.forEach(e => { e.v = vol(e.h, W.base)[0]; }); surveys().forEach((e, k, a) => { if (k) { const [p, m] = vol(e.h, a[k - 1].h); e.d = p - m; } }); W.vmax = Math.max(...W.ep.map(e => e.v)); W.lim = s.limit.plan ? W.ep.find(e => e.plan).v : W.vmax * s.limit.q;
       let dm = 0; W.ep.forEach((e, k) => { if (k) for (let q = 0; q < e.h.length; q += 7) dm = Math.max(dm, Math.abs(e.h[q] - W.ep[k - 1].h[q])); }); W.dmax = dm * .85;
       const sc = W.sc = new T.Scene(), R = Math.max(s.x[1] - s.x[0], s.z[1] - s.z[0]); cz = (s.z[0] + s.z[1]) / 2; FX.U.uSc.value = W.u = Math.max(1, Math.sqrt(s.cell / 1.25) * (s.cell > 4 ? 2.2 : 1)); W.R = R; W.cz = cz; FX.lights(sc, R, cz, s.cell);
-      const G = new T.Group(); sc.add(G); build(s, G); W.cur = new Float32Array(W.base.length); W.tr = terrain(g); sc.add(W.tr); W.sk = FX.skirt(s, g, sc); W.sk.up(W.base); if (W.sk.water) W.wat.push(W.sk.water); FX.stage(sc, R, cz, W.sk.floor); if (['sabo', 'dam', 'river'].includes(s.kind)) W.rk = FX.rocks(Object.assign(s, { rockW: s.kind === 'dam' ? 130 : s.kind === 'river' ? 66 : 62 }), sc, s.kind === 'dam' ? 500 : 900); W.dr = FX.survey(sc, R / 240 * 1.15); W.dr.set(false); W.rn = FX.rain(sc, R, cz); W.rn.l.visible = false;
+      const G = new T.Group(); sc.add(G); build(s, G); W.cur = new Float32Array(W.base.length); W.tr = terrain(g); sc.add(W.tr); W.sk = FX.skirt(s, g, sc); W.sk.up(W.base); if (W.sk.water) W.wat.push(W.sk.water); FX.stage(sc, R, cz, W.sk.floor); if (['sabo', 'dam', 'river'].includes(s.kind)) W.rk = FX.rocks(Object.assign(s, { rockW: s.kind === 'dam' ? 130 : s.kind === 'river' ? 66 : 62 }), sc, s.kind === 'dam' ? 500 : 900); W.dr = FX.survey(sc, R / 240 * 1.15); W.dr.set(false); W.bt = s.boat ? FX.survey(sc, R / 240 * 1.9, true) : null; if (W.bt) W.bt.set(false); W.rn = FX.rain(sc, R, cz); W.rn.l.visible = false;
       W.mg = new T.Group(); sc.add(W.mg); const ms = s.machS || 1; W.ex = s.mach.map(([x, z], k) => { const e = Machines.excavator(); e.scale.setScalar(ms); e.userData.at = [x, z, k]; W.mg.add(e); return e; }); W.du = s.dumps.map(([x, z], k) => { const d = Machines.dumpTruck(k ? 0xb3c8e6 : 0xe8c05a); d.scale.setScalar(ms); d.userData.at = [x, z, k]; W.mg.add(d); return d; }); W.mg.traverse(o => { if (o.isMesh) o.castShadow = true; });
       const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.BufferAttribute(new Float32Array(200 * 3), 3)); W.ln = new T.Line(lg, new T.LineBasicMaterial({ color: new T.Color(.3, 1.5, 1.7), transparent: true, opacity: .85, depthTest: false })); W.ln.renderOrder = 9; W.ln.frustumCulled = false; sc.add(W.ln);
     }
@@ -2247,8 +2251,11 @@ window.FX = (function () {
     W.du.forEach(d => { const [u, z, k] = d.userData.at, mv = Math.sin(c * .3 + k * 2) * 6 * ms; put(d, u + (s.secAlong ? mv : 0), z + (s.secAlong ? 0 : mv)); d.rotation.y = s.secAlong ? 0 : Math.PI / 2; }); }
   let last = 0; function loop(n) { const dt = Math.min(.1, (n - last) / 1000); last = n; clock += dt; if (playing) { const ev = nowEv(); const q = W.s.T, sl = surveys().some(e => t > e.t - q * .022 && t < e.t + q * .013) || (ev && ev.k === 'flood'); t += dt * q / (sl ? 70 : ev ? 34 : 17); if (t >= W.s.T) { t = W.s.T; play(false); } setT(t); } ctl.update(); draw(); requestAnimationFrame(loop); }
   function effects() {   // 測量＝ドローンがレーザーで走査、出水＝雨
-    const s = W.s, U = FX.U; U.uT.value = clock; const nw = mode === 'now', sv = nw && surveys().find(e => t > e.t - s.T * .022 && t < e.t + s.T * .013), fl = nw && s.events.find(e => e.k === 'flood' && t > e.t - s.T * .02 && t < e.t + s.T * .035); W.dr.set(!!sv); U.uScan.value = -1e6;
-    if (sv) { const al = s.secAlong, zr = al ? s.x : [Math.max(s.z[0], -40 * W.u), s.z[1]], q = FXQ !== null ? FXQ : (clock * .22) % 1, u = zr[0] + (zr[1] - zr[0]) * q, wd = al ? [-120, 75] : [-1, 1].map(k => k * Math.min((s.x[1] - s.x[0]) * .42, 34 * W.R / 240)), cx = al ? 0 : s.xc(u), pt = k => { const v = (al ? 0 : cx) + wd[0] + (wd[1] - wd[0]) * k, x = al ? u : v, z = al ? v : u; return [x, Math.max(hAt(W.cur, x, z), s.water && showW ? s.water.y : -1e9) + .3, z]; };
+    const s = W.s, U = FX.U; U.uT.value = clock; const nw = mode === 'now', sv = nw && surveys().find(e => t > e.t - s.T * .022 && t < e.t + s.T * .013), fl = nw && s.events.find(e => e.k === 'flood' && t > e.t - s.T * .02 && t < e.t + s.T * .035); W.dr.set(!!sv && !s.boat); if (W.bt) W.bt.set(false); U.uScan.value = -1e6; U.uTop.value = 1e6;
+    if (sv && s.boat) {   // 水中：深い所は船の音波、浅い所はドローン（ダムだけ）
+      const wl = s.water.y, z0 = Math.max(s.water.z[0], 0) + 14 * W.u, z1 = s.water.z[1] - 6 * W.u, q = FXQ !== null ? FXQ : (clock * .16) % 1, u = z0 + (z1 - z0) * q, cx = s.xc(u), step = s.cell, edge = d => { let w = 0; while (w < 34 * W.R / 240 && hAt(W.cur, cx + d * (w + step), u) < wl - .4) w += step; return cx + d * w; }, a = edge(-1), b = edge(1), pt = k => { const x = a + (b - a) * k; return [x, hAt(W.cur, x, u) + .3, u]; }, dp = wl - hAt(W.cur, cx, u), o = s.shallow && dp < s.shallow ? W.dr : W.bt;
+      W.dr.set(o === W.dr); W.bt.set(o === W.bt); U.uScan.value = u; U.uTop.value = wl; o.at(cx, o === W.dr ? wl + W.R * .12 : wl + Math.sin(clock * 2) * .05, u, pt, clock); }
+    else if (sv) { const al = s.secAlong, zr = al ? s.x : [Math.max(s.z[0], -40 * W.u), s.z[1]], q = FXQ !== null ? FXQ : (clock * .22) % 1, u = zr[0] + (zr[1] - zr[0]) * q, wd = al ? [-120, 75] : [-1, 1].map(k => k * Math.min((s.x[1] - s.x[0]) * .42, 34 * W.R / 240)), cx = al ? 0 : s.xc(u), pt = k => { const v = (al ? 0 : cx) + wd[0] + (wd[1] - wd[0]) * k, x = al ? u : v, z = al ? v : u; return [x, Math.max(hAt(W.cur, x, z), s.water && showW ? s.water.y : -1e9) + .3, z]; };
       const c = pt(.5); let top = -1e9; for (let k = 0; k <= 10; k++) top = Math.max(top, pt(k / 10)[1]); U.uScan.value = u; W.dr.at(al ? u : cx, Math.max(c[1] + W.R * .15, top + W.R * .035), al ? -20 : u, pt, clock); }
     W.rn.l.visible = !!fl; U.uStorm.value += ((fl ? 1 : 0) - U.uStorm.value) * .2; if (fl) W.rn.up(clock); }
   let FXQ = null;
