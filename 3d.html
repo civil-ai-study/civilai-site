@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261212d">
+<link rel="stylesheet" href="css/style.css?v=20261223d">
 <meta property="og:url" content="https://civil-ai-study.github.io/civilai-site/3d.html">
 <meta property="og:image" content="https://civil-ai-study.github.io/civilai-site/images/hero_4d.jpg">
 <meta name="twitter:image" content="https://civil-ai-study.github.io/civilai-site/images/hero_4d.jpg">
@@ -25,20 +25,20 @@
 </head>
 <body>
 
-<div class="top-bar"><div class="wrap"><span>土木の図面を、AIで3D・4Dに｜現役の技術士（建設部門）が試して、触れる形で公開しています</span></div></div>
+<div class="top-bar"><div class="wrap"><span>土木・建設の仕事でのAIの使い方を、現役の技術士（建設部門）が試して公開しています</span></div></div>
 
-<nav class="nav">
+<nav class="nav" aria-label="メインメニュー">
   <div class="nav-in">
-    <a href="index.html#top" class="brand">
+    <a href="index.html" class="brand">
       <img src="images/avatar_engineer.png" alt="civilAI（技術士）" width="1024" height="1024" class="brand-avatar">
       <span class="brand-name">civilAI<span class="brand-cred">（技術士）</span></span>
     </a>
     <div class="nav-links">
       <a href="3d.html" class="hideS is-active">3D・4Dを触る</a>
-      <a href="keiei.html" class="hideS">経営者の方へ</a>
+      <a href="index.html#tejun" class="hideS">施工手順</a>
       <a href="genba.html" class="hideS">実務で使う</a>
+      <a href="keiei.html" class="hideS">経営者の方へ</a>
       <a href="hajimete.html" class="hideS">AI、はじめの一歩</a>
-      <a href="shiryo.html" class="hideS">資料</a>
       <a href="index.html#contact" class="nav-cta">お問い合わせ</a>
       <button class="nav-toggle" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="navMenu">
         <span class="bar"></span><span class="bar"></span><span class="bar"></span>
@@ -46,12 +46,25 @@
     </div>
   </div>
   <div class="nav-menu" id="navMenu">
-    <a href="3d.html">3D・4Dを触る</a>
-    <a href="keiei.html">経営者の方へ</a>
-    <a href="genba.html">実務で使う</a>
+    <a href="index.html">トップ</a>
+    <p class="nav-menu-h">3D・4Dを触る</p>
+    <a href="3d.html" aria-current="page">すべて見る</a>
+    <a href="3d.html#keikaku">施工計画（擁壁・ボックス・規制）</a>
+    <a href="3d.html#iji">維持管理（橋梁点検・土砂）</a>
+    <a href="3d.html#keisan">調査・計算（流域面積）</a>
+    <p class="nav-menu-h">構造物の施工手順</p>
+    <a href="box-culvert.html">ボックスカルバート</a>
+    <a href="lwall.html">L型擁壁</a>
+    <p class="nav-menu-h">AIを仕事で使う</p>
+    <a href="genba.html">実務で使う（日報・書類・照査）</a>
+    <a href="sekou.html">施工書類の頼み方（コピー用）</a>
+    <a href="ireteyoi.html">AIに入れてよいもの（早見表）</a>
+    <a href="keiei.html">経営者の方へ（費用・判断）</a>
+    <p class="nav-menu-h">入門・読みもの</p>
     <a href="hajimete.html">AI、はじめの一歩</a>
-    <a href="shiryo.html">資料</a>
-    <a href="index.html#contact">お問い合わせ</a>
+    <a href="physical-ai.html">フィジカルAI（自動で動く重機）</a>
+    <a href="shiryo.html">AIと個人情報の法令・指針</a>
+    <a href="index.html#contact" class="nav-menu-contact">お問い合わせ</a>
   </div>
 </nav>
 
@@ -64,104 +77,144 @@
 
         <header class="m-hero">
           <h1>3D・4Dを触る</h1>
-          <p class="m-sub">土木の2次元図面から、普通のチャットAIと無料の3D CADで作ったものです。4Dはブラウザで回して、工程表の日を動かせます。スマホでも動きます。作り方は、それぞれのnoteの記事に書いています。</p>
+          <p class="m-sub">ブラウザだけで操作できます。スマホでも動きます。作り方は、それぞれのnoteの記事に書いています。</p>
+          <ul class="m-jump" aria-label="仕事から選ぶ">
+            <li><a href="#keikaku">施工計画<span>擁壁・ボックス・交通規制</span></a></li>
+            <li><a href="#iji">維持管理<span>橋梁点検・土砂</span></a></li>
+            <li><a href="#keisan">調査・計算<span>流域面積</span></a></li>
+          </ul>
         </header>
 
-        <section class="sec sec--compact" id="dosha">
-          <h2 class="m-h2">4D土砂管理｜日付を動かすと、土砂の増減が表示される</h2>
-          <p>砂防堰堤・ダム・河道・海岸・港の5つの場面を、ブラウザで操作できます。地形・土量・台数は仮の値です。</p>
-          <div class="m-play">
-            <a href="4d/sediment/"><img src="figures/note86-anim_timeline.gif" width="640" height="412" alt="砂防堰堤の4D。タイムラインの線を動かすと、土石流のあとに堆砂した箇所が赤、除石した箇所が青で表示され、増減した土量が数字で変わる" loading="lazy"></a>
-            <div>
-              <h3>砂防堰堤の除石</h3>
-              <p>土石流のあとに堆積した土砂と、除石した土砂の量が、日付ごとに表示されます。線を動かすと、前回の測量から増えた土砂は赤、減った土砂は青に変わります。</p>
-              <div class="m-cta">
-                <a class="btn btn-primary" href="4d/sediment/">タイムラインを動かす</a>
-                <a class="btn btn-ghost" href="https://note.com/civilai/n/ne2d6c76ad2c5" target="_blank" rel="noopener">作り方（note）</a>
+        <!-- chrome:toc-m -->
+        <details class="toc-mobile">
+          <summary>このページの内容</summary>
+          <ul>
+            <li><a href="#keikaku">施工計画</a></li>
+            <li><a href="#iji">維持管理</a></li>
+            <li><a href="#dosha">4D土砂管理</a></li>
+            <li><a href="#keisan">調査・計算</a></li>
+            <li><a href="#gallery">図面から作った3D（記事）</a></li>
+            <li><a href="#read">3D・4DとCADの記事</a></li>
+            <li><a href="#license">利用条件</a></li>
+          </ul>
+        </details>
+        <!-- /chrome:toc-m -->
+
+        <section class="sec sec--compact" id="keikaku" data-toc="施工計画">
+          <span id="play"></span>
+          <h2 class="m-h2">施工計画｜工程表と交通規制を動かす</h2>
+          <ul class="t-grid">
+            <li class="t-card">
+              <a class="t-thumb" href="4d/lwall/" tabindex="-1" aria-hidden="true"><img src="images/hero_4d_lwall.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
+              <div class="t-body">
+                <h3>L型擁壁｜途切れた歩道を連続させる</h3>
+                <p>用地ぎりぎりの擁壁（高さ3.0m）の工事。工程表の日を動かすと、規制帯と仮の歩行者通路も変わります。</p>
+                <div class="t-act"><a class="btn btn-primary btn-sm" href="4d/lwall/">工程を動かす</a><a href="lwall.html">施工手順</a><a href="https://note.com/civilai/n/nd4e37a7f72e4" target="_blank" rel="noopener">作り方（note）</a></div>
               </div>
-            </div>
-          </div>
-          <ul class="m-ec">
-            <li><a href="4d/dam/"><img src="images/4d_dam.jpg" width="1200" height="630" alt="ダム貯水池の4D。堆砂した箇所を赤で表示し、測量ドローンが上空から計測している" loading="lazy"><span>ダムの堆砂｜竣工から50年間</span></a></li>
-            <li><a href="4d/river/"><img src="images/4d_river.jpg" width="1200" height="630" alt="河道の4D。掘削した箇所を青で表示" loading="lazy"><span>河道の掘削｜出水と河道掘削</span></a></li>
-            <li><a href="4d/coast/"><img src="images/4d_coast.jpg" width="1200" height="630" alt="海岸の4D。養浜で砂が増えた箇所を赤で表示" loading="lazy"><span>海岸の砂浜｜侵食と養浜</span></a></li>
-            <li><a href="4d/port/"><img src="images/4d_port.jpg" width="1200" height="630" alt="港の航路の4D。台風で埋没した箇所を赤で表示" loading="lazy"><span>港の航路｜台風と維持浚渫</span></a></li>
+            </li>
+            <li class="t-card">
+              <a class="t-thumb" href="4d/precast-box/" tabindex="-1" aria-hidden="true"><img src="images/touch/precast.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
+              <div class="t-body">
+                <h3>ボックスカルバート（プレキャスト）</h3>
+                <p>50t級のクレーンが函渠を1つずつ据えます。敷鉄板の端から法肩までの離隔を寸法線で示します。</p>
+                <div class="t-act"><a class="btn btn-primary btn-sm" href="4d/precast-box/">工程を動かす</a><a href="https://note.com/civilai/n/n4ad06457ccbe" target="_blank" rel="noopener">解説（note）</a></div>
+              </div>
+            </li>
+            <li class="t-card">
+              <a class="t-thumb" href="4d/box/" tabindex="-1" aria-hidden="true"><img src="images/box/step_kansei.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
+              <div class="t-body">
+                <h3>ボックスカルバート（現場打ち）</h3>
+                <p>切り回しから掘削・躯体・埋戻し・舗装まで、10の工程を順に見られます。</p>
+                <div class="t-act"><a class="btn btn-primary btn-sm" href="4d/box/">工程を動かす</a><a href="box-culvert.html">施工手順</a><a href="https://note.com/civilai/n/n42d846cb9a93" target="_blank" rel="noopener">作り方（note）</a></div>
+              </div>
+            </li>
+            <li class="t-card">
+              <a class="t-thumb" href="4d/oneway/" tabindex="-1" aria-hidden="true"><img src="images/touch/oneway.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
+              <div class="t-body">
+                <h3>片側交互通行の走行シミュレーション</h3>
+                <p>区間長・交通量・信号の時間で、車の列が変わります。運転席から、停止車両がいつ見えるかを確かめられます。</p>
+                <div class="t-act"><a class="btn btn-primary btn-sm" href="4d/oneway/">運転席から走る</a><a href="https://note.com/civilai/n/ne865ba6d5eaa" target="_blank" rel="noopener">作り方（note）</a></div>
+              </div>
+            </li>
+          </ul>
+          <p class="m-links" id="tejun">工程ごとの作業と確認の解説は、<a href="box-culvert.html">ボックスカルバートの施工手順</a>／<a href="lwall.html">L型擁壁の施工手順</a>へ。</p>
+        </section>
+
+        <section class="sec sec--compact" id="iji" data-toc="維持管理">
+          <h2 class="m-h2">維持管理｜損傷と土砂の変化を見る</h2>
+          <ul class="t-grid t-grid--wide">
+            <li class="t-card">
+              <a class="t-thumb" href="3d/bridge/" tabindex="-1" aria-hidden="true"><img src="images/touch/bridge.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
+              <div class="t-body">
+                <h3>橋梁点検の3D損傷図</h3>
+                <p>架空の橋に、国の橋梁定期点検要領に準拠した損傷を45箇所入れました。構造を半透明にすると、路面と桁下面の損傷が同じ位置かを確認できます。損傷箇所を押すと、損傷程度の評価と写真が表示されます。</p>
+                <div class="t-act"><a class="btn btn-primary btn-sm" href="3d/bridge/">3D損傷図を開く</a><a href="https://note.com/civilai/n/nee8b6c8b7b71" target="_blank" rel="noopener">作り方（note）</a></div>
+              </div>
+            </li>
+          </ul>
+          <h3 class="m-h3" id="dosha" data-toc="4D土砂管理">4D土砂管理｜日付を動かすと、土砂の増減が表示される</h3>
+          <p>前回の測量から増えた土砂は赤、減った土砂は青で表示されます。地形・土量・台数は仮の値です（<a href="https://note.com/civilai/n/ne2d6c76ad2c5" target="_blank" rel="noopener">作り方のnote</a>）。</p>
+          <ul class="t-grid t-grid--s">
+            <li class="t-card">
+              <a class="t-thumb" href="4d/sediment/" tabindex="-1" aria-hidden="true"><img src="images/touch/sediment.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
+              <div class="t-body">
+                <h3>砂防堰堤の除石</h3>
+                <p>土石流のあとの堆砂と、除石した量。</p>
+                <div class="t-act"><a class="btn btn-primary btn-sm" href="4d/sediment/">日付を動かす</a></div>
+              </div>
+            </li>
+            <li class="t-card">
+              <a class="t-thumb" href="4d/dam/" tabindex="-1" aria-hidden="true"><img src="images/touch/dam.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
+              <div class="t-body">
+                <h3>ダムの堆砂</h3>
+                <p>竣工から50年間の変化。</p>
+                <div class="t-act"><a class="btn btn-primary btn-sm" href="4d/dam/">日付を動かす</a></div>
+              </div>
+            </li>
+            <li class="t-card">
+              <a class="t-thumb" href="4d/river/" tabindex="-1" aria-hidden="true"><img src="images/touch/river.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
+              <div class="t-body">
+                <h3>河道の掘削</h3>
+                <p>出水による堆積と、河道掘削。</p>
+                <div class="t-act"><a class="btn btn-primary btn-sm" href="4d/river/">日付を動かす</a></div>
+              </div>
+            </li>
+            <li class="t-card">
+              <a class="t-thumb" href="4d/coast/" tabindex="-1" aria-hidden="true"><img src="images/touch/coast.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
+              <div class="t-body">
+                <h3>海岸の砂浜</h3>
+                <p>侵食と養浜。</p>
+                <div class="t-act"><a class="btn btn-primary btn-sm" href="4d/coast/">日付を動かす</a></div>
+              </div>
+            </li>
+            <li class="t-card">
+              <a class="t-thumb" href="4d/port/" tabindex="-1" aria-hidden="true"><img src="images/touch/port.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
+              <div class="t-body">
+                <h3>港の航路</h3>
+                <p>台風による埋没と、維持浚渫。</p>
+                <div class="t-act"><a class="btn btn-primary btn-sm" href="4d/port/">日付を動かす</a></div>
+              </div>
+            </li>
           </ul>
         </section>
 
-        <section class="sec sec--compact" id="play">
-          <h2 class="m-h2">触れる3D・4D</h2>
-          <div class="m-play">
-            <a href="3d/bridge/"><img src="figures/note79-anim_bridge3d.gif" width="680" height="440" alt="橋梁点検の3D損傷図。架空の橋を上面から下面まで回し、45箇所の損傷箇所が見える" loading="lazy"></a>
-            <div>
-              <h3>橋梁点検の3D損傷図｜上面と下面の損傷が重なる・路面排水の経路をたどる</h3>
-              <p>架空の橋に、国の橋梁定期点検要領に準拠した損傷を45箇所入れました。構造を半透明にすると、路面と桁下面の損傷が同じ位置かを確認できます。「変状連鎖」を押すと、路面排水の経路に並ぶ損傷や、川の水位の影響を確認できます。損傷箇所を押すと、損傷程度の評価と写真が表示されます。</p>
-              <div class="m-cta">
-                <a class="btn btn-primary" href="3d/bridge/">3D損傷図を触ってみる</a>
-                <a class="btn btn-ghost" href="https://note.com/civilai/n/nee8b6c8b7b71" target="_blank" rel="noopener">作り方（note）</a>
+        <section class="sec sec--compact" id="keisan" data-toc="調査・計算">
+          <h2 class="m-h2">調査・計算｜地図から計算書まで</h2>
+          <ul class="t-grid t-grid--wide">
+            <li class="t-card">
+              <a class="t-thumb" href="demo/watershed/" tabindex="-1" aria-hidden="true"><img src="images/touch/watershed.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
+              <div class="t-body">
+                <h3>流域面積の計算デモ</h3>
+                <p>地図の川をクリックすると、流域界・流域面積・流路延長を計算し、流量計算書まで作成します。流域面積は概略の検討用、降雨強度式は仮の値です。</p>
+                <div class="t-act"><a class="btn btn-primary btn-sm" href="demo/watershed/">川をクリックする</a><a href="https://note.com/civilai/n/n784af85472a8" target="_blank" rel="noopener">作り方（note）</a></div>
               </div>
-            </div>
-          </div>
-          <div class="m-play">
-            <a href="4d/oneway/"><img src="figures/note77-anim_before_after.gif" width="640" height="360" alt="片側交互通行の走行シミュレーション。運転席から走り、対策前と対策後で、旗を振る交通誘導員と停止車両の見え方を左右に並べた動画" loading="lazy"></a>
-            <div>
-              <h3>走行シミュレーション｜片側交互通行を運転席から確かめる</h3>
-              <p>工事規制の区間長・両方向の交通量・工事用信号の時間を入れると、止まる車の列が伸び縮みします。看板と交通誘導員の位置を動かし、運転席から走って、カーブの先の停止車両がいつ見えるかを確かめられます。道路は架空です。</p>
-              <div class="m-cta">
-                <a class="btn btn-primary" href="4d/oneway/">運転席から走ってみる</a>
-                <a class="btn btn-ghost" href="https://note.com/civilai/n/ne865ba6d5eaa" target="_blank" rel="noopener">作り方（note）</a>
-              </div>
-            </div>
-          </div>
-          <div class="m-play">
-            <a href="4d/lwall/"><img src="figures/lwall-anim_4d.gif" width="640" height="360" alt="L型擁壁の4D。掘削・足場と型枠・埋戻しが進み、完成すると途切れていた歩道が続いて人が歩く" loading="lazy"></a>
-            <div>
-              <h3>4D施工計画｜途切れた歩道を道路擁壁で連続させる</h3>
-              <p>用地が買えず歩道が途切れていた10mを、用地ぎりぎりの現場打ちL型擁壁（高さ3.0m）で支えて歩道を連続させる計画です。工事前は人が車道の端を歩き、工事中は規制帯の中の仮の通路、完成後は歩道を歩きます。</p>
-              <div class="m-cta">
-                <a class="btn btn-primary" href="4d/lwall/">4Dで工程を動かす</a>
-                <a class="btn btn-ghost" href="lwall.html">施工手順の解説</a>
-                <a class="btn btn-ghost" href="https://note.com/civilai/n/nd4e37a7f72e4" target="_blank" rel="noopener">作り方（note）</a>
-              </div>
-            </div>
-          </div>
-          <div class="m-play">
-            <a href="4d/precast-box/"><img src="figures/note73-anim_4d.gif" width="640" height="360" alt="プレキャストのボックスカルバートの4D。工程が進むと、クレーンが函渠を1つずつ吊って据え、埋戻し・舗装まで進む" loading="lazy"></a>
-            <div>
-              <h3>4D施工計画｜プレキャストのボックスカルバート</h3>
-              <p>同じ排水路の横断を、プレキャストの函渠5個で据える計画です。据付の日は、50t級のクレーンが函渠を1つずつ吊り、敷鉄板の端から法肩までの離隔を寸法線で示します。</p>
-              <div class="m-cta">
-                <a class="btn btn-primary" href="4d/precast-box/">4Dで工程を動かす</a>
-                <a class="btn btn-ghost" href="https://note.com/civilai/n/n4ad06457ccbe" target="_blank" rel="noopener">解説（note）</a>
-              </div>
-            </div>
-          </div>
-          <div class="m-play">
-            <a href="4d/box/"><img src="figures/note72-anim_4d.gif" width="640" height="360" alt="排水路のボックスカルバートの4D。工程が進むと、掘削・底版・壁・頂版の順に3Dが組み上がっていく" loading="lazy"></a>
-            <div>
-              <h3>4D施工計画｜排水路ボックス（現場打ち）</h3>
-              <p>工程表の日を動かすと、3Dがその日の現場の姿になります。切り回しから掘削・躯体・埋戻し・舗装まで、10の工程を順に見られます。</p>
-              <div class="m-cta">
-                <a class="btn btn-primary" href="4d/box/">4Dで工程を動かす</a>
-                <a class="btn btn-ghost" href="box-culvert.html">施工手順の解説</a>
-                <a class="btn btn-ghost" href="https://note.com/civilai/n/n42d846cb9a93" target="_blank" rel="noopener">作り方（note）</a>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="sec sec--compact" id="tejun">
-          <h2 class="m-h2">構造物ごとの施工手順</h2>
-          <p>工程ごとの作業と確認の要点を、図と3Dで示したページです（このサイトだけに置いています）。</p>
-          <ul class="m-list">
-            <li><a href="box-culvert.html">現場打ちボックスカルバートの施工手順</a>（4Dで工程を動かす）</li>
-            <li><a href="lwall.html">現場打ちL型擁壁の施工手順</a>（3Dで施工ステップを進める）</li>
+            </li>
           </ul>
         </section>
 
-        <section class="sec sec--compact" id="gallery">
-          <h2 class="m-h2">図面から作った3D</h2>
-          <p>回る3Dの動画と、作り方の記事です。図か題名を押すと、noteの記事が別のタブで開きます。新しい順に並べています。</p>
+        <section class="sec sec--compact" id="gallery" data-toc="図面から作った3D（記事）">
+          <h2 class="m-h2">図面から作った3D（作り方の記事）</h2>
+          <p>こちらは回転する画像です。押すと、作り方のnoteの記事が別のタブで開きます。</p>
           <ul class="m-gallery">
             <li id="g-haikin">
               <a href="https://note.com/civilai/n/nec78e0502533" target="_blank" rel="noopener"><img src="figures/note71-anim_a2_zoom.gif" alt="橋台の配筋を3Dにして、鉄筋が集中する箇所を拡大した図" loading="lazy"></a>
@@ -190,31 +243,72 @@
           </ul>
         </section>
 
-        <section class="sec sec--compact" id="read">
-          <h2 class="m-h2">あわせて読む</h2>
-          <ul class="m-top3">
-            <li><a href="https://note.com/civilai/n/na3829b205c1c" target="_blank" rel="noopener">CADがAIで変わる。AIが操作し、描き始めた</a></li>
-            <li><a href="https://note.com/civilai/n/nfb8bdf4dded7" target="_blank" rel="noopener">図面の照査、AIが7分でミス5件を発見</a></li>
-            <li><a href="https://note.com/civilai/n/na665f9f2d7e0" target="_blank" rel="noopener">AIで数量計算、精度を上げる3つの頼み方</a></li>
-            <li><a href="https://note.com/civilai/n/n7010a4d71d92" target="_blank" rel="noopener">SolidCraftのインストール手順｜AIで作図</a></li>
+        <section class="sec sec--compact" id="read" data-toc="3D・4DとCADの記事">
+          <h2 class="m-h2">3D・4DとCADの記事</h2>
+          <ul class="m-ec">
+            <li><a href="https://note.com/civilai/n/na3829b205c1c" target="_blank" rel="noopener"><img src="images/eyecatch/na3829b205c1c.jpg" width="640" height="335" alt="" loading="lazy"><span>CADがAIで変わる。AIが操作し、描き始めた</span></a></li>
+            <li><a href="https://note.com/civilai/n/nfb8bdf4dded7" target="_blank" rel="noopener"><img src="images/eyecatch/nfb8bdf4dded7.jpg" width="640" height="335" alt="" loading="lazy"><span>図面の照査、AIが7分でミス5件を発見</span></a></li>
+            <li><a href="https://note.com/civilai/n/na665f9f2d7e0" target="_blank" rel="noopener"><img src="images/eyecatch/na665f9f2d7e0.jpg" width="640" height="335" alt="" loading="lazy"><span>AIで数量計算、精度を上げる3つの頼み方</span></a></li>
+            <li><a href="https://note.com/civilai/n/n7010a4d71d92" target="_blank" rel="noopener"><img src="images/eyecatch/n7010a4d71d92.jpg" width="640" height="335" alt="" loading="lazy"><span>SolidCraftのインストール手順｜AIで作図</span></a></li>
+            <li><a href="https://note.com/civilai/n/n791e54cb3f4d" target="_blank" rel="noopener"><img src="images/eyecatch/n791e54cb3f4d.jpg" width="640" height="335" alt="" loading="lazy"><span>SolidCraft｜チャット指示だけで3D完成</span></a></li>
+            <li><a href="https://note.com/civilai/n/nff7fd5955de4" target="_blank" rel="noopener"><img src="images/eyecatch/nff7fd5955de4.jpg" width="640" height="335" alt="" loading="lazy"><span>SolidCraft（3D CAD）で作図｜電子納品まで</span></a></li>
           </ul>
+          <p class="m-links">設計計算とCADの今後は、<a href="https://note.com/civilai/n/ndebb8ea3f5a8" target="_blank" rel="noopener">2年後？の未来予想図</a>へ。まとめて読むなら、noteのマガジン<a href="https://note.com/civilai/m/m7d1b27b9ed8f" target="_blank" rel="noopener">「図面とCADのAI」</a>／<a href="https://note.com/civilai/m/m0813c320b8fc" target="_blank" rel="noopener">「SolidCraft（3D CAD）×AIで土木の3D」</a>へ。</p>
+        </section>
+
+        <section class="sec sec--compact" id="license" data-toc="利用条件">
+          <h2 class="m-h2">3D・4Dの利用条件</h2>
+          <p>このサイトの3D・4D（ブラウザで回せるHTML）は、<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">クリエイティブ・コモンズ 表示 4.0 国際（CC BY 4.0）</a>で公開しています。「civilAI（技術士）」の名前と、このサイトまたは解説のnoteへのリンクを書いていただければ、社内の検討・研修・資料にお使いいただけます。手を加えたときは、手を加えたことも書いてください。</p>
+          <p class="m-aside">図面の寸法の出典（国の機関が公開した図面など）は、各ページの「出典・解説」に書いています。その出典の条件（公共データ利用規約 PDL1.0 など）も、あわせて守ってください。3D表示の部品 three.js は MIT ライセンスです。</p>
         </section>
 
       </div><!-- /.doc-main -->
 
       <aside class="sidebar" aria-label="補助情報">
-        <div class="side-card side-nav">
-          <p class="side-title">動画でも見られます</p>
+        <!-- chrome:tree -->
+        <nav class="side-card side-tree" aria-label="このサイトのページ">
+          <p class="side-title">このサイトのページ</p>
+          <p class="side-tree-h">3D・4Dを触る</p>
           <ul>
-            <li><a href="https://www.youtube.com/@civilai_gishi" target="_blank" rel="noopener">YouTube（ショート動画）</a></li>
-            <li><a href="https://note.com/civilai" target="_blank" rel="noopener">noteの記事一覧</a></li>
+            <li><a href="3d.html" aria-current="page">すべて見る</a></li>
+            <li><a href="3d.html#keikaku">施工計画（擁壁・ボックス・規制）</a></li>
+            <li><a href="3d.html#iji">維持管理（橋梁点検・土砂）</a></li>
+            <li><a href="3d.html#keisan">調査・計算（流域面積）</a></li>
+          </ul>
+          <p class="side-tree-h">構造物の施工手順</p>
+          <ul>
+            <li><a href="box-culvert.html">ボックスカルバート</a></li>
+            <li><a href="lwall.html">L型擁壁</a></li>
+          </ul>
+          <p class="side-tree-h">AIを仕事で使う</p>
+          <ul>
+            <li><a href="genba.html">実務で使う（日報・書類・照査）</a></li>
+            <li><a href="sekou.html">施工書類の頼み方（コピー用）</a></li>
+            <li><a href="ireteyoi.html">AIに入れてよいもの（早見表）</a></li>
+            <li><a href="keiei.html">経営者の方へ（費用・判断）</a></li>
+          </ul>
+          <p class="side-tree-h">入門・読みもの</p>
+          <ul>
+            <li><a href="hajimete.html">AI、はじめの一歩</a></li>
+            <li><a href="physical-ai.html">フィジカルAI（自動で動く重機）</a></li>
+            <li><a href="shiryo.html">AIと個人情報の法令・指針</a></li>
+          </ul>
+        </nav>
+        <!-- /chrome:tree -->
+        <!-- chrome:toc -->
+        <div class="side-card side-toc">
+          <p class="side-title">このページの内容</p>
+          <ul>
+            <li><a href="#keikaku" class="toc-link">施工計画</a></li>
+            <li><a href="#iji" class="toc-link">維持管理</a></li>
+            <li><a href="#dosha" class="toc-link">4D土砂管理</a></li>
+            <li><a href="#keisan" class="toc-link">調査・計算</a></li>
+            <li><a href="#gallery" class="toc-link">図面から作った3D（記事）</a></li>
+            <li><a href="#read" class="toc-link">3D・4DとCADの記事</a></li>
+            <li><a href="#license" class="toc-link">利用条件</a></li>
           </ul>
         </div>
-        <div class="side-card side-cta">
-          <p class="side-title">ご質問・ご相談</p>
-          <p>記事へのご質問、執筆・研修等のご相談はこちら。</p>
-          <a href="index.html#contact" class="btn btn-primary btn-sm">お問い合わせ</a>
-        </div>
+        <!-- /chrome:toc -->
       </aside>
 
     </div>
@@ -226,8 +320,8 @@
   <div class="wrap">
     <div class="foot-top">
       <div class="foot-brand">
-        <span class="pledge">図面をAIで3D・4Dに。触って確かめる。</span>
-        現役の建設部門技術士が運営しています。
+        <span class="pledge"><a href="index.html">図面をAIで3D・4Dに。触って確かめる。</a></span>
+        運営：civilAI（技術士）　建設コンサルタント業界30年以上・建設現場管理3年以上（<a href="index.html#about">書いている人</a>／<a href="index.html#contact">お問い合わせ</a>）
       </div>
       <div class="foot-social" aria-label="SNS">
         <span class="foot-social-label">フォロー：</span>
@@ -256,17 +350,20 @@
       </div>
     </div>
     <nav class="foot-links" aria-label="サイト内のページ">
-      <a href="index.html">トップ</a><a href="3d.html">3D・4Dを触る</a><a href="box-culvert.html">ボックスカルバートの施工手順</a><a href="lwall.html">L型擁壁の施工手順</a><a href="4d/box/">4Dで工程を動かす</a><a href="demo/watershed/">流域面積の計算デモ</a><a href="physical-ai.html">建設のフィジカルAI</a><a href="keiei.html">経営者の方へ</a><a href="genba.html">実務で使う</a><a href="sekou.html">施工書類の頼み方</a><a href="ireteyoi.html">AIに入れてよいもの</a><a href="hajimete.html">AI、はじめの一歩</a><a href="shiryo.html">資料</a>
+      <div><p class="foot-h">3D・4Dを触る</p><ul><li><a href="3d.html" aria-current="page">すべて見る</a></li><li><a href="3d.html#keikaku">施工計画（擁壁・ボックス・規制）</a></li><li><a href="3d.html#iji">維持管理（橋梁点検・土砂）</a></li><li><a href="3d.html#keisan">調査・計算（流域面積）</a></li></ul></div>
+      <div><p class="foot-h">構造物の施工手順</p><ul><li><a href="box-culvert.html">ボックスカルバート</a></li><li><a href="lwall.html">L型擁壁</a></li></ul></div>
+      <div><p class="foot-h">AIを仕事で使う</p><ul><li><a href="genba.html">実務で使う（日報・書類・照査）</a></li><li><a href="sekou.html">施工書類の頼み方（コピー用）</a></li><li><a href="ireteyoi.html">AIに入れてよいもの（早見表）</a></li><li><a href="keiei.html">経営者の方へ（費用・判断）</a></li></ul></div>
+      <div><p class="foot-h">入門・読みもの</p><ul><li><a href="hajimete.html">AI、はじめの一歩</a></li><li><a href="physical-ai.html">フィジカルAI（自動で動く重機）</a></li><li><a href="shiryo.html">AIと個人情報の法令・指針</a></li></ul></div>
     </nav>
     <div class="foot-bottom">
       ※本サイトの情報は作成時点のものです。料金・仕様・上限は各社が随時変更します。ご利用・ご契約の前に、公式情報で最新内容をご確認ください。<br>
       閲覧数を数えるため、GoatCounter（Cookie を使わない計測）を使っています。<br>
-      © civilAI（技術士）
+      © civilAI（技術士）｜3D・4Dは <a href="3d.html#license">CC BY 4.0</a> で公開しています
     </div>
   </div>
 </footer>
 
-<script src="js/main.js?v=20261212" defer></script>
+<script src="js/main.js?v=20261223d" defer></script>
 <script data-goatcounter="https://civilai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

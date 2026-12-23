@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261212d">
+<link rel="stylesheet" href="css/style.css?v=20261223d">
 <!-- OGP画像・favicon・canonical・構造化データ（公開URL確定済み。変更時は tools/set_site_url.py を再実行） -->
 <meta property="og:url" content="https://civil-ai-study.github.io/civilai-site/sekou.html">
 <meta property="og:image" content="https://civil-ai-study.github.io/civilai-site/images/og_bridge.jpg">
@@ -62,20 +62,20 @@
 <body>
 
 <!-- ===== ナビ（3ドア構造・全ページ共通） ===== -->
-<div class="top-bar"><div class="wrap"><span>建設会社・建設コンサルの方へ｜現役の技術士（建設部門）が、AIの始め方と費用の目安をまとめています</span></div></div>
+<div class="top-bar"><div class="wrap"><span>土木・建設の仕事でのAIの使い方を、現役の技術士（建設部門）が試して公開しています</span></div></div>
 
-<nav class="nav">
+<nav class="nav" aria-label="メインメニュー">
   <div class="nav-in">
-    <a href="index.html#top" class="brand">
+    <a href="index.html" class="brand">
       <img src="images/avatar_engineer.png" alt="civilAI（技術士）" width="1024" height="1024" class="brand-avatar">
       <span class="brand-name">civilAI<span class="brand-cred">（技術士）</span></span>
     </a>
     <div class="nav-links">
       <a href="3d.html" class="hideS">3D・4Dを触る</a>
+      <a href="index.html#tejun" class="hideS">施工手順</a>
+      <a href="genba.html" class="hideS is-active">実務で使う</a>
       <a href="keiei.html" class="hideS">経営者の方へ</a>
-      <a href="genba.html" class="hideS">実務で使う</a>
       <a href="hajimete.html" class="hideS">AI、はじめの一歩</a>
-      <a href="shiryo.html" class="hideS">資料</a>
       <a href="index.html#contact" class="nav-cta">お問い合わせ</a>
       <button class="nav-toggle" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="navMenu">
         <span class="bar"></span><span class="bar"></span><span class="bar"></span>
@@ -83,12 +83,25 @@
     </div>
   </div>
   <div class="nav-menu" id="navMenu">
-    <a href="3d.html">3D・4Dを触る</a>
-    <a href="keiei.html">経営者の方へ</a>
-    <a href="genba.html">実務で使う</a>
+    <a href="index.html">トップ</a>
+    <p class="nav-menu-h">3D・4Dを触る</p>
+    <a href="3d.html">すべて見る</a>
+    <a href="3d.html#keikaku">施工計画（擁壁・ボックス・規制）</a>
+    <a href="3d.html#iji">維持管理（橋梁点検・土砂）</a>
+    <a href="3d.html#keisan">調査・計算（流域面積）</a>
+    <p class="nav-menu-h">構造物の施工手順</p>
+    <a href="box-culvert.html">ボックスカルバート</a>
+    <a href="lwall.html">L型擁壁</a>
+    <p class="nav-menu-h">AIを仕事で使う</p>
+    <a href="genba.html">実務で使う（日報・書類・照査）</a>
+    <a href="sekou.html" aria-current="page">施工書類の頼み方（コピー用）</a>
+    <a href="ireteyoi.html">AIに入れてよいもの（早見表）</a>
+    <a href="keiei.html">経営者の方へ（費用・判断）</a>
+    <p class="nav-menu-h">入門・読みもの</p>
     <a href="hajimete.html">AI、はじめの一歩</a>
-    <a href="shiryo.html">資料</a>
-    <a href="index.html#contact">お問い合わせ</a>
+    <a href="physical-ai.html">フィジカルAI（自動で動く重機）</a>
+    <a href="shiryo.html">AIと個人情報の法令・指針</a>
+    <a href="index.html#contact" class="nav-menu-contact">お問い合わせ</a>
   </div>
 </nav>
 
@@ -101,14 +114,32 @@
 
       <div class="doc-main">
 
+        <nav class="m-crumb" aria-label="パンくずリスト"><a href="index.html">トップ</a> ＞ <a href="genba.html">実務で使う</a> ＞ 施工書類の頼み方</nav>
+
         <!-- 持ち帰れる1枚もの②：施工書類の頼み方（正は note37・note21） -->
         <header class="m-hero">
           <h1>施工書類の<span class="em">頼み方</span></h1>
-          <p class="m-sub">前の工事の書類を添付して、今回の資料で書き直させる。施工計画書も作業手順書も、この形で初稿が作れます。下の枠をコピーして、AIのチャット欄に貼ってください。</p>
-          <p class="m-note">会社が契約したAIなら、前の計画書も特記仕様書も、そのまま添付して構いません（<a href="ireteyoi.html">入れてよいもの・いけないもの</a>）。会社でまだAIを契約していなければ、<a href="keiei.html">経営者向けのページ</a>に始める順番をまとめています。</p>
+          <p class="m-sub">前の工事の書類を添付して、今回の資料で書き直させる。日報も施工計画書も作業手順書も、この形で初稿が作れます。下の枠をコピーして、AIのチャット欄に貼ってください。</p>
+          <p class="m-note">会社が契約したAI（法人契約）なら、前の計画書も特記仕様書も、社員の名前が入ったまま添付して構いません（<a href="ireteyoi.html">入れてよいもの・いけないもの</a>）。工事で預かった外部の方の名前は、置き換えてからです。会社でまだAIを契約していなければ、今夜は<a href="genba.html#try">練習用メモ</a>で試せます。会社に頼むときは、<a href="keiei.html">経営者向けのページ</a>を見せてください。</p>
         </header>
 
-        <section class="sec sec--compact" id="kata">
+        <!-- chrome:toc-m -->
+        <details class="toc-mobile">
+          <summary>このページの内容</summary>
+          <ul>
+            <li><a href="#kata">渡すものは3つ</a></li>
+            <li><a href="#tanomi">コピーして使う頼み方</a></li>
+            <li><a href="#nippou">日報</a></li>
+            <li><a href="#keikaku">施工計画書</a></li>
+            <li><a href="#tejun">作業手順書</a></li>
+            <li><a href="#uchiawase">打合せ簿・協議書</a></li>
+            <li><a href="#naosu">人が直すところ</a></li>
+            <li><a href="#tsuzuki">続きを読む</a></li>
+          </ul>
+        </details>
+        <!-- /chrome:toc-m -->
+
+        <section class="sec sec--compact" id="kata" data-toc="渡すものは3つ">
           <h2 class="m-h2">どの書類も、渡すものは3つ</h2>
           <ol class="m-steps">
             <li>
@@ -126,10 +157,17 @@
           </ol>
         </section>
 
-        <section class="sec" id="tanomi">
+        <section class="sec" id="tanomi" data-toc="コピーして使う頼み方">
           <h2 class="m-h2">コピーして使う頼み方</h2>
 
-          <h3 class="m-h3" id="keikaku">施工計画書</h3>
+          <h3 class="m-h3" id="nippou" data-toc="日報">日報</h3>
+          <div class="copy-card">
+            <p><span class="copy-text">先週の日報を見本として添付します。書き方の見本としてだけ使い、内容は持ち込まないでください。今日のメモを、同じ書式の日報にしてください。数字と名前は、メモのとおりにしてください。メモにないことは、書かないでください</span></p>
+            <button type="button" class="btn btn-primary btn-sm copy-btn">この頼み方をコピー</button>
+          </div>
+          <p>先週の日報を添付し、今日のメモを貼ってから、この文を送ります。週報や工程会議の頼み方は、<a href="https://note.com/civilai/n/ne37e2ca59e5c" target="_blank" rel="noopener">AIを使い込んだ社員は、自分で走り出した</a>に書きました。</p>
+
+          <h3 class="m-h3" id="keikaku" data-toc="施工計画書">施工計画書</h3>
           <div class="copy-card">
             <p><span class="copy-text">あなたは、市町村の道路工事の施工計画書を書く現場代理人です。
 
@@ -146,7 +184,7 @@
           </div>
           <p>「道路工事」は、自社の工事の種類に書き換えてください。<strong>最後の1行が大事です。</strong>これがないと、AIはもっともらしい人数や厚さを自分で埋めます。実例は<a href="https://note.com/civilai/n/n3bdb43b26d39" target="_blank" rel="noopener">施工計画書の記事</a>に書きました。</p>
 
-          <h3 class="m-h3" id="tejun">作業手順書</h3>
+          <h3 class="m-h3" id="tejun" data-toc="作業手順書">作業手順書</h3>
           <div class="copy-card">
             <p><span class="copy-text">あなたは、建設工事の作業手順書を書く現場代理人です。
 
@@ -162,7 +200,7 @@
             <button type="button" class="btn btn-primary btn-sm copy-btn">この頼み方をコピー</button>
           </div>
 
-          <h3 class="m-h3" id="uchiawase">打合せ簿・協議書</h3>
+          <h3 class="m-h3" id="uchiawase" data-toc="打合せ簿・協議書">打合せ簿・協議書</h3>
           <div class="copy-card">
             <p><span class="copy-text">上の打合せメモを、正式な議事録に整えてください。項目は【日時・場所・出席者・議題・決定事項・保留事項・宿題】。不足する条件や情報があれば、私に質問してください。</span></p>
             <button type="button" class="btn btn-primary btn-sm copy-btn">この頼み方をコピー</button>
@@ -170,7 +208,7 @@
           <p>打合せの走り書きメモを貼ってから、この一文を続けます。最後の「私に質問してください」で、AIが足りない情報を勝手に埋めず、聞き返してきます。手順は<a href="https://note.com/civilai/n/n67f9bfb74646" target="_blank" rel="noopener">打合せメモが5分で議事録に</a>に書きました。</p>
         </section>
 
-        <section class="sec sec--compact" id="naosu">
+        <section class="sec sec--compact" id="naosu" data-toc="人が直すところ">
           <h2 class="m-h2">人が直すのは、現場で決まるところ</h2>
           <ul class="m-list">
             <li>【要確認】の付いた箇所は、現地を見て決めます。規制の区間、誘導員の人数、資材を置く場所、施工の順番は、現場代理人の判断です。</li>
@@ -180,7 +218,7 @@
           <p>毎回同じ資料を貼り直すのが手間なら、Claudeのプロジェクト機能に入れておきます。やり方は<a href="https://note.com/civilai/n/n58a073b91a18" target="_blank" rel="noopener">工事が進むほど、AIは現場に詳しくなる</a>に書きました。</p>
         </section>
 
-        <section class="sec sec--compact" id="tsuzuki">
+        <section class="sec sec--compact" id="tsuzuki" data-toc="続きを読む">
           <h2 class="m-h2">続きを読む</h2>
           <ul class="m-top3">
             <li><a href="https://note.com/civilai/n/n3bdb43b26d39" target="_blank" rel="noopener">施工計画書をAIで作成｜前の計画書を添付する頼み方と、人が直す3か所</a></li>
@@ -195,16 +233,43 @@
       </div>
 
       <aside class="sidebar" aria-label="補助情報">
-        <div class="side-card side-profile">
-          <img src="images/avatar_engineer.png" alt="civilAI（技術士）" width="1024" height="1024" loading="lazy" class="sp-avatar">
-          <p class="sp-name">civilAI（技術士）</p>
-          <p class="sp-bio">建設現場管理3年以上・建設コンサルタント業界30年以上。1級土木施工管理技士・技術士（建設部門）。国土交通省 地方整備局長表彰ほか。生成AI活用の仕組みを自作した実務者。</p>
-          <a href="index.html#about" class="sp-link">プロフィールの詳細 →</a>
-        </div>
+        <!-- chrome:tree -->
+        <nav class="side-card side-tree" aria-label="このサイトのページ">
+          <p class="side-title">このサイトのページ</p>
+          <p class="side-tree-h">3D・4Dを触る</p>
+          <ul>
+            <li><a href="3d.html">すべて見る</a></li>
+            <li><a href="3d.html#keikaku">施工計画（擁壁・ボックス・規制）</a></li>
+            <li><a href="3d.html#iji">維持管理（橋梁点検・土砂）</a></li>
+            <li><a href="3d.html#keisan">調査・計算（流域面積）</a></li>
+          </ul>
+          <p class="side-tree-h">構造物の施工手順</p>
+          <ul>
+            <li><a href="box-culvert.html">ボックスカルバート</a></li>
+            <li><a href="lwall.html">L型擁壁</a></li>
+          </ul>
+          <p class="side-tree-h">AIを仕事で使う</p>
+          <ul>
+            <li><a href="genba.html">実務で使う（日報・書類・照査）</a></li>
+            <li><a href="sekou.html" aria-current="page">施工書類の頼み方（コピー用）</a></li>
+            <li><a href="ireteyoi.html">AIに入れてよいもの（早見表）</a></li>
+            <li><a href="keiei.html">経営者の方へ（費用・判断）</a></li>
+          </ul>
+          <p class="side-tree-h">入門・読みもの</p>
+          <ul>
+            <li><a href="hajimete.html">AI、はじめの一歩</a></li>
+            <li><a href="physical-ai.html">フィジカルAI（自動で動く重機）</a></li>
+            <li><a href="shiryo.html">AIと個人情報の法令・指針</a></li>
+          </ul>
+        </nav>
+        <!-- /chrome:tree -->
+        <!-- chrome:toc -->
         <div class="side-card side-toc">
           <p class="side-title">このページの内容</p>
           <ul>
             <li><a href="#kata" class="toc-link">渡すものは3つ</a></li>
+            <li><a href="#tanomi" class="toc-link">コピーして使う頼み方</a></li>
+            <li><a href="#nippou" class="toc-link">日報</a></li>
             <li><a href="#keikaku" class="toc-link">施工計画書</a></li>
             <li><a href="#tejun" class="toc-link">作業手順書</a></li>
             <li><a href="#uchiawase" class="toc-link">打合せ簿・協議書</a></li>
@@ -212,19 +277,7 @@
             <li><a href="#tsuzuki" class="toc-link">続きを読む</a></li>
           </ul>
         </div>
-        <div class="side-card side-nav">
-          <p class="side-title">ほかのページ</p>
-          <p><a href="keiei.html">経営者の方へ</a>／<a href="genba.html">実務で使う</a></p>
-          <p>この頼み方の元になった記事：</p>
-          <ul>
-            <li><a href="genba.html#art-sekokeikaku">施工計画書をAIで作成</a></li>
-          </ul>
-        </div>
-        <div class="side-card side-cta">
-          <p class="side-title">ご質問・ご相談</p>
-          <p>記事へのご質問、執筆・研修等のご相談はこちら。</p>
-          <a href="index.html#contact" class="btn btn-primary btn-sm">お問い合わせ</a>
-        </div>
+        <!-- /chrome:toc -->
       </aside>
 
     </div>
@@ -236,8 +289,8 @@
   <div class="wrap">
     <div class="foot-top">
       <div class="foot-brand">
-        <span class="pledge">図面をAIで3D・4Dに。触って確かめる。</span>
-        現役の建設部門技術士が運営しています。
+        <span class="pledge"><a href="index.html">図面をAIで3D・4Dに。触って確かめる。</a></span>
+        運営：civilAI（技術士）　建設コンサルタント業界30年以上・建設現場管理3年以上（<a href="index.html#about">書いている人</a>／<a href="index.html#contact">お問い合わせ</a>）
       </div>
       <div class="foot-social" aria-label="SNS">
         <span class="foot-social-label">フォロー：</span>
@@ -266,17 +319,20 @@
       </div>
     </div>
     <nav class="foot-links" aria-label="サイト内のページ">
-      <a href="index.html">トップ</a><a href="3d.html">3D・4Dを触る</a><a href="box-culvert.html">ボックスカルバートの施工手順</a><a href="lwall.html">L型擁壁の施工手順</a><a href="4d/box/">4Dで工程を動かす</a><a href="demo/watershed/">流域面積の計算デモ</a><a href="physical-ai.html">建設のフィジカルAI</a><a href="keiei.html">経営者の方へ</a><a href="genba.html">実務で使う</a><a href="sekou.html">施工書類の頼み方</a><a href="ireteyoi.html">AIに入れてよいもの</a><a href="hajimete.html">AI、はじめの一歩</a><a href="shiryo.html">資料</a>
+      <div><p class="foot-h">3D・4Dを触る</p><ul><li><a href="3d.html">すべて見る</a></li><li><a href="3d.html#keikaku">施工計画（擁壁・ボックス・規制）</a></li><li><a href="3d.html#iji">維持管理（橋梁点検・土砂）</a></li><li><a href="3d.html#keisan">調査・計算（流域面積）</a></li></ul></div>
+      <div><p class="foot-h">構造物の施工手順</p><ul><li><a href="box-culvert.html">ボックスカルバート</a></li><li><a href="lwall.html">L型擁壁</a></li></ul></div>
+      <div><p class="foot-h">AIを仕事で使う</p><ul><li><a href="genba.html">実務で使う（日報・書類・照査）</a></li><li><a href="sekou.html" aria-current="page">施工書類の頼み方（コピー用）</a></li><li><a href="ireteyoi.html">AIに入れてよいもの（早見表）</a></li><li><a href="keiei.html">経営者の方へ（費用・判断）</a></li></ul></div>
+      <div><p class="foot-h">入門・読みもの</p><ul><li><a href="hajimete.html">AI、はじめの一歩</a></li><li><a href="physical-ai.html">フィジカルAI（自動で動く重機）</a></li><li><a href="shiryo.html">AIと個人情報の法令・指針</a></li></ul></div>
     </nav>
     <div class="foot-bottom">
       ※本サイトの情報は作成時点のものです。料金・仕様・上限は各社が随時変更します。ご利用・ご契約の前に、公式情報で最新内容をご確認ください。<br>
       閲覧数を数えるため、GoatCounter（Cookie を使わない計測）を使っています。<br>
-      © civilAI（技術士）
+      © civilAI（技術士）｜3D・4Dは <a href="3d.html#license">CC BY 4.0</a> で公開しています
     </div>
   </div>
 </footer>
 
-<script src="js/main.js?v=20261212" defer></script>
+<script src="js/main.js?v=20261223d" defer></script>
 <script data-goatcounter="https://civilai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

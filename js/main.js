@@ -157,3 +157,6 @@ if (location.hash) openDetailsForHash(location.hash);
   }, { rootMargin: "-40% 0px -55% 0px", threshold: 0 });
   document.querySelectorAll(".doc-main section[id]").forEach((s) => tocIo.observe(s));
 })();
+
+/* ===== スマホの折りたたみ目次：項目を押したら閉じる（開いたままだと本文を隠す） ===== */
+document.querySelectorAll(".toc-mobile a").forEach((a) => a.addEventListener("click", () => { a.closest("details").open = false; }));

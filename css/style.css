@@ -3436,3 +3436,114 @@ details[open] .michisuji-arrow { transform: rotate(180deg); }
 .m-mag span{display:block;padding:0 12px 12px;font-size:13.5px;color:var(--muted)}
 .m-aside{font-size:14px;margin:8px 0 0;color:var(--muted)}
 @media (max-width:600px){.m-ec{grid-template-columns:1fr 1fr;gap:8px}.m-ec span{font-size:13px;padding:6px 8px 8px}.m-mag{grid-template-columns:1fr 1fr;gap:8px}.m-mag strong{font-size:13.5px;padding:6px 8px 0}.m-mag span{font-size:12px;padding:0 8px 8px}}
+
+/* ===== 2026-12-23 全体の作り直し：共通部品は tools/site_chrome.py が全ページへ書き込む ===== */
+/* 文中のリンク色：ブラウザ既定の青をやめ、サイトの色にそろえる（クラスの指定があればそちらが勝つ） */
+:where(.doc-main, .foot) a{color:var(--brand);text-underline-offset:3px}
+.nav-links a.nav-cta{padding:9px 16px}
+section[id],h3[id],span[id]{scroll-margin-top:96px}
+/* メニュー：959px 以下は、階層のまま見せる（PCのサイドバーと同じ並び） */
+.nav-menu-h{margin:0;padding:14px 4px 4px;font-size:13px;font-weight:700;color:#9fd4e4}
+@media (max-width:959px){
+  .nav-links a.hideS{display:none}
+  .nav-toggle{display:inline-flex}
+  .nav-menu.is-open{display:block;max-height:calc(100vh - 80px);overflow-y:auto;padding:4px clamp(20px,4vw,40px) 20px;background:rgba(20,34,48,.98);border-top:1px solid rgba(255,255,255,.08)}
+  .nav-menu a{display:flex;align-items:center;min-height:44px;padding:0 4px;color:rgba(255,255,255,.92);text-decoration:none;font-size:16px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .nav-menu a[aria-current="page"]{font-weight:700;border-left:3px solid var(--brand-bright);padding-left:10px}
+  .nav-menu .nav-menu-contact{margin-top:12px;border-bottom:none;font-weight:700}
+}
+@media (max-width:640px){.top-bar{display:none}}
+/* サイドバーの階層 */
+.side-tree-h{margin:12px 0 2px;font-size:13px;font-weight:700;color:var(--muted)}
+.side-tree ul{list-style:none;margin:0;padding:0}
+.side-tree li a{display:block;padding:5px 0 5px 10px;border-left:2px solid var(--line-strong);color:var(--ink-soft);text-decoration:none;font-size:14.5px;line-height:1.6}
+.side-tree li a:hover{color:var(--brand)}
+.side-tree li a[aria-current="page"]{color:var(--brand-deep);font-weight:700;border-left-color:var(--brand)}
+@media (max-width:959px){.side-tree{display:none}.toc-mobile{top:76px}.toc-mobile[open] ul{max-height:60vh;overflow-y:auto}}
+/* フッター：階層のまま4列 */
+.foot-links{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 24px;padding-top:18px}
+.foot-links ul{list-style:none;margin:0;padding:0}
+.foot-links a{display:inline-block;padding:4px 0;text-decoration:none;color:var(--ink-soft)}
+.foot-links a:hover{text-decoration:underline}
+.foot-h{margin:0 0 4px;font-weight:700;font-size:14px;color:var(--ink)}
+.foot-brand .pledge a{color:inherit;text-decoration:none}
+@media (max-width:959px){.foot-links{grid-template-columns:1fr 1fr}}
+/* トップ：1画面目は2列（左＝説明、右＝触れる実物） */
+.doc-layout--full{grid-template-columns:minmax(0,1fr)}
+.m-hero--split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(24px,3vw,44px);align-items:center;padding-bottom:20px}
+.m-hero--split .m-hero-4d{margin:0}
+.m-hero--split h1{font-size:clamp(26px,3vw,38px)}
+.m-more{margin:16px 0 0}
+@media (max-width:959px){.m-hero--split{grid-template-columns:minmax(0,1fr)}.m-hero--split .m-hero-4d{order:-1}}
+/* 触れる3D・4Dのカード（全ページ同じ形） */
+.t-thumb{position:relative;display:block;background:var(--paper-2)}
+.t-thumb img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.t-badge{position:absolute;left:8px;top:8px;background:var(--brand);color:#fff;font-size:12.5px;font-weight:700;line-height:1;padding:6px 9px;border-radius:999px}
+.t-mini,.t-grid,.m-next,.m-jump,.m-news{list-style:none;margin:0;padding:0}
+.t-mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.t-mini a{display:block;height:100%;border:1.5px solid var(--line-strong);border-radius:12px;overflow:hidden;background:var(--paper-2);box-shadow:var(--shadow);text-decoration:none;color:var(--ink)}
+.t-mini a:hover,.t-card:hover,.m-next a:hover,.m-jump a:hover{border-color:var(--brand)}
+.t-kind{display:block;padding:10px 14px 0;font-size:13.5px;font-weight:700;color:var(--muted)}
+.t-mini strong{display:block;padding:2px 14px 14px;font-size:16px;line-height:1.6}
+.t-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.t-card{display:flex;flex-direction:column;border:1.5px solid var(--line-strong);border-radius:12px;overflow:hidden;background:var(--paper-2);box-shadow:var(--shadow)}
+.t-body{display:flex;flex-direction:column;flex:1;padding:14px 16px 16px}
+.t-body h3{margin:0 0 6px;font-size:18px;line-height:1.55}
+.t-body p{margin:0 0 12px;font-size:15.5px;line-height:1.75}
+.t-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:auto;font-size:14.5px;font-weight:700}
+.t-act a:not(.btn){padding:6px 0}
+.t-grid--s{grid-template-columns:repeat(3,minmax(0,1fr))}
+.t-grid--s h3{font-size:16.5px}
+.t-grid--wide{grid-template-columns:minmax(0,1fr)}
+@media (min-width:700px){.t-grid--wide .t-card{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}}
+/* ページ内の飛び先・次に見る・お知らせ */
+.m-jump{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.m-jump a,.m-next a{display:block;height:100%;border:1.5px solid var(--line-strong);border-radius:12px;padding:12px 14px;background:var(--paper-2);text-decoration:none;color:var(--ink);font-weight:700;line-height:1.5}
+.m-jump span,.m-next span{display:block;font-size:13.5px;font-weight:500;color:var(--muted)}
+.m-next{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.m-news li{padding:12px 0;border-bottom:1px solid var(--line-strong);line-height:1.7}
+.m-news time{margin-right:10px;font-size:14px;color:var(--muted)}
+.m-news .info-badge{margin-right:8px}
+.m-mag--4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.m-mag--4 a{padding:6px 2px}
+@media (max-width:959px){.m-mag--4{grid-template-columns:1fr 1fr}}
+@media (max-width:700px){
+  .t-mini{grid-template-columns:1fr 1fr;gap:10px}
+  .t-mini strong{font-size:14px;padding:2px 10px 12px}.t-kind{padding:8px 10px 0;font-size:12.5px}
+  .t-grid,.m-next{grid-template-columns:minmax(0,1fr)}
+  .t-grid--s{grid-template-columns:1fr 1fr;gap:10px}.t-grid--s .t-body{padding:10px 12px 12px}.t-grid--s h3{font-size:15px}.t-grid--s p{font-size:14px}
+  .t-badge{font-size:11.5px;padding:5px 8px}
+  .m-jump a{padding:10px 10px;font-size:14.5px}.m-jump span{font-size:12.5px}
+}
+/* 2026-12-23 画面確認での直し：余白・表の列幅・印の位置 */
+.ib{display:inline-block}
+.m-hero--split{padding-bottom:36px}
+.m-hero--split h1{font-size:clamp(25px,2.7vw,34px);letter-spacing:.01em}
+.m-hero + .sec,.doc-main > .m-jump + .sec,.toc-mobile + .sec{padding-top:32px}
+.m-jump{margin-bottom:8px}
+.try-box + .sec{padding-top:40px}
+.try-card + .try-card{margin-top:12px}
+.m-note + .m-cta{margin-top:14px}
+.t-badge{top:auto;bottom:8px}
+.toc-mobile{margin-top:14px}
+.toc-mobile summary::after{content:"▼";float:right;font-size:12px;line-height:inherit;color:var(--muted)}
+.toc-mobile[open] summary::after{content:"▲"}
+/* 表：全体用の列幅（table th:nth-child）が当たらないようにし、文章の列は左ぞろえ */
+.m-matrix th:nth-child(n){width:auto}
+.m-matrix.m-steps-table td:nth-child(n+2),.m-matrix.m-steps-table2 td:nth-child(n+2),.m-matrix--text td:nth-child(n+2){text-align:left;font-weight:500;min-width:0}
+.m-matrix.m-steps-table th:first-child,.m-matrix.m-steps-table2 th:first-child{width:3.2em;white-space:nowrap}
+.m-matrix.m-steps-table td:last-child{white-space:nowrap;text-align:center}
+.compare-table td{vertical-align:top}
+.doc-main details:not([class*="toc"]) > summary{cursor:pointer}
+#faq details{padding:10px 0;border-bottom:1px solid var(--line)}
+@media (min-width:960px){#zumen .m-ec{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:700px){
+  .t-grid--s .btn{padding:9px 10px;font-size:14px;min-height:44px;width:100%;text-align:center;white-space:nowrap}
+  #gallery .m-gallery{grid-template-columns:1fr 1fr;gap:10px}
+  #gallery .m-gallery .m-g-body{padding:8px 10px 12px;font-size:14px}
+  .m-matrix th,.m-matrix td{padding:7px 8px;font-size:14px}
+}
+.m-gallery--2{grid-template-columns:minmax(0,1fr)}
+.m-gallery--2 img{aspect-ratio:16/9}
+@media (min-width:600px){.m-gallery--2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.doc-main > .try-box{margin-bottom:40px}

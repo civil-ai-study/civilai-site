@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261212d">
+<link rel="stylesheet" href="css/style.css?v=20261223d">
 <!-- OGP画像・favicon・canonical・構造化データ（公開URL確定済み。変更時は tools/set_site_url.py を再実行） -->
 <meta property="og:url" content="https://civil-ai-study.github.io/civilai-site/genba.html">
 <meta property="og:image" content="https://civil-ai-study.github.io/civilai-site/images/og_bridge.jpg">
@@ -62,20 +62,20 @@
 <body>
 
 <!-- ===== ナビ（3ドア構造・全ページ共通） ===== -->
-<div class="top-bar"><div class="wrap"><span>建設会社・建設コンサルの方へ｜現役の技術士（建設部門）が、AIの始め方と費用の目安をまとめています</span></div></div>
+<div class="top-bar"><div class="wrap"><span>土木・建設の仕事でのAIの使い方を、現役の技術士（建設部門）が試して公開しています</span></div></div>
 
-<nav class="nav">
+<nav class="nav" aria-label="メインメニュー">
   <div class="nav-in">
-    <a href="index.html#top" class="brand">
+    <a href="index.html" class="brand">
       <img src="images/avatar_engineer.png" alt="civilAI（技術士）" width="1024" height="1024" class="brand-avatar">
       <span class="brand-name">civilAI<span class="brand-cred">（技術士）</span></span>
     </a>
     <div class="nav-links">
       <a href="3d.html" class="hideS">3D・4Dを触る</a>
-      <a href="keiei.html" class="hideS">経営者の方へ</a>
+      <a href="index.html#tejun" class="hideS">施工手順</a>
       <a href="genba.html" class="hideS is-active">実務で使う</a>
+      <a href="keiei.html" class="hideS">経営者の方へ</a>
       <a href="hajimete.html" class="hideS">AI、はじめの一歩</a>
-      <a href="shiryo.html" class="hideS">資料</a>
       <a href="index.html#contact" class="nav-cta">お問い合わせ</a>
       <button class="nav-toggle" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="navMenu">
         <span class="bar"></span><span class="bar"></span><span class="bar"></span>
@@ -83,12 +83,25 @@
     </div>
   </div>
   <div class="nav-menu" id="navMenu">
-    <a href="3d.html">3D・4Dを触る</a>
-    <a href="keiei.html">経営者の方へ</a>
-    <a href="genba.html">実務で使う</a>
+    <a href="index.html">トップ</a>
+    <p class="nav-menu-h">3D・4Dを触る</p>
+    <a href="3d.html">すべて見る</a>
+    <a href="3d.html#keikaku">施工計画（擁壁・ボックス・規制）</a>
+    <a href="3d.html#iji">維持管理（橋梁点検・土砂）</a>
+    <a href="3d.html#keisan">調査・計算（流域面積）</a>
+    <p class="nav-menu-h">構造物の施工手順</p>
+    <a href="box-culvert.html">ボックスカルバート</a>
+    <a href="lwall.html">L型擁壁</a>
+    <p class="nav-menu-h">AIを仕事で使う</p>
+    <a href="genba.html" aria-current="page">実務で使う（日報・書類・照査）</a>
+    <a href="sekou.html">施工書類の頼み方（コピー用）</a>
+    <a href="ireteyoi.html">AIに入れてよいもの（早見表）</a>
+    <a href="keiei.html">経営者の方へ（費用・判断）</a>
+    <p class="nav-menu-h">入門・読みもの</p>
     <a href="hajimete.html">AI、はじめの一歩</a>
-    <a href="shiryo.html">資料</a>
-    <a href="index.html#contact">お問い合わせ</a>
+    <a href="physical-ai.html">フィジカルAI（自動で動く重機）</a>
+    <a href="shiryo.html">AIと個人情報の法令・指針</a>
+    <a href="index.html#contact" class="nav-menu-contact">お問い合わせ</a>
   </div>
 </nav>
 
@@ -106,11 +119,27 @@
           <h1>日報・打合せ簿の下書きを、<span class="em">AIに頼む</span>。</h1>
           <p class="m-sub">議事録や報告書も同じです。Claude・ChatGPT・Gemini などのAIに下書きを頼む手順と、そのまま使える頼み方をまとめました。</p>
           <p class="m-note">今夜は、下の練習用メモで試せます（無料のAIで構いません）。自分の日報や書類を入れるのは、会社が有料プラン（法人契約）を用意してからです。会社に頼むときは、<a href="keiei.html">経営者向けのページ</a>を見せてください。入れてよいもの・いけないものは<a href="ireteyoi.html">早見表</a>で。</p>
+          <div class="m-cta">
+            <a class="btn btn-primary" href="sekou.html">コピーして使う頼み方（日報・施工計画書・打合せ簿）</a>
+          </div>
         </header>
 
-        <div class="try-box" id="try">
+        <!-- chrome:toc-m -->
+        <details class="toc-mobile">
+          <summary>このページの内容</summary>
+          <ul>
+            <li><a href="#try">5分でやってみる</a></li>
+            <li><a href="#shigoto">あなたの仕事から選ぶ</a></li>
+            <li><a href="#tool">どのAIを使うか</a></li>
+            <li><a href="#ringi">社内で聞かれたら</a></li>
+            <li><a href="#articles">実務向けの記事</a></li>
+          </ul>
+        </details>
+        <!-- /chrome:toc-m -->
+
+        <div class="try-box" id="try" data-toc="5分でやってみる">
           <h2 class="try-title">まず1つ、5分でやってみる：<span class="nobr">打合せメモを議事録に</span></h2>
-          <p class="try-lead">記事を読む前に、手を動かすのがいちばん早いです。AIアプリ（Claude・ChatGPT・Gemini のどれでも）に、下の走り書きメモと指示文をそのまま送ってみてください。下のメモは練習用なので、無料のAIで構いません。</p>
+          <p class="try-lead">記事を読む前に、手を動かすのがいちばん早いです。AIアプリ（Claude・ChatGPT・Gemini のどれでも）に、下の走り書きメモと指示文をそのまま送ってみてください。下のメモは練習用に作った架空の内容なので、無料のAIで試せます。実際の打合せメモは、会社が契約したAIに入れます。</p>
 
           <div class="copy-card try-card">
             <span class="copy-label">① まず、こんな走り書きメモを用意（そのまま試せる例です）</span>
@@ -127,23 +156,26 @@
           <p class="try-note">項目ごとに整った議事録が返ってきます。あとは<strong>決定事項・数値・固有名詞だけ、自分の目で確認して直す</strong>——その確認こそ、技術者にしかできない仕事です。くわしくは<a href="https://note.com/civilai/n/n67f9bfb74646" target="_blank" rel="noopener">打合せメモが5分で議事録に</a>で。</p>
         </div>
 
-        <section class="sec" id="shigoto">
+        <section class="sec" id="shigoto" data-toc="あなたの仕事から選ぶ">
           <h2 class="m-h2">あなたの仕事から選ぶ</h2>
           <table class="gyakubiki-table">
-            <thead><tr><th>やりたい仕事</th><th>読む記事</th></tr></thead>
+            <thead><tr><th>やりたい仕事</th><th>開くもの</th></tr></thead>
             <tbody>
-              <tr><td>日報・KY記録・工程表・写真台帳の下書き</td><td data-label="読む記事"><a href="https://note.com/civilai/n/n58a073b91a18" target="_blank" rel="noopener">工事が進むほど、AIは現場に詳しくなる（日報・KY・写真台帳の下書き）</a></td></tr>
-              <tr><td>打合せメモを議事録・打合せ簿に</td><td data-label="読む記事"><a href="https://note.com/civilai/n/n67f9bfb74646" target="_blank" rel="noopener">打合せメモが5分で議事録に</a></td></tr>
-              <tr><td>工事名・工期などを、書類ごとに何度も入力している</td><td data-label="読む記事"><a href="https://note.com/civilai/n/n62de98d5bdc0" target="_blank" rel="noopener">契約書をAIに読ませれば、その後の作業は自動になります</a></td></tr>
-              <tr><td>同じ直しの指示を、毎回AIに書いている</td><td data-label="読む記事"><a href="https://note.com/civilai/n/n70691bac3c3c" target="_blank" rel="noopener">1回だけ教えれば、AIがずっと覚えています</a></td></tr>
-              <tr><td>基準書や仕様書から、該当する箇所を探す</td><td data-label="読む記事"><a href="https://note.com/civilai/n/nf162413defa3" target="_blank" rel="noopener">NotebookLMを建設業で使う｜「あの基準、どの資料に？」を5ステップで探す</a></td></tr>
-              <tr><td>思った答えが返ってこない</td><td data-label="読む記事"><a href="https://note.com/civilai/n/n8abf720067d7" target="_blank" rel="noopener">AIへの頼み方｜答えの質は「最後の一言」で決まる</a></td></tr>
-              <tr><td>AIの答えを、どこまで信じてよいか</td><td data-label="読む記事"><a href="https://note.com/civilai/n/nb8b45b7b3496" target="_blank" rel="noopener">AIの答えは、どこまで信じていいか｜確かめる3か所</a></td></tr>
+              <tr><td>日報の下書き</td><td data-label="開くもの"><a href="sekou.html#nippou">日報の頼み方（コピーして使う）</a></td></tr>
+              <tr><td>施工計画書・作業手順書の下書き</td><td data-label="開くもの"><a href="sekou.html#keikaku">施工計画書・作業手順書の頼み方（コピーして使う）</a></td></tr>
+              <tr><td>川の流域面積を計算する</td><td data-label="開くもの"><a href="demo/watershed/">流域面積の計算デモ</a></td></tr>
+              <tr><td>KY記録・工程表・写真台帳の下書き</td><td data-label="開くもの"><a href="https://note.com/civilai/n/n58a073b91a18" target="_blank" rel="noopener">工事が進むほど、AIは現場に詳しくなる（日報・KY・写真台帳の下書き）</a></td></tr>
+              <tr><td>打合せメモを議事録・打合せ簿に</td><td data-label="開くもの"><a href="https://note.com/civilai/n/n67f9bfb74646" target="_blank" rel="noopener">打合せメモが5分で議事録に</a></td></tr>
+              <tr><td>工事名・工期などを、書類ごとに何度も入力している</td><td data-label="開くもの"><a href="https://note.com/civilai/n/n62de98d5bdc0" target="_blank" rel="noopener">契約書をAIに読ませれば、その後の作業は自動になります</a></td></tr>
+              <tr><td>同じ直しの指示を、毎回AIに書いている</td><td data-label="開くもの"><a href="https://note.com/civilai/n/n70691bac3c3c" target="_blank" rel="noopener">1回だけ教えれば、AIがずっと覚えています</a></td></tr>
+              <tr><td>基準書や仕様書から、該当する箇所を探す</td><td data-label="開くもの"><a href="https://note.com/civilai/n/nf162413defa3" target="_blank" rel="noopener">NotebookLMを建設業で使う｜「あの基準、どの資料に？」を5ステップで探す</a></td></tr>
+              <tr><td>思った答えが返ってこない</td><td data-label="開くもの"><a href="https://note.com/civilai/n/n8abf720067d7" target="_blank" rel="noopener">AIへの頼み方｜答えの質は「最後の一言」で決まる</a></td></tr>
+              <tr><td>AIの答えを、どこまで信じてよいか</td><td data-label="開くもの"><a href="https://note.com/civilai/n/nb8b45b7b3496" target="_blank" rel="noopener">AIの答えは、どこまで信じていいか｜確かめる3か所</a></td></tr>
             </tbody>
           </table>
         </section>
 
-        <section class="sec sec--compact" id="tool">
+        <section class="sec sec--compact" id="tool" data-toc="どのAIを使うか">
           <h2 class="m-h2">どのAIを使うか</h2>
           <p>建設の書類仕事で1つ選ぶなら、私は Claude を勧めます。手帳の走り書きから、日報の文章が作れます（<a href="https://note.com/civilai/n/n944a3b85419a" target="_blank" rel="noopener">AIはどれを選ぶ？</a>）。手元の基準書や仕様書から答えを探すなら、Gemini Notebook（旧NotebookLM）が向いています（<a href="https://note.com/civilai/n/nf162413defa3" target="_blank" rel="noopener">探す手順</a>）。</p>
           <details class="m-fold">
@@ -193,7 +225,7 @@
         </section>
 
         <!-- ===== 稟議Q&A：社内で聞かれたとき用 ===== -->
-        <section class="sec" id="ringi">
+        <section class="sec" id="ringi" data-toc="社内で聞かれたら">
           <div class="sec-head">
             <div>
               <h2>社内で「大丈夫なの？」と聞かれたら</h2>
@@ -238,61 +270,68 @@
           </div>
         </section>
 
-        <section class="sec" id="articles">
+        <section class="sec" id="articles" data-toc="実務向けの記事">
           <h2 class="m-h2">実務向けの記事</h2>
-          <p>記事はnote（ブログのサービス）で公開しています。押すと記事が開きます。</p>
+          <p>まずは次の3本です。ほかの記事は、見出しを押すと開きます。記事はnote（ブログのサービス）で公開しています。</p>
 
           <p class="art-group">最初に読む</p>
           <div class="art-grid">
             <a id="art-tanomikata" class="art" href="https://note.com/civilai/n/n8abf720067d7" target="_blank" rel="noopener"><span class="tagn">手順</span><div class="at">AIへの頼み方｜答えの質は「最後の一言」で決まる</div><p class="ad">AIの答えの質は頼み方で決まります。覚えるのは「4つの足し算」と、最後の一言だけです。</p></a>
             <a id="art-tashikamekata" class="art" href="https://note.com/civilai/n/nb8b45b7b3496" target="_blank" rel="noopener"><span class="tagn">手順</span><div class="at">AIの答えは、どこまで信じていいか｜実在しない出典ページを出された経験から、確かめる3か所</div><p class="ad">AIは正解と同じ顔で間違えます。それでも全文を読み直す必要はありません。目を通すのは、数値・基準名・固有名詞の3か所だけです。</p></a>
             <a id="art-minutes" class="art" href="https://note.com/civilai/n/n67f9bfb74646" target="_blank" rel="noopener"><span class="tagn">手順</span><div class="at">打合せメモが5分で議事録に｜AIに任せる手順と、人が直す3点</div><p class="ad">走り書きのメモを、AIで正式な議事録に。30分の清書が5分になります。頼み方と、最後に人が確認する3点まで、実例でご案内します。</p></a>
-            <a id="art-voice-input" class="art" href="https://note.com/civilai/n/nb0c8add4ba20" target="_blank" rel="noopener"><span class="tagn">手順</span><div class="at">音声入力で、報告書も施工計画書も書く｜生成AIと組み合わせて、私は生産性が3倍になりました</div><p class="ad">Windows標準の音声入力と生成AIで、キーボードを打つ量が大きく減った使い方を書きました。今日5分で試せる最初の一歩つきです。生産性3倍は私の実感です。</p></a>
-            <a id="art-proofread" class="art" href="https://note.com/civilai/n/na4388882e46a" target="_blank" rel="noopener"><span class="tagn">手順</span><div class="at">生コン・コンクリ・Co　㎥・m3・立米　国交省・国土交通省｜提出前の書類のバラバラをAIにそろえてもらう</div><p class="ad">提出前の書類で、同じものを指す言葉の書き方の違いや、食い違う日付・数量を、AIに見つけてもらう頼み方を書きました。工事日報・施工計画書・報告書で実際に返ってきた答えつきです。どちらが正しいかを決めるのは人です。</p></a>
-            <a id="art-privacy" class="art" href="https://note.com/civilai/n/n33f03f318f5d" target="_blank" rel="noopener"><span class="tagn">セキュリティ</span><div class="at">「この資料、入れて大丈夫？」無料で使うAIのプライバシー超入門｜建設実務</div><p class="ad">無料のAIで試してよい範囲、最低限の設定、うっかり入れてしまったときの3つの手がわかります。業務の資料は、入力を学習に使わない契約のAIで扱います。</p></a>
-            <a id="art-md-file" class="art" href="https://note.com/civilai/n/n30303806ea71" target="_blank" rel="noopener"><span class="tagn">手順</span><div class="at">mdファイルの開き方｜AIを使うと増える理由と、メモ帳で表まで読める切り替え方</div><p class="ad">AIが出す「○○.md」を、メモ帳で表まで読める形にして、人に送るPDFにするまでの手順です。メモ帳の「書式付き」は、そのまま印刷すると表の線が消えます。</p></a>
-            <a id="art-ai-vs-engineer" class="art" href="https://note.com/civilai/n/n3f210765451b" target="_blank" rel="noopener"><span class="tagn">心構え</span><div class="at">AIの「基準どおりです」を、そのまま報告していませんか｜数字の目的と現場を見るのは、技術者</div><p class="ad">AIは数字が基準に合っているかを確かめますが、何のための数字かと現場の状態は見ていません。照合の前に技術者が考える3つの問いを、制限速度のたとえで書きました。</p></a>
-            <a id="art-drawing-to-3d-video" class="art" href="https://note.com/civilai/n/n300fc18fa403" target="_blank" rel="noopener"><span class="tagn">事例</span><div class="at">図面から3Dモデルと動画まで｜技術士が擁壁の図面で試した</div><p class="ad">公開されている擁壁の図面1枚をAIに読ませると、材料表と9項目の数量が一致し、施工手順の動画まで作れました。Xで土木の技術士が橋やダムで試している例と、人が確かめるところも書いています。</p></a>
-            <a id="art-sign-drawings-3d" class="art" href="https://note.com/civilai/n/nec3aae18ec7a" target="_blank" rel="noopener"><span class="tagn">事例</span><div class="at">図面PDF 3枚から、3Dモデル・施工動画・数量計算までAIに作ってもらった（道路の門型標識）</div><p class="ad">道路をまたぐ門型標識の図面PDF 3枚をAIに渡すと、寸法の読み取りから3Dモデル、10工程の施工手順の動画、鋼材と基礎の数量の確かめまでそろいました。図面にない部分は、仮定として分けて書いています。</p></a>
-            <a id="art-drawing-check-ai" class="art" href="https://note.com/civilai/n/nfb8bdf4dded7" target="_blank" rel="noopener"><span class="tagn">事例</span><div class="at">図面の照査、AIが7分でミス5件を発見</div><p class="ad">農業用水路の図面10枚と数量表をAIが約7分で照査し、図面間の不整合や寸法表記の誤りなど5件を見つけました。AIの一次照査のあとに人が重点を見る分担で、照査の時間を短くできます。</p></a>
-            <a id="art-watershed-click" class="art" href="https://note.com/civilai/n/n784af85472a8" target="_blank" rel="noopener"><span class="tagn">事例</span><div class="at">流域面積、手作業の計測は不要｜川をクリックで計算書まで</div><p class="ad">地図の川をクリックすると、流域界・流域面積・流路延長を計算し、A4判1枚の流量計算書まで作成します。AIへの依頼文と、流域界を尾根に合わせて修正した経過を記載しています。</p></a>
-            <a id="art-quantity-ai-accuracy" class="art" href="https://note.com/civilai/n/na665f9f2d7e0" target="_blank" rel="noopener"><span class="tagn">手順</span><div class="at">AIで数量計算、精度を上げる3つの頼み方｜配筋図から鉄筋は設計値と2kg差</div><p class="ad">配筋図と一般図のPDFから、AIに鉄筋とコンクリートの数量を計算させました。精度を上げる頼み方を3つ、そのまま使える形で書いています。</p></a>
-            <a id="art-3d-model-quantity-ai" class="art" href="https://note.com/civilai/n/ncf5a26f101a7" target="_blank" rel="noopener"><span class="tagn">事例</span><div class="at">2次元図面からAIで3D化｜体積と鉄筋表を自動で算出</div><p class="ad">2次元図面のPDFしかない会社向けの試行です。AIが鉄筋まで入った3Dモデルを約15分で作り、体積と鉄筋一覧表を出しました。</p></a>
-            <a id="art-drawing-pdf-to-solidcraft" class="art" href="https://note.com/civilai/n/n2c029f0ae872" target="_blank" rel="noopener"><span class="tagn">事例</span><div class="at">図面PDFを3Dに｜描き直さず、数量も合致</div><p class="ad">国が公開した橋台の図面2枚をAIに読ませ、無料の3D CAD「SolidCraft」で3Dモデルを作りました。コンクリート量は数量計算書と合致し、寸法の数字を変えると形が作り直されます。</p></a>
-            <a id="art-rebar-clash-ai" class="art" href="https://note.com/civilai/n/nec78e0502533" target="_blank" rel="noopener"><span class="tagn">事例</span><div class="at">配筋図PDFから生成AIで3D化、干渉まで自動抽出</div><p class="ad">橋台の配筋図PDFを生成AIに読ませ、杭頭の鉄筋を3次元にしました。杭1本で4,000組の純間隔を1秒以内に計算し、すき間が狭い所30か所を自動で抽出しました。</p></a>
-            <a id="art-cad-ai-change" class="art" href="https://note.com/civilai/n/na3829b205c1c" target="_blank" rel="noopener"><span class="tagn">事例</span><div class="at">CADがAIで変わる。AIが操作し、描き始めた</div><p class="ad">AIが図面を3Dで読む、AIがCADを操作する、AIでCADを自作する。ここ数か月の3つの流れを、Xの事例と勤め先の自作CADの例で整理しました。まずは自社の図面1枚をAIに読ませ、数量を材料表と照らし合わせるところからです。</p></a>
-            <a id="art-free-ai-cad" class="art" href="https://note.com/civilai/n/nee888f54aeef" target="_blank" rel="noopener"><span class="tagn">事例</span><div class="at">AIで動く無料CAD｜現時点のおすすめはSolidCraft</div><p class="ad">仕事に無料で使え、AIが操作できるCADは、SolidCraft・JDesignCAD・Blenderの3つでした。無料のまま3Dから2D図面・DXFまで通せるのはSolidCraftだけで、逆T式擁壁の高さを変えると三面図の寸法もそのとおりに直りました。</p></a>
-            <a id="art-solidcraft-ai-3d" class="art" href="https://note.com/civilai/n/n791e54cb3f4d" target="_blank" rel="noopener"><span class="tagn">事例</span><div class="at">SolidCraft｜チャット指示だけで3D完成</div><p class="ad">SolidCraft と接続した AI に日本語の依頼文を4つ送り、逆T式擁壁とボックスカルバートの3Dを作り、寸法も変えました。コンクリート量5つは、すべて手計算の値と一致しました。</p></a>
-            <a id="art-solidcraft-setup-guide" class="art" href="https://note.com/civilai/n/n7010a4d71d92" target="_blank" rel="noopener"><span class="tagn">手順</span><div class="at">SolidCraftのインストール手順｜AIで作図</div><p class="ad">無料の3D CAD「SolidCraft」を入れ、Claude Desktop と接続するまでの5手順です。日本語の依頼文3つで、逆T式擁壁の3DモデルとDXFの図面まで作れました。</p></a>
-            <a id="art-solidcraft-vnas-workflow" class="art" href="https://note.com/civilai/n/nff7fd5955de4" target="_blank" rel="noopener"><span class="tagn">事例</span><div class="at">SolidCraft（3D CAD）で作図｜電子納品まで</div><p class="ad">無料の3D CAD「SolidCraft」で逆T式擁壁の3Dモデルと寸法つきの図面をAIに作らせると、高さを変えたとき図面の寸法も変わりました。案を比べる間はSolidCraftで下書きし、採用案だけV-nasやAutoCADで清書して電子納品の形にします。</p></a>
-            <a id="art-html-share" class="art" href="https://note.com/civilai/n/n7347e78b7d5e" target="_blank" rel="noopener"><span class="tagn">手順</span><div class="at">表とグラフの会議資料は、PowerPoint不要｜Claudeのアーティファクトで作って、直して、配る</div><p class="ad">Excelの表を添付して頼むと、Claudeの横の窓（アーティファクト）にHTMLの資料ができ、見ながら直せます。表とグラフが中心の社内の会議資料なら、PowerPointに変換せずに配れます。</p></a>
           </div>
 
-          <p class="art-group">工事1件で、AIを育てる</p>
+          <details class="art-group-fold">
+            <summary class="art-group">書類・会議資料を早く作る<span class="fold-count">6本</span></summary>
+          <div class="art-grid">
+            <a id="art-sekokeikaku" class="art" href="https://note.com/civilai/n/n3bdb43b26d39" target="_blank" rel="noopener"><span class="tagn">手順</span><div class="at">施工計画書をAIで作成｜前の計画書を添付する頼み方と、人が直す3か所</div><p class="ad">前の工事の計画書と今回の資料を添付すれば、AIが同じ書式で初稿を書きます。人が直すのは、この現場にしかない3か所です。</p></a>
+            <a id="art-report-50" class="art" href="https://note.com/civilai/n/n0f27dc8b33d9" target="_blank" rel="noopener"><span class="tagn">事例</span><div class="at">報告書も施工計画書も、AIに50点を先に作らせる｜建設コンサル30年の技術士が、3年かけてたどり着いた使い方</div><p class="ad">項目が全部そろった50点の下書きをAIに先に作らせ、残りの時間は経験で80点、90点に仕上げます。まず前の書類を1本、会社が契約したAIに添付するところから。</p></a>
+            <a id="art-voice-input" class="art" href="https://note.com/civilai/n/nb0c8add4ba20" target="_blank" rel="noopener"><span class="tagn">手順</span><div class="at">音声入力で、報告書も施工計画書も書く｜生成AIと組み合わせて、私は生産性が3倍になりました</div><p class="ad">Windows標準の音声入力と生成AIで、キーボードを打つ量が大きく減った使い方を書きました。今日5分で試せる最初の一歩つきです。生産性3倍は私の実感です。</p></a>
+            <a id="art-proofread" class="art" href="https://note.com/civilai/n/na4388882e46a" target="_blank" rel="noopener"><span class="tagn">手順</span><div class="at">生コン・コンクリ・Co　㎥・m3・立米　国交省・国土交通省｜提出前の書類のバラバラをAIにそろえてもらう</div><p class="ad">提出前の書類で、同じものを指す言葉の書き方の違いや、食い違う日付・数量を、AIに見つけてもらう頼み方を書きました。工事日報・施工計画書・報告書で実際に返ってきた答えつきです。どちらが正しいかを決めるのは人です。</p></a>
+            <a id="art-html-share" class="art" href="https://note.com/civilai/n/n7347e78b7d5e" target="_blank" rel="noopener"><span class="tagn">手順</span><div class="at">表とグラフの会議資料は、PowerPoint不要｜Claudeのアーティファクトで作って、直して、配る</div><p class="ad">Excelの表を添付して頼むと、Claudeの横の窓（アーティファクト）にHTMLの資料ができ、見ながら直せます。表とグラフが中心の社内の会議資料なら、PowerPointに変換せずに配れます。</p></a>
+            <a id="art-md-file" class="art" href="https://note.com/civilai/n/n30303806ea71" target="_blank" rel="noopener"><span class="tagn">手順</span><div class="at">mdファイルの開き方｜AIを使うと増える理由と、メモ帳で表まで読める切り替え方</div><p class="ad">AIが出す「○○.md」を、メモ帳で表まで読める形にして、人に送るPDFにするまでの手順です。メモ帳の「書式付き」は、そのまま印刷すると表の線が消えます。</p></a>
+          </div>
+          </details>
+
+          <details class="art-group-fold">
+            <summary class="art-group">工事1件で、AIを育てる<span class="fold-count">3本</span></summary>
           <div class="art-grid">
             <a id="art-claude" class="art" href="https://note.com/civilai/n/n58a073b91a18" target="_blank" rel="noopener"><span class="tagn">手順</span><div class="at">工事が進むほど、AIは現場に詳しくなる｜受注・打合せ・部分完成の書類を添付するだけ</div><p class="ad">いま動いている工事1件の書類を、できた日に1つずつ添付するだけで、日報もKY記録も工程表も写真台帳も、この現場の条件を踏まえた下書きから始められます。実際の画面とコピペで使えるひな形付きで、入力を学習に使わない有料プラン（法人契約。1人あたり月3000円程度）が前提です。</p></a>
             <a id="art-master-data" class="art" href="https://note.com/civilai/n/n62de98d5bdc0" target="_blank" rel="noopener"><span class="tagn">手順</span><div class="at">同じ工事情報を、何度も入力していませんか｜契約書をAIに読ませれば、その後の作業は自動になります</div><p class="ad">契約書類をAIに1回読ませ、工事名・発注者・工期などをCSVファイル1つにまとめれば、以降の書類はそこから埋められます。工期や金額が変わっても、直すのはCSVの1行だけです。</p></a>
             <a id="art-skill" class="art" href="https://note.com/civilai/n/n70691bac3c3c" target="_blank" rel="noopener"><span class="tagn">手順</span><div class="at">Claudeのスキルで、同じ修正指示をやめる｜1回教えれば、AIがずっと覚えています</div><p class="ad">毎回同じルールで直している確認・修正の指示は、AIに手順として1つ覚えさせておけます。使うたびに気づきを1行足して育て、同じ作業を持つ人にそのまま配れます。</p></a>
-            <a id="art-sekokeikaku" class="art" href="https://note.com/civilai/n/n3bdb43b26d39" target="_blank" rel="noopener"><span class="tagn">手順</span><div class="at">施工計画書をAIで作成｜前の計画書を添付する頼み方と、人が直す3か所</div><p class="ad">前の工事の計画書と今回の資料を添付すれば、AIが同じ書式で初稿を書きます。人が直すのは、この現場にしかない3か所です。</p></a>
-            <a id="art-report-50" class="art" href="https://note.com/civilai/n/n0f27dc8b33d9" target="_blank" rel="noopener"><span class="tagn">事例</span><div class="at">報告書も施工計画書も、AIに50点を先に作らせる｜建設コンサル30年の技術士が、3年かけてたどり着いた使い方</div><p class="ad">項目が全部そろった50点の下書きをAIに先に作らせ、残りの時間は経験で80点、90点に仕上げます。まず前の書類を1本、会社が契約したAIに添付するところから。</p></a>
           </div>
-          <p class="m-links">コピーして使える頼み方：<a href="sekou.html">施工書類の頼み方（施工計画書・作業手順書・打合せ簿）</a></p>
+          </details>
 
-          <p class="art-group">資料から探す・AIを選ぶ</p>
+          <details class="art-group-fold">
+            <summary class="art-group">図面・数量・流域面積<span class="fold-count">3本</span></summary>
           <div class="art-grid">
-            <a id="art-digital-agency-claude-code" class="art" href="https://note.com/civilai/n/n6253da9102f8" target="_blank" rel="noopener"><span class="tagn">総論</span><div class="at">デジタル庁もAIに任せる開発を推進｜手引きの見本はClaude Code</div><p class="ad">デジタル庁の手引きに、Claude Codeの設定例が掲載されました。手引きの4項目を建設・土木の仕事に置き換え、図面と数量表を照合する依頼文を記載しています。</p></a>
-            <a id="art-notebooklm" class="art" href="https://note.com/civilai/n/nf162413defa3" target="_blank" rel="noopener"><span class="tagn">手順</span><div class="at">NotebookLMを建設業で使う｜「あの基準、どの資料に？」を5ステップで探す</div><p class="ad">渡した資料だけを覚えた"専属アシスタント"を作る手順です。まず1つ、公開されている共通仕様書から。機密の判断も会社への確認も不要です。</p></a>
-            <a id="art-choice" class="art" href="https://note.com/civilai/n/n944a3b85419a" target="_blank" rel="noopener"><span class="tagn">総論</span><div class="at">AIはどれを選ぶ？建設関連はClaude一択｜3年使ってわかった理由と使い分け</div><p class="ad">建設の書類仕事で1つ選ぶならClaude。手帳の走り書きから日報の文章ができます。数百万円の見積もりを保留しているなら、契約する前に読んでください。</p></a>
-            <a id="art-pillar" class="art pillar" href="https://note.com/civilai/n/nb6ab0269eca1" target="_blank" rel="noopener"><span class="tagn">総論</span><div class="at">「建設特化AI」は本当に必要？月3000円で十分なAI活用｜技術士が解説</div><p class="ad">「御社専用の建設AI」の営業を受けたら、契約の前に読む記事です。月3000円程度で足りるかを先に確かめます。</p></a>
+            <a id="art-drawing-check-ai" class="art" href="https://note.com/civilai/n/nfb8bdf4dded7" target="_blank" rel="noopener"><span class="tagn">事例</span><div class="at">図面の照査、AIが7分でミス5件を発見</div><p class="ad">農業用水路の図面10枚と数量表をAIが約7分で照査し、図面間の不整合や寸法表記の誤りなど5件を見つけました。AIの一次照査のあとに人が重点を見る分担で、照査の時間を短くできます。</p></a>
+            <a id="art-quantity-ai-accuracy" class="art" href="https://note.com/civilai/n/na665f9f2d7e0" target="_blank" rel="noopener"><span class="tagn">手順</span><div class="at">AIで数量計算、精度を上げる3つの頼み方｜配筋図から鉄筋は設計値と2kg差</div><p class="ad">配筋図と一般図のPDFから、AIに鉄筋とコンクリートの数量を計算させました。精度を上げる頼み方を3つ、そのまま使える形で書いています。</p></a>
+            <a id="art-watershed-click" class="art" href="https://note.com/civilai/n/n784af85472a8" target="_blank" rel="noopener"><span class="tagn">事例</span><div class="at">流域面積、手作業の計測は不要｜川をクリックで計算書まで</div><p class="ad">地図の川をクリックすると、流域界・流域面積・流路延長を計算し、A4判1枚の流量計算書まで作成します。AIへの依頼文と、流域界を尾根に合わせて修正した経過を記載しています。</p></a>
           </div>
+          </details>
 
-          <p class="art-group">立場から</p>
+          <details class="art-group-fold">
+            <summary class="art-group">AIを選ぶ・資料から探す<span class="fold-count">5本</span></summary>
+          <div class="art-grid">
+            <a id="art-choice" class="art" href="https://note.com/civilai/n/n944a3b85419a" target="_blank" rel="noopener"><span class="tagn">総論</span><div class="at">AIはどれを選ぶ？建設関連はClaude一択｜3年使ってわかった理由と使い分け</div><p class="ad">建設の書類仕事で1つ選ぶならClaude。手帳の走り書きから日報の文章ができます。数百万円の見積もりを保留しているなら、契約する前に読んでください。</p></a>
+            <a id="art-notebooklm" class="art" href="https://note.com/civilai/n/nf162413defa3" target="_blank" rel="noopener"><span class="tagn">手順</span><div class="at">NotebookLMを建設業で使う｜「あの基準、どの資料に？」を5ステップで探す</div><p class="ad">渡した資料だけを覚えた"専属アシスタント"を作る手順です。まず1つ、公開されている共通仕様書から。機密の判断も会社への確認も不要です。</p></a>
+            <a id="art-privacy" class="art" href="https://note.com/civilai/n/n33f03f318f5d" target="_blank" rel="noopener"><span class="tagn">セキュリティ</span><div class="at">「この資料、入れて大丈夫？」無料で使うAIのプライバシー超入門｜建設実務</div><p class="ad">無料のAIで試してよい範囲、最低限の設定、うっかり入れてしまったときの3つの手がわかります。業務の資料は、入力を学習に使わない契約のAIで扱います。</p></a>
+            <a id="art-pillar" class="art pillar" href="https://note.com/civilai/n/nb6ab0269eca1" target="_blank" rel="noopener"><span class="tagn">総論</span><div class="at">「建設特化AI」は本当に必要？月3000円で十分なAI活用｜技術士が解説</div><p class="ad">「御社専用の建設AI」の営業を受けたら、契約の前に読む記事です。月3000円程度で足りるかを先に確かめます。</p></a>
+            <a id="art-digital-agency-claude-code" class="art" href="https://note.com/civilai/n/n6253da9102f8" target="_blank" rel="noopener"><span class="tagn">総論</span><div class="at">デジタル庁もAIに任せる開発を推進｜手引きの見本はClaude Code</div><p class="ad">デジタル庁の手引きに、Claude Codeの設定例が掲載されました。手引きの4項目を建設・土木の仕事に置き換え、図面と数量表を照合する依頼文を記載しています。</p></a>
+          </div>
+          </details>
+
+          <details class="art-group-fold">
+            <summary class="art-group">立場から（測量・若手・照査する人）<span class="fold-count">3本</span></summary>
           <div class="art-grid">
             <a id="art-survey" class="art" href="https://note.com/civilai/n/ne60cefc46121" target="_blank" rel="noopener"><span class="tagn">総論</span><div class="at">22年連続で減る測量業者｜人が増えない会社の、AIの使いどころ</div><p class="ad">測量・測量設計の業務の流れに沿って、AIに任せる文章・記録・点検と、人が持つ計算・判断を分けました。用地測量の座標と境界杭の写真をExcelで整理した実例つきです。</p></a>
             <a id="art-young" class="art" href="https://note.com/civilai/n/n24352bf740c8" target="_blank" rel="noopener"><span class="tagn">心構え</span><div class="at">若手技術者へ｜経験が浅い今こそ、AIで伸びる。5年後に差がつく1つの力</div><p class="ad">わからないことをその場で聞き、答えを基準書と照合する。会計検査院などの公開されたミス事例で、先輩の失敗を先に知る方法と、5年で差がつく理由を書きました。</p></a>
+            <a id="art-ai-vs-engineer" class="art" href="https://note.com/civilai/n/n3f210765451b" target="_blank" rel="noopener"><span class="tagn">心構え</span><div class="at">AIの「基準どおりです」を、そのまま報告していませんか｜数字の目的と現場を見るのは、技術者</div><p class="ad">AIは数字が基準に合っているかを確かめますが、何のための数字かと現場の状態は見ていません。照合の前に技術者が考える3つの問いを、制限速度のたとえで書きました。</p></a>
           </div>
+          </details>
 
-          <p class="m-soon">これから出す記事：工事写真の整理・台帳づくり／ベテラン向け／建設コンサルのAI活用マップ ほか。図面から3D・4Dの記事は<a href="3d.html">3D・4Dを触る</a>にまとめています</p>
+          <p class="m-links">図面から3D・4Dを作る記事と、CADの記事は、<a href="3d.html#read">3D・4DとCADの記事</a>にまとめています。</p>
           <p class="prop-more">公開順に読むなら、<a href="https://note.com/civilai/m/md8b4995799b6" target="_blank" rel="noopener">noteのマガジン「実務で使う（手順・比較）」</a>へ。AIが初めてなら、<a href="hajimete.html">入門ページ「AI、はじめの一歩」</a>から。</p>
         </section>
 
@@ -301,26 +340,37 @@
 
       <!-- ===== サイドバー（右・末尾の目次だけがstickyで追従＝定番） ===== -->
       <aside class="sidebar" aria-label="補助情報">
-        <div class="side-card side-profile">
-          <img src="images/avatar_engineer.png" alt="civilAI（技術士）" width="1024" height="1024" loading="lazy" class="sp-avatar">
-          <p class="sp-name">civilAI（技術士）</p>
-          <p class="sp-bio">建設現場管理3年以上・建設コンサルタント業界30年以上。1級土木施工管理技士・技術士（建設部門）。国土交通省 地方整備局長表彰ほか。生成AI活用の仕組みを自作した実務者。</p>
-          <a href="index.html#about" class="sp-link">プロフィールの詳細 →</a>
-        </div>
-        <div class="side-card side-nav">
-          <p class="side-title">ほかのページ</p>
+        <!-- chrome:tree -->
+        <nav class="side-card side-tree" aria-label="このサイトのページ">
+          <p class="side-title">このサイトのページ</p>
+          <p class="side-tree-h">3D・4Dを触る</p>
           <ul>
-            <li><a href="keiei.html">経営者の方へ</a></li>
-            <li><a href="keiei.html#owners">社長が決めること（3つ）</a></li>
-            <li><a href="hajimete.html">AI、はじめの一歩</a></li>
-            <li><a href="index.html#top">トップページ</a></li>
+            <li><a href="3d.html">すべて見る</a></li>
+            <li><a href="3d.html#keikaku">施工計画（擁壁・ボックス・規制）</a></li>
+            <li><a href="3d.html#iji">維持管理（橋梁点検・土砂）</a></li>
+            <li><a href="3d.html#keisan">調査・計算（流域面積）</a></li>
           </ul>
-        </div>
-        <div class="side-card side-cta">
-          <p class="side-title">ご質問・ご相談</p>
-          <p>記事へのご質問、執筆・研修等のご相談はこちら。</p>
-          <a href="index.html#contact" class="btn btn-primary btn-sm">お問い合わせ</a>
-        </div>
+          <p class="side-tree-h">構造物の施工手順</p>
+          <ul>
+            <li><a href="box-culvert.html">ボックスカルバート</a></li>
+            <li><a href="lwall.html">L型擁壁</a></li>
+          </ul>
+          <p class="side-tree-h">AIを仕事で使う</p>
+          <ul>
+            <li><a href="genba.html" aria-current="page">実務で使う（日報・書類・照査）</a></li>
+            <li><a href="sekou.html">施工書類の頼み方（コピー用）</a></li>
+            <li><a href="ireteyoi.html">AIに入れてよいもの（早見表）</a></li>
+            <li><a href="keiei.html">経営者の方へ（費用・判断）</a></li>
+          </ul>
+          <p class="side-tree-h">入門・読みもの</p>
+          <ul>
+            <li><a href="hajimete.html">AI、はじめの一歩</a></li>
+            <li><a href="physical-ai.html">フィジカルAI（自動で動く重機）</a></li>
+            <li><a href="shiryo.html">AIと個人情報の法令・指針</a></li>
+          </ul>
+        </nav>
+        <!-- /chrome:tree -->
+        <!-- chrome:toc -->
         <div class="side-card side-toc">
           <p class="side-title">このページの内容</p>
           <ul>
@@ -331,6 +381,7 @@
             <li><a href="#articles" class="toc-link">実務向けの記事</a></li>
           </ul>
         </div>
+        <!-- /chrome:toc -->
       </aside>
 
     </div><!-- /.doc-layout -->
@@ -342,8 +393,8 @@
   <div class="wrap">
     <div class="foot-top">
       <div class="foot-brand">
-        <span class="pledge">図面をAIで3D・4Dに。触って確かめる。</span>
-        現役の建設部門技術士が運営しています。
+        <span class="pledge"><a href="index.html">図面をAIで3D・4Dに。触って確かめる。</a></span>
+        運営：civilAI（技術士）　建設コンサルタント業界30年以上・建設現場管理3年以上（<a href="index.html#about">書いている人</a>／<a href="index.html#contact">お問い合わせ</a>）
       </div>
       <div class="foot-social" aria-label="SNS">
         <span class="foot-social-label">フォロー：</span>
@@ -372,17 +423,20 @@
       </div>
     </div>
     <nav class="foot-links" aria-label="サイト内のページ">
-      <a href="index.html">トップ</a><a href="3d.html">3D・4Dを触る</a><a href="box-culvert.html">ボックスカルバートの施工手順</a><a href="lwall.html">L型擁壁の施工手順</a><a href="4d/box/">4Dで工程を動かす</a><a href="demo/watershed/">流域面積の計算デモ</a><a href="physical-ai.html">建設のフィジカルAI</a><a href="keiei.html">経営者の方へ</a><a href="genba.html">実務で使う</a><a href="sekou.html">施工書類の頼み方</a><a href="ireteyoi.html">AIに入れてよいもの</a><a href="hajimete.html">AI、はじめの一歩</a><a href="shiryo.html">資料</a>
+      <div><p class="foot-h">3D・4Dを触る</p><ul><li><a href="3d.html">すべて見る</a></li><li><a href="3d.html#keikaku">施工計画（擁壁・ボックス・規制）</a></li><li><a href="3d.html#iji">維持管理（橋梁点検・土砂）</a></li><li><a href="3d.html#keisan">調査・計算（流域面積）</a></li></ul></div>
+      <div><p class="foot-h">構造物の施工手順</p><ul><li><a href="box-culvert.html">ボックスカルバート</a></li><li><a href="lwall.html">L型擁壁</a></li></ul></div>
+      <div><p class="foot-h">AIを仕事で使う</p><ul><li><a href="genba.html" aria-current="page">実務で使う（日報・書類・照査）</a></li><li><a href="sekou.html">施工書類の頼み方（コピー用）</a></li><li><a href="ireteyoi.html">AIに入れてよいもの（早見表）</a></li><li><a href="keiei.html">経営者の方へ（費用・判断）</a></li></ul></div>
+      <div><p class="foot-h">入門・読みもの</p><ul><li><a href="hajimete.html">AI、はじめの一歩</a></li><li><a href="physical-ai.html">フィジカルAI（自動で動く重機）</a></li><li><a href="shiryo.html">AIと個人情報の法令・指針</a></li></ul></div>
     </nav>
     <div class="foot-bottom">
       ※本サイトの情報は作成時点のものです。料金・仕様・上限は各社が随時変更します。ご利用・ご契約の前に、公式情報で最新内容をご確認ください。<br>
       閲覧数を数えるため、GoatCounter（Cookie を使わない計測）を使っています。<br>
-      © civilAI（技術士）
+      © civilAI（技術士）｜3D・4Dは <a href="3d.html#license">CC BY 4.0</a> で公開しています
     </div>
   </div>
 </footer>
 
-<script src="js/main.js?v=20261212" defer></script>
+<script src="js/main.js?v=20261223d" defer></script>
 <script data-goatcounter="https://civilai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
