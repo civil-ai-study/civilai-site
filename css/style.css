@@ -3547,3 +3547,10 @@ section[id],h3[id],span[id]{scroll-margin-top:96px}
 .m-gallery--2 img{aspect-ratio:16/9}
 @media (min-width:600px){.m-gallery--2{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .doc-main > .try-box{margin-bottom:40px}
+/* トップの一番上：AI講師の仕事の募集（2026-12-23） */
+.top-bar.top-bar--work{display:block;padding:9px 0;font-size:18px;letter-spacing:.02em}
+.top-bar--work a{display:block;color:#fff;text-decoration:none;font-weight:600}
+.top-bar--work b{color:#fff;font-weight:800;border:1px solid rgba(255,255,255,.75);border-radius:4px;padding:2px 10px;margin-right:12px}
+.top-bar--work .work-btn{display:inline-block;margin-left:12px;padding:5px 16px;border-radius:999px;background:#fff;color:var(--brand-deep);font-size:15px;font-weight:700}
+.top-bar--work a:hover .work-btn{text-decoration:underline}
+@media (max-width:640px){.top-bar.top-bar--work{font-size:16px;line-height:1.6;padding:8px 0}.top-bar--work .work-btn{margin:4px 0 0;padding:4px 14px;font-size:14px}}
