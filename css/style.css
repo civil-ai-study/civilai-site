@@ -3372,8 +3372,12 @@ details[open] .michisuji-arrow { transform: rotate(180deg); }
 
 /* 1枚もの「入れてよいもの・いけないもの」（2026-09-26） */
 .m-matrix{width:100%;border-collapse:collapse;font-size:15px}
-.m-matrix th,.m-matrix td{border:1px solid var(--line-strong);padding:8px 10px;vertical-align:top;line-height:1.6}
-.m-matrix thead th{background:var(--paper-2);color:var(--ink);font-weight:700}
+/* 地の色を透けさせない：見出し行＝濃紺に白、見出し列＝薄い青、中身＝白（2026-12-23 オーナー指摘） */
+.m-matrix th,.m-matrix td{border:1px solid #bccad5;padding:10px 12px;vertical-align:top;line-height:1.6;background:var(--paper-2)}
+.m-matrix tbody tr>:first-child{background:#e3edf2}
+.m-matrix thead .small{color:#dbe7ee}
+.m-matrix th,.m-matrix td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.m-matrix thead th{background:var(--brand-deep);color:#fff;font-weight:700;border-color:var(--brand-deep)}
 .m-matrix td:nth-child(n+2){text-align:center;font-weight:700;min-width:7em}
 .m-list{margin:0;padding-left:1.2em;line-height:1.8}
 .m-list li{margin-bottom:6px}
@@ -3566,11 +3570,12 @@ section[id],h3[id],span[id]{scroll-margin-top:96px}
 .k-body .k-gain{margin:0 0 6px;font-weight:700;color:var(--brand);line-height:1.6}
 .k-body .m-links{margin:0}
 .k-diff{table-layout:fixed}
-.k-diff tr>:first-child{width:7em;text-align:left}
-.k-diff td:last-child{background:var(--paper-2);font-weight:700}
+.k-diff tr>:first-child{width:8em;text-align:left}
+.k-diff td:last-child{font-weight:700}
+.k-diff thead th:last-child{background:var(--brand);border-color:var(--brand)}
 @media (max-width:640px){.k-diff tr>:first-child{width:4.6em}}
 .k-doc{margin:0 0 10px}
-.k-doc tr>th:first-child{width:9.5em;background:var(--paper-2)}
+.k-doc tr>th:first-child{width:10.5em}
 .k-doc td:last-child{font-weight:500}
 .k-doc ul{margin:0;padding-left:1.2em;line-height:1.75}
 @media (max-width:640px){.k-doc tr>th:first-child{width:6.2em}}
