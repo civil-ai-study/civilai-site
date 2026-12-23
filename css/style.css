@@ -3554,3 +3554,18 @@ section[id],h3[id],span[id]{scroll-margin-top:96px}
 .top-bar--work .work-btn{display:inline-block;margin-left:12px;padding:5px 16px;border-radius:999px;background:#fff;color:var(--brand-deep);font-size:15px;font-weight:700}
 .top-bar--work a:hover .work-btn{text-decoration:underline}
 @media (max-width:640px){.top-bar.top-bar--work{font-size:16px;line-height:1.6;padding:8px 0}.top-bar--work .work-btn{margin:4px 0 0;padding:4px 14px;font-size:14px}}
+/* 建設・土木のAI講習（kenshu.html。2026-12-23） */
+.k-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media (min-width:600px){.k-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.k-cards>li{border:1.5px solid var(--line-strong);border-radius:12px;overflow:hidden;background:var(--paper-2);box-shadow:var(--shadow)}
+.k-cards img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.k-body{padding:0 16px 14px}
+.k-body .t-kind{padding:12px 0 0;margin:0}
+.k-body h3{font-size:19px;margin:2px 0 8px;line-height:1.5}
+.k-body ul{margin:0 0 10px;padding-left:1.2em;line-height:1.75}
+.k-body .k-gain{margin:0 0 6px;font-weight:700;color:var(--brand);line-height:1.6}
+.k-body .m-links{margin:0}
+.k-diff{table-layout:fixed}
+.k-diff tr>:first-child{width:7em;text-align:left}
+.k-diff td:last-child{background:var(--paper-2);font-weight:700}
+@media (max-width:640px){.k-diff tr>:first-child{width:4.6em}}
