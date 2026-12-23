@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>河道の掘削｜4D土砂管理｜civilAI（技術士）</title>
-<meta name="description" content="砂州の堆積とみお筋の深掘れ（二極化）、河道掘削を、日付で動かせる4Dです。2時期の差分解析で、増えた土量と減った土量を別々に確認できます。地形と数量は架空です。">
+<meta name="description" content="湾曲部の内側の堆積と外側の深掘れ（二極化）、河道掘削を、日付で動かせる4Dです。2時期の差分解析で、増えた土量と減った土量を別々に確認できます。地形と数量は架空です。">
 <meta property="og:title" content="河道の掘削｜4D土砂管理｜civilAI（技術士）">
-<meta property="og:description" content="砂州の堆積とみお筋の深掘れ（二極化）、河道掘削を、日付で動かせる4Dです。2時期の差分解析で、増えた土量と減った土量を別々に確認できます。地形と数量は架空です。">
+<meta property="og:description" content="湾曲部の内側の堆積と外側の深掘れ（二極化）、河道掘削を、日付で動かせる4Dです。2時期の差分解析で、増えた土量と減った土量を別々に確認できます。地形と数量は架空です。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://civil-ai-study.github.io/civilai-site/4d/river/">
 <meta property="og:image" content="https://civil-ai-study.github.io/civilai-site/images/4d_river.jpg">
@@ -1863,18 +1863,23 @@
   }
 
   // ===== 3 河道 =====
+  // 湾曲部に橋脚がある川。外側（+x）が深掘れし、内側（-x）に砂州が堆積する（2026-12-23 オーナー指摘「直線では二極化は進まない。湾曲部にして外側が深掘れする形に」）
   {
-    const xc = () => 0, base = (x, z) => { const a = Math.abs(x), i = z * 0.004; const g = a < 28 ? 0 : a < 36 ? (a - 28) * 0.5 : a < 78 ? 4 : a < 90.5 ? 4 + (a - 78) * 0.4 : a < 96.5 ? 9 : a < 109 ? 9 - (a - 96.5) * 0.4 : 4; return g + i + ns(x, z, 11) * (a > 78 ? 0.05 : 0.14); };
-    const PIER = [[-14, 95], [14, 95], [-56, 95], [56, 95]];
-    // 二極化：砂州（片側）に堆積し、反対側のみお筋が深掘れする。どの時期も同じ位置（ph0）に固定
-    const ph0 = 0.7, bars = (h, seed, scour, deep, fp) => (x, z) => { const a = Math.abs(x); let y = base(x, z); if (a < 34) { const ph = z / 62 + ph0, side = Math.sin(ph) > 0 ? 1 : -1; y += h * Math.pow(Math.abs(Math.sin(ph)), 0.7) * gs(x - side * 17, 9.5) * (1 + 0.15 * ns(x, z, 7)); y -= deep * Math.pow(Math.abs(Math.sin(ph)), 0.7) * gs(x + side * 18, 8) * (1 + 0.12 * ns(x + 40, z, 9)); }
-      else if (a < 78) y += fp * (1 + ns(x + 6, z, 16)) * sm(78, 60, a); for (const p of PIER) if (Math.abs(p[0]) < 30) y -= scour * Math.exp(-((x - p[0]) ** 2 + (z - p[1]) ** 2) / 22); return y; };
-    const e1 = bars(1.2, 0.4, 0.4, 0.5, 0.06), e2 = bars(3.4, 0.7, 1.6, 2.2, 0.2), pl = (x, z) => Math.min(e2(x, z), Math.abs(x) < 34 ? base(x, z) : 99), e3 = (x, z) => Math.min(e2(x, z), Math.abs(x) < 34 ? base(x, z) + 0.25 + 0.2 * ns(x, z, 6) : 99), e4 = bars(2.4, 1.2, 1.9, 3.2, 0.24);
-    S.push({ id: 'river', name: '河道の掘削', x: [-125, 125], z: [-30, 330], cell: 1.8, base, T: 60, unit: '河道の堆積量', plus: '堆積', minus: '掘削・深掘れ',
+    const Z0 = 150, K = 0.95, B0 = 135, X0 = 30 + K * B0, xc = z => X0 - K * Math.hypot(B0, z - Z0), i0 = z => z * 0.004, PX = [-52, -17, 18, 54], PIER = PX.map(u => [xc(Z0) + u, Z0]);
+    // 河道の中心線からの距離（+＝湾曲の外側）と、その位置
+    const memo = new Map(), at = (x, z) => { const key = x * 4096 + z; let r = memo.get(key); if (r) return r; let t = z; for (let k = 0; k < 6; k++) { const h = Math.hypot(B0, t - Z0), p = -K * (t - Z0) / h, q = -K * B0 * B0 / (h * h * h), e = x - xc(t); t -= cl((-(e) * p - (z - t)) / Math.max(.25, 1 + p * p - e * q), -40, 40); } r = [Math.sign(x - xc(z)) * Math.hypot(x - xc(t), z - t), t]; if (memo.size < 4e5) memo.set(key, r); return r; };
+    const base = (x, z) => { const [d, t] = at(x, z), a = Math.abs(d); const g = a < 28 ? 0 : a < 36 ? (a - 28) * 0.5 : a < 78 ? 4 : a < 90.5 ? 4 + (a - 78) * 0.4 : a < 96.5 ? 9 : a < 109 ? 9 - (a - 96.5) * 0.4 : 4; return g + i0(t) + ns(x, z, 11) * (a > 78 ? 0.05 : 0.14); };
+    const kv = t => Math.exp(-(((t - Z0 + 14) / 108) ** 2));   // 湾曲の強さ。最も深い位置は、頂点より少し下流
+    const bars = (h, scour, deep, fp) => (x, z) => { const [d, t] = at(x, z), a = Math.abs(d), q = kv(t); let y = base(x, z);
+      if (a < 35) { y += h * q * sm(-34.5, -27, d) * sm(3, -13, d) * (1 + 0.14 * ns(x, z, 8)); y -= deep * q * sm(-1, 17, d) * sm(34, 25, d) * (1 + 0.10 * ns(x + 40, z, 10)); }
+      else if (a < 78) y += fp * (1 + ns(x + 6, z, 16)) * sm(78, 60, a) * (d < 0 ? 1 : .4);
+      PIER.forEach(([px, pz], k) => { const w = k === 2 ? 1 : k === 1 ? .35 : 0; if (w) y -= scour * w * Math.exp(-((x - px) ** 2 / 26 + (z - pz - 2) ** 2 / 60)); }); return y; };
+    const e1 = bars(0.5, 0.3, 0.3, 0.05), e2 = bars(3.5, 1.7, 2.1, 0.18), ch = (x, z) => Math.abs(at(x, z)[0]) < 35, pl = (x, z) => ch(x, z) ? Math.min(e2(x, z), base(x, z)) : e2(x, z), e3 = (x, z) => ch(x, z) ? Math.min(e2(x, z), base(x, z) + 0.25 + 0.2 * ns(x, z, 6)) : e2(x, z), e4 = bars(2.0, 2.3, 3.0, 0.22);
+    S.push({ id: 'river', name: '河道の掘削', x: [-196, 164], z: [-30, 330], cell: 1.4, base, T: 60, unit: '河道の堆積量', plus: '堆積', minus: '掘削・深掘れ',
       tick: t => t % 12 === 0 && t < 60 ? `${t / 12 + 1}年目` : '', when: t => `${Math.min(5, Math.floor(t / 12) + 1)}年目 ${Math.floor(Math.min(t, 59.9) % 12) + 1}月`,
-      epochs: [{ t: 3, n: '定期の測量', f: e1 }, { t: 21, n: '出水のあと', f: e2, ch: [18, 19], how: 'flood' }, { t: 24, n: '当初の掘削計画', f: pl, plan: true }, { t: 33, n: '掘削のあと', f: e3, ch: [26, 32], how: 'work' }, { t: 57, n: '次の定期測量', f: e4, ch: [36, 56], how: 'slow' }],
-      events: [{ t: 18, n: '出水', k: 'flood' }, { t: 26, e: 32, n: '河道掘削', k: 'work' }], limit: { q: 0.72, n: '掘削の目安の量' }, sec: 95, secR: [0, 320], h: 0.4, water: { y: 1.15, slope: 0.004, x: [-33, 33], z: [-30, 330], op: 0.72 },
-      cam: { p: [-105, 72, -62], t: [0, 0, 88] }, sand: 0xbcae92, grass: true, kind: 'river', piers: PIER, xc, bed: () => 0, mach: [[14, 4], [-14, 6]], dumps: [[21, 20], [-21, 26]], workR: [-30, 330], machS: 1.5 });
+      epochs: [{ t: 3, n: '定期の測量', f: e1 }, { t: 20, n: '出水のあと', f: e2, ch: [18, 19], how: 'flood' }, { t: 22.5, n: '当初の掘削計画', f: pl, plan: true }, { t: 29.5, n: '掘削のあと', f: e3, ch: [24, 28.8], how: 'work' }, { t: 57, n: '次の定期測量', f: e4, ch: [36, 56], how: 'slow' }],
+      events: [{ t: 18, n: '出水', k: 'flood' }, { t: 24, e: 28.8, n: '河道掘削', k: 'work' }], limit: { q: 0.72, n: '掘削の目安の量' }, sec: Z0 - 8, secR: [0, 320], h: 0.4, water: { y: 1.05, slope: 0.004, z: [-30, 330], op: 0.72, inn: ch },
+      cam: { p: [-60, 120, 360], t: [14, 0, 140] }, sand: 0xbcae92, grass: true, kind: 'river', dn: (x, z) => at(x, z)[0], piers: PIER, br: [xc(Z0), Z0], xc, bed: () => 0, mach: [[-9, 4], [-21, 14]], dumps: [[-13, 24], [-24, 34]], workR: [30, 270], machS: 1.5 });
   }
 
   // ===== 4 海岸 =====
@@ -1960,7 +1965,7 @@ window.FX = (function () {
           vec2 e=vec2(.35,0.); float b0=fb(q*1.7),bx=fb(q*1.7+e),bz=fb(q*1.7+e.yx); normal=normalize(normal+(viewMatrix*vec4((b0-bx)*1.5,0.,(b0-bz)*1.5,0.)).xyz);`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
           float y=vP.y/uCi,fy=fwidth(y),c1=1.-smoothstep(0.,1.4,abs(fract(y-.5)-.5)/max(fy,1e-4)); float y5=y/5.,f5=fwidth(y5),c5=1.-smoothstep(0.,1.7,abs(fract(y5-.5)-.5)/max(f5,1e-4));
-          float cf=clamp(1.-fy*1.6,0.,1.); totalEmissiveRadiance+=vec3(.22,.62,.85)*(c1*.10*cf+c5*.26)*(1.+uDim*1.4);
+          float cf=clamp(1.-fy*1.6,0.,1.); totalEmissiveRadiance+=vec3(.22,.62,.85)*(c1*.10*cf+c5*.26)*step(uCi,9e4)*(1.+uDim*1.4);
           float a=abs(vD); if(a>.002){ vec3 cp=vD>0.?mix(mix(vec3(1.,.30,.12),vec3(.95,.07,.03),smoothstep(0.,.5,a)),vec3(.62,.0,.03),smoothstep(.5,1.,a)):mix(mix(vec3(.10,.62,1.),vec3(.02,.24,.95),smoothstep(0.,.5,a)),vec3(.0,.10,.60),smoothstep(.5,1.,a));
             float on=smoothstep(.0,.05,a),k=mix(.80,.94,uDim); float lum=.55+.45*dot(diffuseColor.rgb,vec3(1.))+.25*(n1-.5); diffuseColor.rgb=mix(diffuseColor.rgb,cp*.55*lum,on*k); totalEmissiveRadiance+=cp*on*mix(.10,.22,uDim)*lum;
             float ed=1.-smoothstep(0.,2.2,abs(a-.05)/max(fwidth(a),1e-4)); totalEmissiveRadiance+=(vD>0.?vec3(1.,.55,.3):vec3(.45,.85,1.))*ed*.75;
@@ -1981,7 +1986,7 @@ window.FX = (function () {
     const a = mk(sideMat()), w = s.water && s.kind !== 'dam' ? mk(new T.MeshStandardMaterial({ color: lin(0x1f7fa6), transparent: true, opacity: .5, roughness: .15, side: T.DoubleSide, depthWrite: false })) : null; let lo = 1e9;
     return { floor: 0, water: w, up(h) { if (lo > 1e8) { for (let k = 0; k < h.length; k++) lo = Math.min(lo, h[k]); lo -= Math.max(s.x[1] - s.x[0], 100) * .1; this.floor = lo; }
       const put = (m, f) => { const p = m.geometry.attributes.position.array, N = m.geometry.attributes.normal.array, H = m.geometry.attributes.aH.array; E.forEach(([i, j], k) => { const x = g.X(i), z = g.Z(j), y = h[j * g.nx + i], [t0, b0] = f(x, z, y); p.set([x, t0, z, x, b0, z], k * 6); const nx = i === 0 ? -1 : i === g.nx - 1 ? 1 : 0, nz = nx ? 0 : j === 0 ? -1 : 1; N.set([nx, 0, nz, nx, 0, nz], k * 6); H[k * 2] = H[k * 2 + 1] = y; }); ['position', 'normal', 'aH'].forEach(q => m.geometry.attributes[q].needsUpdate = true); };
-      put(a, (x, z, y) => [y, lo]); if (w) { const X = s.water.x || s.x; put(w, (x, z, y) => { const yw = s.water.y + (s.water.slope || 0) * z, ok = x >= X[0] - .1 && x <= X[1] + .1 && z >= s.water.z[0] - .1 && z <= s.water.z[1] + .1; return [ok ? Math.max(y, yw) : y, y]; }); } } };
+      put(a, (x, z, y) => [y, lo]); if (w) { const X = s.water.x || s.x; put(w, (x, z, y) => { const yw = s.water.y + (s.water.slope || 0) * z, ok = (!s.water.inn || s.water.inn(x, z)) && x >= X[0] - .1 && x <= X[1] + .1 && z >= s.water.z[0] - .1 && z <= s.water.z[1] + .1; return [ok ? Math.max(y, yw) : y, y]; }); } } };
   }
   function water(col, op) {
     return new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { uT: U.uT, uStorm: U.uStorm, uSc: U.uSc, c: { value: lin(col) }, op: { value: op } },
@@ -2059,10 +2064,10 @@ window.FX = (function () {
   // ---- 地形 ----
   function grid(s) { const nx = Math.round((s.x[1] - s.x[0]) / s.cell) + 1, nz = Math.round((s.z[1] - s.z[0]) / s.cell) + 1; return { nx, nz, X: i => s.x[0] + i * s.cell, Z: j => s.z[0] + j * s.cell }; }
   function sample(g, f) { const a = new Float32Array(g.nx * g.nz); let k = 0; for (let j = 0; j < g.nz; j++) for (let i = 0; i < g.nx; i++) a[k++] = f(g.X(i), g.Z(j)); return a; }
-  function terrain(g) {
+  function terrain(g, H) {
     const geo = new T.BufferGeometry(), n = g.nx * g.nz, p = new Float32Array(n * 3), ix = []; let k = 0;
     for (let j = 0; j < g.nz; j++) for (let i = 0; i < g.nx; i++) { p[k++] = g.X(i); p[k++] = 0; p[k++] = g.Z(j); }
-    for (let j = 0; j < g.nz - 1; j++) for (let i = 0; i < g.nx - 1; i++) { const a = j * g.nx + i, b = a + 1, c = a + g.nx, d = c + 1; ix.push(a, c, b, b, c, d); }
+    for (let j = 0; j < g.nz - 1; j++) for (let i = 0; i < g.nx - 1; i++) { const a = j * g.nx + i, b = a + 1, c = a + g.nx, d = c + 1; if (H && Math.abs(H[a] - H[d]) < Math.abs(H[b] - H[c])) ix.push(a, c, d, a, d, b); else ix.push(a, c, b, b, c, d); }
     geo.setAttribute('position', new T.BufferAttribute(p, 3)); geo.setAttribute('color', new T.BufferAttribute(new Float32Array(n * 3), 3)); geo.setIndex(ix);
     const m = new T.Mesh(geo, FX.terrainMat()); geo.setAttribute('aD', new T.BufferAttribute(new Float32Array(n), 1)); m.receiveShadow = m.castShadow = true; m.frustumCulled = false; return m;
   }
@@ -2076,7 +2081,7 @@ window.FX = (function () {
       {
         const dep = y - W.base[k];
         if (s.col) s.col(x, z, y, dep, C, cc, sand); else if (s.kind === 'coast') { if (z > 62) cc.copy(z > 78 && z < 88 ? C.pave : C.grass); else { cc.copy(sand); if (y < .3) cc.lerp(C.sea, sm(.3, -2.5, y)); } }
-        else if (s.kind === 'river') { const a = Math.abs(x); if (a < 35.5) cc.copy(sand).lerp(C.wet, dep > .5 ? 0 : .55); else { cc.copy(C.grass); if (a > 91.5 && a < 95.5) cc.copy(C.pave); } }
+        else if (s.kind === 'river') { const a = Math.abs(s.dn(x, z)); if (a < 35.5) cc.copy(sand).lerp(C.wet, dep > .5 ? 0 : .55); else { cc.copy(C.grass); if (a > 91.5 && a < 95.5) cc.copy(C.pave); } }
         else { const r = Math.abs(x - s.xc(z)), low = s.kind === 'dam' ? 47 : 12.5; cc.copy(C.green); if (r < low + 4) cc.lerp(C.rock, sm(low + 4, low, r)); if (dep > .15) cc.lerp(sand, sm(.15, s.kind === 'dam' ? 2 : .8, dep)); if (s.kind === 'dam' && z > 0 && y < 62 && dep < .4) cc.lerp(C.rock, .75); if (s.kind === 'dam' && dep > .4) cc.lerp(C.wet, .8 * sm(620, 420, z)); }
       }
       const b = 1 + v * .13; c[k * 3] = cc.r * b; c[k * 3 + 1] = cc.g * b; c[k * 3 + 2] = cc.b * b;
@@ -2122,7 +2127,7 @@ window.FX = (function () {
       G.add(wall(xs.flatMap(x => [x, x + .01]), top, x => s.base(x, -20) - 4, 0, 7, .8, .02, con)); for (let x = -40; x <= 40; x += 16) box(3, 9, 14, con2, x, 68, -5, G); box(380, 1.6, 8, con2, 0, 71, -3.5, G);
     }
     if (s.kind === 'river') {
-      box(212, 1.4, 11, con, 0, 11.2, 95, G); [-5.2, 5.2].forEach(d => box(212, 1, .3, con2, 0, 12.4, 95 + d, G)); s.piers.forEach(([x, z]) => { box(2.6, 14, 8, con2, x, 4, z, G); }); [-100, 100].forEach(x => box(8, 5, 12, con2, x, 8.6, 95, G));
+      const [bx, bz] = s.br; box(212, 1.4, 11, con, bx, 11.4, bz, G); [-5.2, 5.2].forEach(d => box(212, 1, .3, con2, bx, 12.6, bz + d, G)); s.piers.forEach(([x, z]) => { box(2.4, 13, 8, con2, x, 5, z, G); [-4, 4].forEach(e => { const c = new T.Mesh(new T.CylinderGeometry(1.2, 1.2, 13, 20), con2); c.position.set(x, 5, z + e); c.castShadow = true; G.add(c); }); box(3.4, 1.4, 11, con2, x, 10.4, z, G); }); [-100, 100].forEach(x => box(8, 5, 12, con2, bx + x, 8.8, bz, G));
     }
     if (s.kind === 'coast') {
       box(420, 2.6, 1.6, con, 0, 4.7, 62, G); const g = new T.IcosahedronGeometry(2.6, 0), im = new T.InstancedMesh(g, M(0x9b9a92, .95, { flatShading: true }), s.bw.length * 90), o = new T.Object3D(); let k = 0;
@@ -2151,7 +2156,7 @@ window.FX = (function () {
       W.ep.forEach(e => { e.v = vol(e.h, W.base)[0]; }); surveys().forEach((e, k, a) => { if (k) { const [p, m] = vol(e.h, a[k - 1].h); e.d = p - m; e.dp = p; e.dm = m; } }); W.vmax = Math.max(...W.ep.map(e => e.v)); W.lim = s.limit.plan ? W.ep.find(e => e.plan).v : W.vmax * s.limit.q;
       let dm = 0; W.ep.forEach((e, k) => { if (k) for (let q = 0; q < e.h.length; q += 7) dm = Math.max(dm, Math.abs(e.h[q] - W.ep[k - 1].h[q])); }); W.dmax = dm * .85;
       const sc = W.sc = new T.Scene(), R = Math.max(s.x[1] - s.x[0], s.z[1] - s.z[0]); cz = (s.z[0] + s.z[1]) / 2; FX.U.uSc.value = W.u = Math.max(1, Math.sqrt(s.cell / 1.25) * (s.cell > 4 ? 2.2 : 1)); W.R = R; W.cz = cz; FX.lights(sc, R, cz, s.cell);
-      const G = new T.Group(); sc.add(G); build(s, G); W.cur = new Float32Array(W.base.length); W.tr = terrain(g); sc.add(W.tr); W.sk = FX.skirt(s, g, sc); W.sk.up(W.base); if (W.sk.water) W.wat.push(W.sk.water); FX.stage(sc, R, cz, W.sk.floor); if (['sabo', 'dam', 'river'].includes(s.kind)) W.rk = FX.rocks(Object.assign(s, { rockW: s.kind === 'dam' ? 130 : s.kind === 'river' ? 66 : 62 }), sc, s.kind === 'dam' ? 500 : 900); W.dr = FX.survey(sc, R / 240 * 1.15); W.dr.set(false); W.bt = s.boat ? FX.survey(sc, R / 240 * 1.9, true) : null; if (W.bt) W.bt.set(false); W.rn = FX.rain(sc, R, cz); W.rn.l.visible = false;
+      const G = new T.Group(); sc.add(G); build(s, G); W.cur = new Float32Array(W.base.length); W.tr = terrain(g, (W.ep[1] || W.ep[0]).h); sc.add(W.tr); W.sk = FX.skirt(s, g, sc); W.sk.up(W.base); if (W.sk.water) W.wat.push(W.sk.water); FX.stage(sc, R, cz, W.sk.floor); if (['sabo', 'dam', 'river'].includes(s.kind)) W.rk = FX.rocks(Object.assign(s, { rockW: s.kind === 'dam' ? 130 : s.kind === 'river' ? 66 : 62 }), sc, s.kind === 'dam' ? 500 : 900); W.dr = FX.survey(sc, R / 240 * 1.15); W.dr.set(false); W.bt = s.boat ? FX.survey(sc, R / 240 * 1.9, true) : null; if (W.bt) W.bt.set(false); W.rn = FX.rain(sc, R, cz); W.rn.l.visible = false;
       W.mg = new T.Group(); sc.add(W.mg); const ms = s.machS || 1; W.ex = s.mach.map(([x, z], k) => { const e = Machines.excavator(); e.scale.setScalar(ms); e.userData.at = [x, z, k]; W.mg.add(e); return e; }); W.du = s.dumps.map(([x, z], k) => { const d = Machines.dumpTruck(k ? 0xb3c8e6 : 0xe8c05a); d.scale.setScalar(ms); d.userData.at = [x, z, k]; W.mg.add(d); return d; }); W.mg.traverse(o => { if (o.isMesh) o.castShadow = true; });
       const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.BufferAttribute(new Float32Array(200 * 3), 3)); W.ln = new T.Line(lg, new T.LineBasicMaterial({ color: new T.Color(.3, 1.5, 1.7), transparent: true, opacity: .85, depthTest: false })); W.ln.renderOrder = 9; W.ln.frustumCulled = false; sc.add(W.ln);
     }
@@ -2203,7 +2208,7 @@ window.FX = (function () {
     if (mode === 'now') { const c = L[L.length - 1][0]; g.fillStyle = W.s.kind === 'coast' ? '#a58f62' : '#8c7550'; for (let i = 0; i < N - 1; i++) { const a = Y(c[i]), b = Y(bs[i]); if (a < b) g.fillRect(X(i), Math.max(2, a), w / N + .6, b - Math.max(2, a)); } }
     path(bs); g.lineTo(w, h); g.lineTo(0, h); g.closePath(); g.fillStyle = '#2a3542'; g.fill();
     if (s.water && showW) { const yw = Y(s.water.y + (s.water.slope || 0) * secPos); g.strokeStyle = '#4fc3e8'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(0, yw); g.lineTo(w, yw); g.stroke(); g.setLineDash([]); }
-    L.forEach(([a, c, lw, pl]) => { path(a); g.strokeStyle = c; g.lineWidth = lw; g.setLineDash(pl ? [6, 4] : []); g.stroke(); g.setLineDash([]); }); const lb = s.secAlong ? '← 海　　陸 →（高さは強調）' : s.secX ? '横断（高さは強調）' : '下流から見た横断（高さは強調）'; g.fillStyle = 'rgba(12,19,28,.85)'; g.fillRect(0, h - 18, g.measureText(lb).width + 8, 18); g.fillStyle = SUB; g.fillText(lb, 4, h - 5); }
+    L.forEach(([a, c, lw, pl]) => { path(a); g.strokeStyle = c; g.lineWidth = lw; g.setLineDash(pl ? [6, 4] : []); g.stroke(); g.setLineDash([]); }); const lb = s.secAlong ? '← 海　　陸 →（高さは強調）' : s.secX ? '横断（高さは強調）' : '上流から見た横断（高さは強調）'; g.fillStyle = 'rgba(12,19,28,.85)'; g.fillRect(0, h - 18, g.measureText(lb).width + 8, 18); g.fillStyle = SUB; g.fillText(lb, 4, h - 5); }
 
   // ---- 時間の帯 ----
   let TX = [0, 1];
