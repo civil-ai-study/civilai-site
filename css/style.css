@@ -3569,3 +3569,8 @@ section[id],h3[id],span[id]{scroll-margin-top:96px}
 .k-diff tr>:first-child{width:7em;text-align:left}
 .k-diff td:last-child{background:var(--paper-2);font-weight:700}
 @media (max-width:640px){.k-diff tr>:first-child{width:4.6em}}
+.k-doc{margin:0 0 10px}
+.k-doc tr>th:first-child{width:9.5em;background:var(--paper-2)}
+.k-doc td:last-child{font-weight:500}
+.k-doc ul{margin:0;padding-left:1.2em;line-height:1.75}
+@media (max-width:640px){.k-doc tr>th:first-child{width:6.2em}}
