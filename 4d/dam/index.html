@@ -13,11 +13,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://civil-ai-study.github.io/civilai-site/4d/dam/">
 <style>
-  :root { --panel:rgba(13,21,31,.78); --ink:#eaf1f8; --sub:#93a4b6; --acc:#38bdf8; --line:rgba(120,165,205,.28); --gh:196px; --pw:330px; }
+  :root { --panel:rgba(13,21,31,.78); --ink:#eaf1f8; --sub:#93a4b6; --acc:#38bdf8; --line:rgba(120,165,205,.28); --gh:196px; --pw:330px; --ch:46px; }
   html,body { margin:0; height:100%; background:#060b12; color:var(--ink); font-family:"Yu Gothic UI","Meiryo",system-ui,sans-serif; overflow:hidden; }
   #view { position:fixed; left:0; top:0; right:var(--pw); bottom:var(--gh); cursor:grab; }
   #time { position:fixed; left:0; right:0; bottom:0; height:var(--gh); width:100%; cursor:ew-resize; touch-action:none; }
-  #side { position:fixed; right:0; top:0; bottom:var(--gh); width:var(--pw); background:#0c131c; border-left:1px solid var(--line); box-sizing:border-box; padding:12px 14px; overflow:auto; }
+  #side { position:fixed; right:0; top:0; bottom:calc(var(--gh) + var(--ch)); width:var(--pw); background:#0c131c; border-left:1px solid var(--line); box-sizing:border-box; padding:12px 14px; overflow:auto; }
   #modes { position:fixed; left:12px; top:52px; display:flex; gap:6px; } #modes .g { display:none; }
   #back { position:fixed; left:12px; top:10px; display:flex; gap:6px; } #back a { padding:3px 10px; border:1px solid var(--acc); border-radius:999px; color:var(--acc); text-decoration:none; font-size:13px; font-weight:700; background:var(--panel); } #back a:first-child { background:var(--acc); color:#06121d; }
   #back b { align-self:center; font-size:17px; margin-left:4px; text-shadow:0 1px 4px #000; }
@@ -39,20 +39,22 @@
   #pick { display:none; grid-template-columns:auto 1fr; gap:5px 8px; align-items:center; margin:4px 0 8px; font-size:13px; } #pick select { font-size:13px; padding:4px 6px; min-width:0; width:100%; }
   #side canvas { width:100%; display:block; } #side label { display:block; font-size:13px; color:var(--sub); margin-top:8px; } #secz { width:100%; }
   #dv { margin:8px 0 10px; padding:8px 10px; background:#131f2c; border:1px solid var(--line); border-radius:7px; font-size:13px; line-height:1.5; } #dv:empty { display:none; }
+  #cta { position:fixed; right:0; bottom:var(--gh); width:var(--pw); height:var(--ch); box-sizing:border-box; padding:0 14px; background:#0c131c; border-left:1px solid var(--line); border-top:1px solid var(--line); display:flex; gap:6px; align-items:center; z-index:4; } #cta a { padding:4px 11px; border:1px solid var(--acc); border-radius:999px; color:var(--acc); font-size:13px; font-weight:700; text-decoration:none; white-space:nowrap; background:var(--panel); }
   #credit { display:none; position:fixed; left:12px; bottom:calc(var(--gh) + 78px); max-width:520px; background:var(--panel); border-radius:8px; padding:8px 12px; font-size:13px; line-height:1.6; } #credit.show { display:block; }
   @media (max-width:760px) {
-    :root { --pw:0px; --gh:150px; --bh:52px; --sh:96px; }
+    :root { --pw:0px; --gh:150px; --bh:52px; --sh:96px; --ch:0px; }
     #view, #split { bottom:calc(var(--gh) + var(--bh) + var(--sh)); }
     #back { top:8px; left:8px; } #back a { padding:6px 12px; } #back b { font-size:15px; }
     #more { top:8px; right:8px; } #more summary { padding:6px 12px; } #more button, #more a { padding:9px 8px; }
     #modes { left:0; right:0; top:auto; bottom:var(--gh); height:var(--bh); box-sizing:border-box; padding:5px 8px; background:#0c131c; } #modes button { flex:1; padding:0 2px; min-height:42px; font-size:14px; white-space:nowrap; } #modes #play { flex:0 0 78px; } #modes .g { display:block; flex:0 0 66px; }
-    #side { left:0; width:auto; top:auto; bottom:calc(var(--gh) + var(--bh)); min-height:var(--sh); max-height:calc(100% - var(--gh) - var(--bh) - 50px); border-left:0; border-top:1px solid var(--line); padding:8px 12px; display:grid; grid-template-columns:1fr 1fr; align-content:start; gap:0 10px; }
+    #side { left:0; width:auto; top:auto; bottom:calc(var(--gh) + var(--bh)); min-height:var(--sh); max-height:calc(100% - var(--gh) - var(--bh) - 92px); border-left:0; border-top:1px solid var(--line); padding:8px 12px; display:grid; grid-template-columns:1fr 1fr; align-content:start; gap:0 10px; }
     #big { font-size:27px; } #dv { margin:0; padding:0; background:none; border:0; font-size:12px; } #dv .nt { display:none; }
     #sub, #gph { display:none; grid-column:1/3; } body.gr #sub, body.gr #gph { display:block; } body.gr #sub { min-height:0; margin:6px 0; }
     .cmp #num { grid-column:1/3; display:flex; align-items:baseline; gap:10px; } .cmp #big { font-size:22px; } .cmp #dv { display:none; }
     #pick { grid-column:1/3; grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr); gap:6px; margin:4px 0 0; } #pick select { font-size:13px; padding:7px 4px; } #how { display:none; } body.gr #how { display:flex; grid-column:1/5; } body.gr #how button { padding:9px 4px; }
     #now, .ab { bottom:calc(var(--gh) + var(--bh) + var(--sh) + 8px); font-size:15px; padding:6px 11px; } #now { left:8px; } #now small { font-size:12px; }
     #credit { left:8px; right:8px; bottom:calc(var(--gh) + var(--bh) + var(--sh) + 8px); }
+    #cta { left:8px; right:auto; top:50px; bottom:auto; width:auto; height:auto; padding:0; background:none; border:0; } #cta a { padding:6px 12px; backdrop-filter:blur(8px); }
   }
 </style>
 </head>
@@ -61,6 +63,7 @@
 <nav id="back" aria-label="サイト内の移動"><a href="../../3d.html#dosha">← 一覧</a><b>ダムの堆砂</b></nav>
 <details id="more"><summary aria-label="表示の設定と、他の4D">⋯ 設定</summary><div><button id="wat">水面を非表示</button><button id="ov">差分の色を非表示</button><button id="cr">出典・解説</button><i>他の4D</i><a href="../sediment/">砂防堰堤の除石</a><a href="../river/">河道の掘削</a><a href="../coast/">海岸の砂浜</a><a href="../port/">港の航路</a><a href="../../">civilAI トップ</a></div></details>
 <div id="modes"><button id="play" class="primary">▶ 再生</button><button data-m="now">日付で表示</button><button data-m="diff">2時期の差分</button><button id="gr" class="g">詳細</button></div>
+<nav id="cta" aria-label="記事と講習"><a data-goatcounter-click="4d-dam-to-note" href="https://note.com/civilai/n/nf2022df7b48d" target="_blank" rel="noopener" title="note の記事：ダム・河道・海岸・港の土量を日付で確認">記事を読む</a><a data-goatcounter-click="4d-dam-to-kenshu" href="../../kenshu.html?ref=4d" title="建設・土木のAI講習（講師のご依頼）">建設・土木のAI講習</a></nav>
 <div id="now"></div><div class="ab" id="la"></div><div class="ab" id="lb"></div>
 <div id="credit">地形・数量・できごとは、仕組みを示すための架空のものです。実在の場所ではありません。土量は、2時期の地面の高さの差に格子の面積を掛け、合計しています。ダンプの台数は、10t車1台を5.5m³と仮定した値です。© civilAI（技術士）</div>
 <div id="side"><div id="num"><h2 id="ut"></h2><div id="big"></div></div><div id="dv"></div><div id="pick"><b style="color:#a9bccf">前</b><select id="sa" aria-label="前の時期"></select><b style="color:#ffe27a">後</b><select id="sb" aria-label="後の時期"></select><div id="how"><button data-h="diff">色で表示</button><button data-h="split">左右で比較</button></div></div><div id="sub"></div><div id="gph"><canvas id="bars"></canvas><label>横断図（重ね合わせ）　場所を動かす<input id="secz" type="range"></label><canvas id="sec"></canvas></div></div>
