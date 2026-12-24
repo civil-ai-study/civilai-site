@@ -153,9 +153,9 @@ function cut(){if(!R||!R.p10)return;const pts=R.p5||R.p10,L=pts[pts.length-1][0]
  const l2=Math.min(200,L);R.pf={pts,zone,B,L,zat,b2,use5:!!R.p5,g2:{l:l2,dz:zat(l2)-zat(0)},at:s=>B.filter(v=>s>=v).length}}
 const fill=()=>{if(R&&R.pf)R.pf.B.forEach((v,i)=>$('e'+i).value=Math.round(v))};
 const pitch=L=>{const v=$('sg').value;if(v!=='auto')return+v;for(const p of[20,50,100,200,500])if(L/p<=20)return p;return 1000},sta=x=>{const n=Math.floor(x/20+1e-6),r=Math.round(x-n*20);return'No.'+n+(r?'+'+r:'')},slp=(dz,dx)=>dz>0.005?'1/'+(dx/dz).toFixed(dx/dz<10?1:0):'水平';
-function pfig(){const{pts,zone,B,L}=R.pf,w=800,h=560,k=document.createElement('canvas');k.width=w;k.height=h;const g=k.getContext('2d'),ml=118,mr=26,mt=104,mb=128,z0=pts[0][1],z1=pts[pts.length-1][1],INK='#17324d',SUB='#44566a',F='"Yu Gothic UI",Meiryo,sans-serif';
+function pfig(){const{pts,zone,B,L}=R.pf,w=800,h=560,k=document.createElement('canvas');k.width=w*2;k.height=h*2;const g=k.getContext('2d'),ml=118,mr=26,mt=104,mb=128,z0=pts[0][1],z1=pts[pts.length-1][1],INK='#17324d',SUB='#44566a',F='"Yu Gothic UI",Meiryo,sans-serif';
  const nice=(v,n)=>{for(const m of[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000])if(v/m<=n)return m;return 20000},ys=nice(Math.max(1,z1-z0),6),y0=Math.floor(z0/ys)*ys,y1=Math.max(y0+ys,Math.ceil(z1/ys)*ys),xs=nice(L,5),X=x=>ml+(w-ml-mr)*x/L,Y=z=>h-mb-(h-mb-mt)*(z-y0)/(y1-y0);
- g.fillStyle='#fff';g.fillRect(0,0,w,h);g.font='26px '+F;g.textBaseline='middle';
+ g.scale(2,2);g.fillStyle='#fff';g.fillRect(0,0,w,h);g.font='26px '+F;g.textBaseline='middle';
  g.strokeStyle='#dde4ea';g.lineWidth=1.5;g.fillStyle=SUB;g.textAlign='right';for(let y=y0;y<=y1+1e-6;y+=ys){g.beginPath();g.moveTo(ml,Y(y));g.lineTo(w-mr,Y(y));g.stroke();g.fillText(y,ml-12,Y(y))}
  g.textAlign='center';for(let x=0;x<=L+1e-6;x+=xs){g.beginPath();g.moveTo(X(x),h-mb);g.lineTo(X(x),h-mb+8);g.strokeStyle='#9aa7b3';g.stroke();g.fillText(x,X(x),h-mb+28)}
  g.beginPath();g.moveTo(X(0),h-mb);for(const[x,z]of pts)g.lineTo(X(x),Y(z));g.lineTo(X(L),h-mb);g.closePath();g.fillStyle='#f2f6f9';g.fill();
@@ -167,7 +167,7 @@ function pfig(){const{pts,zone,B,L}=R.pf,w=800,h=560,k=document.createElement('c
  g.lineWidth=5;for(let i=1;i<pts.length;i++){g.beginPath();g.moveTo(X(pts[i-1][0]),Y(pts[i-1][1]));g.lineTo(X(pts[i][0]),Y(pts[i][1]));g.strokeStyle=BC[R.pf.at((pts[i-1][0]+pts[i][0])/2)];g.stroke()}
  /* 地点の名前：白い下地を敷いて、線と重なっても読めるようにする */
  const tag=(t,x,y,al)=>{g.font='700 24px '+F;const tw=g.measureText(t).width,x0=al==='right'?x-tw:x;g.fillStyle='rgba(255,255,255,.88)';g.fillRect(x0-6,y-17,tw+12,34);g.fillStyle=INK;g.textAlign='left';g.fillText(t,x0,y)};
- g.beginPath();g.arc(X(0),Y(z0),8,0,7);g.fillStyle='#d32f2f';g.fill();tag('計画基準点 No.0',X(0)+16,Y(z0)-30,'left');tag('流域最遠点',X(L)-40,Y(z1)+8,'right');
+ g.font='700 24px '+F;const tx=X(0)+16,te=tx+g.measureText('計画基準点 No.0').width+10,ty=Math.max(mt+22,Math.min(Y(z0)-30,Y(Math.max(...pts.filter(p=>X(p[0])<=te).map(p=>p[1])))-30));g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.moveTo(X(0),Y(z0));g.lineTo(X(0),ty);g.lineTo(tx-8,ty);g.stroke();g.beginPath();g.arc(X(0),Y(z0),8,0,7);g.fillStyle='#d32f2f';g.fill();tag('計画基準点 No.0',tx,ty,'left');tag('流域最遠点',X(L)-40,Y(z1)+8,'right');
  g.font='26px '+F;g.fillStyle=SUB;g.textAlign='center';g.fillText('計画基準点からの距離（m）',ml+(w-ml-mr)/2,h-mb+64);g.save();g.translate(20,mt+(h-mb-mt)/2);g.rotate(-Math.PI/2);g.fillText('標高（m）',0,0);g.restore();
  /* 凡例：区間の色 */
  g.font='24px '+F;g.textAlign='left';const ws=ZN.map(t=>g.measureText(t).width+34+22),tw=ws.reduce((a,b)=>a+b,0)-22;let x=Math.max(8,(w-tw)/2);ZN.forEach((t,i)=>{g.fillStyle=BC[i];g.fillRect(x,h-36,26,18);g.fillStyle=INK;g.fillText(t,x+34,h-26);x+=ws[i]});
