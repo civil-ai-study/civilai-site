@@ -2033,16 +2033,37 @@
       [-0.24, 0.24].forEach(z => { const a = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.58, 8), vM); a.position.set(0, 1.12, z); g.add(a); });
       return g;
     }
-    // 歩行者（ヘルメットなし・私服）。脚と腕を振って歩く
+    // 歩行者（ヘルメットなし・私服）。体の前は +x、左右は z。ひざ・ひじで曲がる（動かし方は gait）
+    const TH = 0.42, SH = 0.41, HIP = 0.86;   // 太もも・すね・腰の高さ(m)
     function walker(shirt, pants = 0x3b4a63, hair = 0x2a2520) {
-      const g = new THREE.Group(), mt = h => lin(new THREE.MeshStandardMaterial({ color: h, roughness: 0.75 }));
-      const pM = mt(pants), sM = mt(shirt), skin = mt(0xd9a77f), hM = mt(hair), legs = [], arms = [];
-      [-0.1, 0.1].forEach(z => { const h = new THREE.Group(); h.position.set(0, 0.82, z); g.add(h); const l = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.8, 8), pM); l.position.y = -0.4; h.add(l); legs.push(h); });
-      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.17, 0.62, 10), sM); b.position.y = 1.12; g.add(b);
-      const hd = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), skin); hd.position.y = 1.56; g.add(hd);
-      const hr = new THREE.Mesh(new THREE.SphereGeometry(0.115, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), hM); hr.position.y = 1.58; g.add(hr);
-      [-0.24, 0.24].forEach(z => { const h = new THREE.Group(); h.position.set(0, 1.4, z); g.add(h); const a = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.58, 8), sM); a.position.y = -0.29; h.add(a); arms.push(h); });
-      g.userData = { legs, arms }; return g;
+      const g = new THREE.Group(), bd = new THREE.Group(), mt = h => lin(new THREE.MeshStandardMaterial({ color: h, roughness: 0.75 })); g.add(bd);
+      const pM = mt(pants), sM = mt(shirt), skin = mt(0xd9a77f), hM = mt(hair), shoe = mt(0x26262a), legs = [], arms = [];
+      const put = (par, geo, m, x, y, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); par.add(o); return o; }, joint = (par, y, z = 0) => { const j = new THREE.Group(); j.position.set(0, y, z); par.add(j); return j; };
+      [-0.09, 0.09].forEach(z => {
+        const hip = joint(bd, 0, z), knee = joint(hip, -TH), foot = joint(knee, -SH);
+        put(hip, new THREE.CylinderGeometry(0.08, 0.06, TH, 10), pM, 0, -TH / 2); put(knee, new THREE.SphereGeometry(0.06, 10, 8), pM, 0, 0); put(knee, new THREE.CylinderGeometry(0.058, 0.045, SH, 10), pM, 0, -SH / 2);
+        put(foot, new THREE.BoxGeometry(0.25, 0.07, 0.09), shoe, 0.055, -0.035); legs.push({ hip, knee, foot }); });
+      put(bd, new THREE.SphereGeometry(0.15, 12, 8), pM, 0, 0.02).scale.set(0.8, 0.7, 1.05);
+      const tr = put(bd, new THREE.CylinderGeometry(0.17, 0.145, 0.52, 14), sM, 0, 0.27); tr.scale.x = 0.68; const sh = put(bd, new THREE.SphereGeometry(0.17, 14, 8), sM, 0, 0.52); sh.scale.set(0.68, 0.35, 1.05);
+      put(bd, new THREE.CylinderGeometry(0.05, 0.05, 0.1, 8), skin, 0, 0.6); put(bd, new THREE.SphereGeometry(0.11, 14, 12), skin, 0.01, 0.72).scale.set(0.95, 1.12, 0.85);
+      const hr = put(bd, new THREE.SphereGeometry(0.118, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), hM, -0.012, 0.735); hr.scale.set(0.98, 1.1, 0.9);
+      [-0.19, 0.19].forEach(z => { const shd = joint(bd, 0.51, z), elb = joint(shd, -0.28);
+        put(shd, new THREE.SphereGeometry(0.05, 10, 8), sM, 0, 0); put(shd, new THREE.CylinderGeometry(0.047, 0.04, 0.28, 8), sM, 0, -0.14); put(elb, new THREE.SphereGeometry(0.04, 8, 6), sM, 0, 0);
+        put(elb, new THREE.CylinderGeometry(0.038, 0.032, 0.24, 8), sM, 0, -0.12); put(elb, new THREE.SphereGeometry(0.042, 8, 6), skin, 0, -0.27); arms.push({ shd, elb }); });
+      bd.position.y = HIP; g.userData = { legs, arms, bd }; return g;
+    }
+    // 歩き方。ph＝歩いた距離÷STRIDE（右足が着いてから、次に右足が着くまでが1）。着いている足は路面に対して動かない。腕は反対側の足と同じ向きに振る
+    const STRIDE = 1200, sm01 = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+    function gait(w, ph) {
+      const { legs, arms, bd } = w.userData, hy = HIP - 0.018 * Math.cos(4 * Math.PI * (ph - 0.05)); bd.position.y = hy;
+      [0, 1].forEach(i => {
+        const f = (((ph + i * 0.5) % 1) + 1) % 1, F = 0.30, B = -0.42, on = f < 0.6, q = on ? f / 0.6 : (f - 0.6) / 0.4;   // F・B＝足が着く所・離れる所（腰から前後の m）
+        const x = on ? F + (B - F) * q : B + (F - B) * sm01(q), up = on ? 0.09 * sm01((q - 0.62) / 0.38) : 0.09 * (1 - q) + 0.06 * Math.sin(Math.PI * q);
+        const pit = on ? 0.26 * (1 - sm01(q / 0.18)) - 0.6 * sm01((q - 0.62) / 0.38) : -0.6 + 0.86 * sm01(q), h = hy - 0.07 - up, d = Math.min(TH + SH - 0.002, Math.hypot(x, h));
+        const th = Math.atan2(x, h) + Math.acos((TH * TH + d * d - SH * SH) / (2 * TH * d)), fl = Math.PI - Math.acos((TH * TH + SH * SH - d * d) / (2 * TH * SH)), c = Math.cos(2 * Math.PI * f);
+        legs[i].hip.rotation.z = th; legs[i].knee.rotation.z = -fl; legs[i].foot.rotation.z = pit - th + fl;
+        arms[i].shd.rotation.z = 0.02 - 0.34 * c; arms[i].elb.rotation.z = 0.3 - 0.14 * c;
+      });
     }
     const placeP = (p, X, Y, Z, rot = 0) => { p.position.set(mm(X), mm(Z), mm(Y)); p.rotation.y = rot; };
 
@@ -2198,6 +2219,18 @@
     const ctk = MC.craneTruck ? MC.craneTruck() : null; if (ctk) mach.add(ctk);
     const cars = [['sedan', 0xb8c4cf, 0], ['van', 0xf2f2ee, 0.33], ['truck', 0x2d6cb5, 0.66], ['sedan', 0x9b2d2d, 0.15]].map(([k, c, off], i) => { const o = MC.car(k, c); mach.add(o); return { o, off, i }; });
     const walkers = [[0x3d7cc9, 0x2f3542], [0xe07b5a, 0x41506b], [0xf2f2ee, 0x2b2b2b, 0x6b4a2e], [0x7fae5a, 0x3a3f4a], [0xd9c25e, 0x2f3542, 0x2a2520], [0x9a6fc0, 0x4a3b33]].map(a => { const w = walker(...a); scene.add(w); return w; });
+    // 歩行者が通る線 [X, Y, 左右によける幅]。工事中は柵の間の仮の通路を通る。角は丸め、道のりで測る（向きも速さも線に沿う）
+    const WPATH = { done: [[1250, 15000, 380]], pre: [[XE + 350, L / 2, 150], [1250, L / 2 + 800, 380], [1250, 15000, 380]], work: [[XWK, 7700, 240], [3150, 10550, 100], [1250, 12200, 380], [1250, 15000, 380]] }, wpc = {};
+    function walkPath(m, dir) {
+      const key = m + dir; if (wpc[key]) return wpc[key];
+      const half = WPATH[m].map(([x, y, o]) => [x + dir * o, y]), pts = half.slice().reverse().map(([x, y]) => [x, -y]).concat(half), raw = [];
+      for (let i = 0; i < pts.length - 1; i++) { const [a, b] = [pts[i], pts[i + 1]], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 100)); for (let j = 0; j < n; j++) raw.push([a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]); }
+      raw.push(pts[pts.length - 1]);
+      const q = raw.map((_, i) => { const h = Math.min(4, i, raw.length - 1 - i); let x = 0, y = 0; for (let j = -h; j <= h; j++) { x += raw[i + j][0]; y += raw[i + j][1]; } return [x / (2 * h + 1), y / (2 * h + 1)]; }), S = [0];
+      for (let i = 1; i < q.length; i++) S.push(S[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]));
+      const len = S[S.length - 1];
+      return wpc[key] = { len, at: s => { s = Math.max(0, Math.min(len, s)); let lo = 0, hi = S.length - 1; while (hi - lo > 1) { const c = (lo + hi) >> 1; if (S[c] <= s) lo = c; else hi = c; } const u = (s - S[lo]) / (S[hi] - S[lo] || 1); return [q[lo][0] + (q[hi][0] - q[lo][0]) * u, q[lo][1] + (q[hi][1] - q[lo][1]) * u]; } };
+    }
     // プレート（埋戻しの締固め。人が押す）
     const plate = new THREE.Group(); scene.add(plate); plate.visible = false;
     { const y = lin(new THREE.MeshStandardMaterial({ color: 0xf0b323, roughness: 0.5 })), d = lin(new THREE.MeshStandardMaterial({ color: 0x2c2e31, roughness: 0.7 }));
@@ -2293,7 +2326,7 @@
       }
     }
     // 時刻で機械を動かす（掘る・運ぶの1サイクル 6秒）。ポンプのブームは打設の位置を往復。車は片側交互通行、完成後は2車線
-    function tick(t) {
+    function tick(t, tw = t) {   // tw＝歩く人の時計（録画で機械を早送りしても、人は普通の速さで歩く）
       jobs.forEach(j => { if (!j.m.visible) return; if (j.press) { const P = polar(j.m, ...j.press), w = (Math.sin(t * 2.4) + 1) / 2; j.m.userData.reach(P.s, P.r, P.h + 0.5 * w, -0.4); return; } dig(j.m, (t / 6) % 1, j.A, j.B); });
       if (crJob && ctk.visible) {   // 荷台から吊り上げ、旋回して下ろす（1サイクル 12秒）。脱型の日は逆向き
         const C = MC.CT, tl = ctk.worldToLocal(crJob.to.clone()), at = { s: Math.atan2(-tl.z, tl.x - C.CX), r: Math.hypot(tl.x - C.CX, tl.z), h: tl.y + 0.05 };
@@ -2324,14 +2357,10 @@
         place(o, (XCL + XM) / 2, y, dir > 0 ? Math.PI / 2 : -Math.PI / 2, ZR + 64); o.visible = true;
       });
       // 歩行者：工事の前は歩道が途切れて車道の端を歩く／工事中は規制帯の中の仮の通路／完成後は歩道を通して歩く
+      const wm = done ? 'done' : pre ? 'pre' : 'work';
       walkers.forEach((w, k) => {
-        const dir = k % 2 ? 1 : -1, u = ((t * 1.25 + k * 6.1) / 30) % 1, y = dir * (-15000 + u * 30000), ay = Math.abs(y), side = dir * 380;
-        let X;
-        if (done) X = 1250 + side;
-        else if (pre) X = ay >= L / 2 + 800 ? 1250 + side : ay <= L / 2 ? XE + 350 + side * 0.4 : lerp(XE + 350, 1250 + side, (ay - L / 2) / 800);
-        else X = ay >= 10500 ? 1250 + side : ay <= 7700 ? XWK + side * 0.5 : lerp(XWK + side * 0.5, 1250 + side, (ay - 7700) / 2800);
-        placeP(w, X, y, X < XE ? ZS + 10 : ZR + 64, dir > 0 ? -Math.PI / 2 : Math.PI / 2);
-        const sw = 0.5 * Math.sin(t * 6.5 + k); w.userData.legs[0].rotation.x = sw; w.userData.legs[1].rotation.x = -sw; w.userData.arms[0].rotation.x = -sw * 0.7; w.userData.arms[1].rotation.x = sw * 0.7;
+        const dir = k % 2 ? 1 : -1, P = walkPath(wm, dir), s = (tw * 1250 + k * 6100 + (wm === 'work' ? 6750 : 0)) % P.len, [X, py] = P.at(s), [x0, y0] = P.at(s - 250), [x1, y1] = P.at(s + 250);
+        placeP(w, X, dir * py, X < XE ? ZS + 10 : ZR + 64, Math.atan2(-dir * (y1 - y0), x1 - x0)); gait(w, s / STRIDE);
       });
     }
     return { stageGroups, mats, update, tick };
@@ -2586,7 +2615,7 @@
     if (!comp) { comp = document.createElement('canvas'); comp.width = OUT_W; comp.height = OUT_H; cctx = comp.getContext('2d'); }
     const day = dayAtTime(t, REC_RATE);
     applyStage(day);
-    model.tick(t * 3);   // 機械の動きは3倍速
+    model.tick(t * 3, t);   // 機械の動きは3倍速。歩く人は普通の速さ
     let k = 0; STAGES.forEach((st, i) => { if (st.days[0] <= day && !st.par) k = i; });
     const ls = t - timeAtDay(STAGES[k].days[0], REC_RATE);
     const prev = REC_VIEWS[Math.max(0, k - 1)] || VIEWS.all, curV = REC_VIEWS[k] || VIEWS.all;
