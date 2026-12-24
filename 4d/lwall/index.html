@@ -1969,7 +1969,7 @@
     const terrain = new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ vertexColors: true, map: TEX.detail(), roughness: 1, side: THREE.DoubleSide }));
     terrain.receiveShadow = true; scene.add(terrain);
     const C = h => new THREE.Color(h).convertSRGBToLinear();
-    const C_GRASS = C(0x6f8f45), C_FIELD = C(0x8a7350), C_SOIL = C(0x9a7650), C_FILL = C(0xa98a60), C_SHOULDER = C(0x7d8f55), C_OLDSLOPE = C(0xa39a58), C_NEWSLOPE = C(0x6fae48);
+    const C_GRASS = C(0x6f8f45), C_FIELD = C(0x8a7350), C_SOIL = C(0x9a7650), C_FILL = C(0xa98a60), C_SHOULDER = C(0x7d8f55), C_ROAD = C(0x4a4c50), C_OLDSLOPE = C(0xa39a58), C_NEWSLOPE = C(0x6fae48);
     const hNow = new Float32Array(nx * ny);
     const tStart = TSTATES.map(([at]) => subRange(at[0], at[1])[0]);
     function setTerrain(day) {
@@ -1983,7 +1983,7 @@
         const filled = n >= 2 && h > hs[1][v] + 30;
         // 法面の色を場所で変える：途切れた区間の古い法面（枯れ草まじり）／前後の新しい盛土の法面（明るい緑）
         const slope = !filled && !(cutZone[v] && h < hs[0][v] - 30) && x > -3700 && x < XE && h > 40, oldSlope = slope && ay < L / 2;
-        let c = filled ? C_FILL : (cutZone[v] && h < hs[0][v] - 30) ? C_SOIL : (x < -300 && h > -20 && h < 20) ? C_FIELD : slope ? (oldSlope ? C_OLDSLOPE : C_NEWSLOPE) : roadZone[v] ? C_SHOULDER : C_GRASS;
+        let c = filled ? C_FILL : (cutZone[v] && h < hs[0][v] - 30) ? C_SOIL : (x < -300 && h > -20 && h < 20) ? C_FIELD : slope ? (oldSlope ? C_OLDSLOPE : C_NEWSLOPE) : roadZone[v] ? (n >= 1 && x > XE && x < XM ? C_ROAD : C_SHOULDER) : C_GRASS;   // 工事中、鋼矢板の外に残る車線は舗装の色
         // 向きで明るさを変える：延長方向を向く面（引っ込んだ所の両側の面）は暗く、谷側を向く面は明るく
         const gx = (hNow[v + (i < nx - 1 ? 1 : 0)] - hNow[v - (i > 0 ? 1 : 0)]) / (2 * GS), gy = (hNow[v + (j < ny - 1 ? nx : 0)] - hNow[v - (j > 0 ? nx : 0)]) / (2 * GS);
         const k = 1 - Math.min(0.32, 0.55 * Math.abs(gy)) + Math.min(0.1, 0.15 * Math.max(0, gx));
@@ -2087,6 +2087,11 @@
 
     // ---- 2 掘削工（地盤の形が変わる）
     stage(2); sub(0); sub(1);
+    // 転落防止の手すり：鋼矢板の頭に、掘削の始まりから下層の埋戻しが終わるまで（掘削の深さ 3.15m。安衛則519条＝高さ2m以上の端）。高さ1.1m・中さんあり
+    sub(0, 0, { instant: true, removeAt: [10, 2] });
+    { const hm = lin(new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.55 })), z0 = ZR + 20, N = 8;
+      [550, 1100].forEach(h => tube([XSH, -YS, z0 + h], [XSH, YS, z0 + h], 24, hm));
+      for (let i = 0; i <= N; i++) { const y = -YS + 2 * YS * i / N; tube([XSH, y, z0], [XSH, y, z0 + 1100], 24, hm); } }
     // ---- 2 地耐力の確認（平板載荷試験。反力はバックホウ）
     stage(3);
     sub(0, 0.2, { removeAt: [4, 0] });
