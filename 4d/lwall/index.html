@@ -39,7 +39,12 @@
   #cmark b { display:block; font-size:20px; letter-spacing:.02em; white-space:nowrap; }
   #cmark span { display:block; font-size:12px; color:#3a4550; word-break:break-all; }
   body.rec #cmark { display:none; }
-  @media (max-width:760px){ #cmark b{font-size:17px;} #cmark span{font-size:11px;}  }
+  @media (max-width:760px){ #cmark b{font-size:15px;} #cmark span{font-size:10.5px;} #cmark{padding:3px 10px 4px;} }
+  /* 2026-12-27 スマホ：上の欄が3Dに重ならないように2段に収める（4d/box と同じ形） */
+  @media (max-width:760px){ #ctrl { left:8px; top:8px; max-width:calc(100vw - 16px); padding:6px; }
+    #back { gap:5px; margin:0 0 5px; flex-wrap:nowrap; } #back a { font-size:11.5px; padding:6px 8px; white-space:nowrap; } #back .pc, #back a.pc { display:none; }
+    #credit { left:8px; right:8px; max-width:none; bottom:calc(var(--gh,270px) + 62px); z-index:6; }
+    #ctrl .row { gap:5px; flex-wrap:nowrap; } #ctrl button, #ctrl button.small { font-size:11.5px; padding:8px 6px; white-space:nowrap; } }
 </style>
 </head>
 <body>
@@ -47,7 +52,7 @@
 <div id="view"></div>
 <canvas id="flowc"></canvas>
 <canvas id="gantt"></canvas>
-<div id="ctrl"><nav id="back" aria-label="サイト内の移動"><a href="../../">← civilAI トップ</a><a href="../../3d.html">3D・4Dを触る</a><a href="../../lwall.html">施工手順の解説</a><a href="../../kenshu.html?ref=4d" data-goatcounter-click="4d-lwall-to-kenshu">この4Dの作り方を実習するAI講習（最初の3社は無料）</a></nav><div style="display:none"><b id="ttl"></b><span id="stl"></span></div>
+<div id="ctrl"><nav id="back" aria-label="サイト内の移動"><a href="../../">← <span class="pc">civilAI </span>トップ</a><a class="pc" href="../../3d.html">3D・4Dを触る</a><a href="../../lwall.html">施工手順の解説</a><a href="../../kenshu.html?ref=4d" data-goatcounter-click="4d-lwall-to-kenshu"><span class="pc">この4Dの作り方を実習する</span>AI講習（最初の3社は無料）</a></nav><div style="display:none"><b id="ttl"></b><span id="stl"></span></div>
   <div class="row"><button id="play" class="primary">▶ 着工から再生</button><button id="prev">◀ 前の作業</button><button id="next">次の作業 ▶</button><button class="small" type="button" onclick="document.getElementById('credit').classList.toggle('show')">出典・解説</button></div>
 </div>
 <div id="credit">擁壁の寸法は、<a href="https://www.city.sapporo.jp/toshi/takuchi/kisei/wall.html" rel="noopener" target="_blank">札幌市「擁壁の標準設計図」</a>の L型擁壁 H3000-B3000 の寸法をもとに加工して作成（札幌市が作成したものではありません。図面の画像は載せていません。作成：civilAI（技術士））。この図面は宅地の擁壁のもので、道路擁壁に置いたのは<b>形だけを借りた仮定</b>です（道路の擁壁は道路土工－擁壁工指針などで設計します）。筋書き（前後の区間は歩道まで広がっていて、この10mだけ用地が買えず歩道が途切れていた。用地ぎりぎりで盛土の法面が置けないので、擁壁で歩道を支えて連続させる。車道の幅は変えない）・延長10m・掘削の勾配・足場・借りる畑・歩行者通路・工期・機械は仮定 ／ <a href="../../lwall.html">施工手順の解説</a> ／ <a href="https://civil-ai-study.github.io/civilai-site/3d.html">3D・4Dを触る</a> ／ <a href="https://civil-ai-study.github.io/civilai-site/">civilAI（技術士）</a></div>
@@ -2392,7 +2397,8 @@
   scene.fog = new THREE.Fog(0xcfdbe6, 60, 130);
   const camera = new THREE.PerspectiveCamera(40, W / H, 0.05, 400);
   const W2 = () => REC ? OUT_W : innerWidth, H2 = () => REC ? VIEW_H : innerHeight - LIVE_GH;
-  const shiftView = () => camera.setViewOffset(W2(), H2(), REC ? 150 : 140, 0, W2(), H2());   // 右のフローの分だけ絵を左へ寄せる
+  const SP = () => !REC && innerWidth <= 760;   // スマホ幅：右のフローが無いので左へ寄せない
+  const shiftView = () => camera.setViewOffset(W2(), H2(), REC ? 150 : SP() ? 0 : 140, SP() ? -10 : 0, W2(), H2());   // 右のフローの分だけ絵を左へ寄せる
   shiftView();
   scene.add(new THREE.HemisphereLight(0xffffff, 0x6b5a45, 0.75));
   const sun = new THREE.DirectionalLight(0xffffff, 0.9);
@@ -2422,7 +2428,7 @@
     const p = new THREE.Vector3(t.x + v.d * Math.cos(v.el) * Math.sin(az), t.y + v.d * Math.sin(v.el), t.z - v.d * Math.cos(v.el) * Math.cos(az));
     return { t, p };
   }
-  function setView(name) { const c = camFrom(VIEWS[name] || VIEWS.all); camera.position.copy(c.p); controls.target.copy(c.t); controls.update(); }
+  function setView(name) { const v0 = VIEWS[name] || VIEWS.all, c = camFrom(SP() ? Object.assign({}, v0, { d: v0.d * 1.45 }) : v0); camera.position.copy(c.p); controls.target.copy(c.t); controls.update(); }
   setView(REC ? 'all' : META.startView);
 
   // ---- 時間の進み方：函を吊る日は再生をゆっくりにする ----
