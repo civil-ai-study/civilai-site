@@ -1834,7 +1834,7 @@
     startDay: 26.15, startView: 'crane',
     slow: [[25, 27, 12]],   // 函を吊る2日間は、再生をゆっくりにする（12倍）
     facts: [['函渠', '外形3.4m×2.0m・長さ2m・約11.9t ×5'], ['クレーン', '50t級ラフテレーン（仮定）・2か所に据え替え'], ['工期', '約48日（場所打ちの案は約90日）']],
-    assumptions: ['函渠は JIS 規格品の例（内空3000×1500・外形3400×2000・長さ2.0m・約11.9t）', '工期は現場内の作業日数。函渠の製作・運搬の日数は含めない', '函渠は仮置き場から吊る（実際はトレーラーから直接吊ることも多い）', 'クレーンは50t級を仮定（25t級は作業半径8mで約11.75tまで。法肩から離すと函渠までの半径が8mを超える）', 'クレーンの旋回は下流側だけ（旋回範囲を設定し、その範囲を立入禁止に）','翼壁は場所打ち。翼壁の裏以外の埋戻しは翼壁と並行', '切り回し・掘削・基礎は場所打ちの案と同じ'],
+    assumptions: ['函渠は JIS 規格品の例（内空3000×1500・外形3400×2000・長さ2.0m・約11.9t）', '工期は現場内の作業日数。函渠の製作・運搬の日数は含めない', '函渠は仮置き場から吊る（実際はトレーラーから直接吊ることも多い）', 'クレーンは50t級を仮定（25t級は作業半径8mで約11.75tまで。法肩から離すと函渠までの半径が8mを超える）', 'クレーンの旋回は上流側だけ（右旋回。旋回範囲を設定し、その範囲を立入禁止に）','翼壁は場所打ち。翼壁の裏以外の埋戻しは翼壁と並行', '切り回し・掘削・基礎は場所打ちの案と同じ'],
     views: {
       all: { t: [-3.5, -1.2, 0], az: 0.62, el: 0.52, d: 38 },
       crane: { t: [-6.5, -0.5, 0.5], az: 0.7, el: 0.48, d: 31 },
@@ -2154,15 +2154,16 @@
     // 根拠：クレーン則74条（上部旋回体と接触のおそれのある箇所）・国の土木工事安全施工技術指針（吊り荷の直下と吊り荷が動く範囲）
     // 塗る範囲＝作業半径9.5m＋吊り荷（函渠3.4m×2.0m）の対角の半分 約2.0m＝11.5m（目安。12-13 査読【高】：9.5mだと据える函渠の外側半分が円の外に出た）
     // 2026-12-24 オーナー指示「クレーンの旋回角度を設定する」：全周の円をやめ、旋回範囲だけを塗る。
-    //   旋回は下流側（+Y）だけを通す（仮置き場 → 下流側 → 据付位置）。上流側は旋回範囲の外で、塗らない。
+    //   旋回は上流側（-Y）だけを通す（仮置き場 → 上流側 → 据付位置。運転者から見て右旋回）。下流側は旋回範囲の外で、塗らない。
     //   旋回範囲＝函渠5個の吊り始めと据付位置の向き（2か所の据え位置の合計）＋両端に吊り荷の分の余裕 10°（目安）
     //   クレーン本体のまわり（上部旋回体。クレーン則74条）は、アウトリガーと敷鉄板を含む 半径6.0m を全周塗る（目安。4.0m だと機械の際に色が無いように見えた）
     const ZR = CR + 2000, RB = 6000, SWM = 10 * Math.PI / 180;
-    const swAng = a => { let v = a; while (v < -Math.PI / 2) v += 2 * Math.PI; while (v >= 1.5 * Math.PI) v -= 2 * Math.PI; return v; };   // 下流側（+90°）を通る向きにそろえる
+    const swAng = a => { let v = a; while (v < -1.5 * Math.PI) v += 2 * Math.PI; while (v >= 0.5 * Math.PI) v -= 2 * Math.PI; return v; };   // 上流側（-90°）を通る向きにそろえる（右旋回）
     const SW = (() => { let lo = Infinity, hi = -Infinity;
       units.forEach((u, i) => { const cz = mm(i >= 3 ? CYB : CYA); [u.pst, u.pin].forEach(p => { const a = swAng(Math.atan2(p.z - cz, p.x - mm(CX))); lo = Math.min(lo, a); hi = Math.max(hi, a); }); });
       return [lo - SWM, hi + SWM]; })();   // 旋回範囲（旋回の中心から見た向き。x 軸から +Y へ回る角）
     const ring = new THREE.Group(); scene.add(ring); ring.visible = false;
+    let setSignalRadio = () => {};
     { const r = mm(CR), rz = mm(ZR), rb = mm(RB), [w0, w1] = SW, th0 = -w1, thL = w1 - w0, thR = 2 * Math.PI - thL;   // 図形の角は、寝かせると向きが逆になる
       const lineMat = op => new THREE.MeshBasicMaterial({ color: 0xe8590c, transparent: true, opacity: op, side: THREE.DoubleSide, depthWrite: false });
       const fillMat = () => new THREE.MeshBasicMaterial({ color: 0xd9480f, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false });
@@ -2174,19 +2175,33 @@
       flat(new THREE.CircleGeometry(rz, 128, th0, thL), fillMat(), 0.04).renderOrder = 2;
       flat(new THREE.CircleGeometry(rb, 64, -w0, thR), fillMat(), 0.04).renderOrder = 2;
       const F = 'bold 54px "Yu Gothic UI","Meiryo",sans-serif';
-      const tag = (text, bar, px, py, pz) => {   // 札（白地・左に色の帯）
-        const c = document.createElement('canvas'); let x = c.getContext('2d'); x.font = F; const tw = Math.ceil(x.measureText(text).width) + 64; c.width = tw; c.height = 128; x = c.getContext('2d');
-        x.fillStyle = 'rgba(255,255,255,0.92)'; x.fillRect(0, 14, tw, 100); x.fillStyle = bar; x.fillRect(0, 14, 12, 100);
-        x.fillStyle = '#1d2329'; x.font = F; x.textBaseline = 'middle'; x.fillText(text, 32, 66);
+      const makeTagTex = (lines, bar) => {   // ラベル用テクスチャ（白地・左に色の帯。複数行対応）
+        const c = document.createElement('canvas'); let x = c.getContext('2d'); x.font = F;
+        const tw = Math.ceil(Math.max(...lines.map(l => x.measureText(l).width))) + 64;
+        const th = lines.length > 1 ? 204 : 128; c.width = tw; c.height = th; x = c.getContext('2d');
+        x.fillStyle = 'rgba(255,255,255,0.94)'; x.fillRect(0, 14, tw, th - 28); x.fillStyle = bar; x.fillRect(0, 14, 12, th - 28);
+        x.font = F; x.textBaseline = 'middle';
+        if (lines.length === 1) { x.fillStyle = '#1d2329'; x.fillText(lines[0], 32, 66); }
+        else { x.fillStyle = '#1d2329'; x.fillText(lines[0], 32, 66); x.fillStyle = bar; x.fillText(lines[1], 32, 138); }
         const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
-        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false })); sp.scale.set(1.1 * tw / 128, 1.1, 1); sp.position.set(px, py, pz); sp.renderOrder = 10; ring.add(sp); return sp; };
-      tag('立入禁止（吊り荷の旋回範囲）', '#e8590c', rz * 0.97, 1.6, rz * 0.26);   // 札を出す（2026-12-13 安全管理。12-12 は「作業半径の話にしない」で隠していた）
-      // 合図者の位置（2026-12-24 オーナー指示「合図者の位置を足す」）：旋回範囲の外（色の無い上流側）で、吊り荷と運転席の両方が見える所。人の形は作らず、青い印と札で示す
-      // 根拠：国の土木工事安全施工技術指針 第4章 第5節 3.(2)「合図者は，吊り荷がよく見え，オペレーターからもよく見える位置で，かつ，作業範囲外に位置して合図を行うこと。」。向き -65°・8.0m は仮定
-      { const sa = -65 * Math.PI / 180, sx = 8.0 * Math.cos(sa), sz = 8.0 * Math.sin(sa), blue = () => new THREE.MeshBasicMaterial({ color: 0x1c5fb8, transparent: true, opacity: 1 });
+        const hScale = lines.length > 1 ? 1.75 : 1.1;
+        return { tex: t, sx: hScale * tw / th, sy: hScale };
+      };
+      const tag = (text, bar, px, py, pz) => {   // ラベル（白地・左に色の帯）
+        const mt = makeTagTex([text], bar);
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: mt.tex, depthTest: false })); sp.scale.set(mt.sx, mt.sy, 1); sp.position.set(px, py, pz); sp.renderOrder = 10; ring.add(sp); return sp; };
+      tag('立入禁止（吊り荷の旋回範囲）', '#e8590c', rz * 0.97, 1.6, -rz * 0.26);   // ラベルを出す（2026-12-13 安全管理。12-12 は「作業半径の話にしない」で隠していた）
+      // 合図者の位置（2026-12-28 修正：右旋回に合わせて下流側の +65° へ）：旋回範囲の外（色の無い下流側）で、据付時に運転席（右前）から見える所。吊り始め〜旋回中は無線で合図。人の形は作らず、青い印とラベルで示す
+      // 根拠：玉掛け作業の安全に係るガイドライン（平12.2.24 基発第96号）・国の土木工事安全施工技術指針 第4章 第5節「合図者は，吊り荷がよく見え，オペレーターからもよく見える位置で，かつ，作業範囲外に位置して合図を行うこと。」。向き +65°・8.0m は仮定
+      { const sa = 65 * Math.PI / 180, sx = 8.0 * Math.cos(sa), sz = 8.0 * Math.sin(sa), blue = () => new THREE.MeshBasicMaterial({ color: 0x1c5fb8, transparent: true, opacity: 1 });
         const disc = new THREE.Mesh(new THREE.CircleGeometry(0.6, 32), blue()); disc.rotation.x = -Math.PI / 2; disc.position.set(sx, 0.06, sz); disc.name = 'signal'; ring.add(disc);
         const pin = new THREE.Mesh(new THREE.ConeGeometry(0.38, 1.5, 20), blue()); pin.rotation.x = Math.PI; pin.position.set(sx, 0.95, sz); pin.name = 'signal'; ring.add(pin);   // 先を下に向けた印
-        tag('合図者の位置（旋回範囲の外）', '#1c5fb8', sx, 2.5, sz).name = 'signalTag'; } }
+        const sigTexNormal = makeTagTex(['合図者の位置（旋回範囲の外）'], '#1c5fb8');
+        const sigTexRadio = makeTagTex(['合図者の位置（旋回範囲の外）', '吊り始め〜旋回中は無線で合図'], '#1c5fb8');
+        const sigSp = new THREE.Sprite(new THREE.SpriteMaterial({ map: sigTexNormal.tex, depthTest: false }));
+        sigSp.scale.set(sigTexNormal.sx, sigTexNormal.sy, 1); sigSp.position.set(sx, 2.5, sz); sigSp.renderOrder = 10; sigSp.name = 'signalTag'; ring.add(sigSp);
+        let curRadio = false;
+        setSignalRadio = on => { const next = !!on; if (next === curRadio) return; curRadio = next; const mt = next ? sigTexRadio : sigTexNormal; sigSp.material.map = mt.tex; sigSp.material.needsUpdate = true; sigSp.scale.set(mt.sx, mt.sy, 1); sigSp.position.y = next ? 2.85 : 2.5; }; } }
 
     // 離隔の寸法線（近接の確認の見本。その日に関係する2か所だけ）：両端の矢じり＋札。値は形から計算する
     const KATA = mm(XS(0));   // 掘削の法肩（中心からの距離 m）
@@ -2263,7 +2278,7 @@
     }
     const SL = 2.2, TRAVEL = 5.2;   // 吊りワイヤの高さ・運ぶときの函の中心の高さ（m）
     const center = cy => new THREE.Vector3(mm(CX), 0, mm(cy));
-    function plerp(C, A, B, u) {   // 旋回の中心 C のまわりに回して A → B。近いほうへ回さず、下流側だけを通す（旋回範囲の設定。2026-12-24）
+    function plerp(C, A, B, u) {   // 旋回の中心 C のまわりに回して A → B。近いほうへ回さず、上流側だけを通す（右旋回。2026-12-28 修正）
       const a0 = swAng(Math.atan2(A.z - C.z, A.x - C.x)), a1 = swAng(Math.atan2(B.z - C.z, B.x - C.x)), r0 = Math.hypot(A.x - C.x, A.z - C.z), r1 = Math.hypot(B.x - C.x, B.z - C.z);
       const a = lerp(a0, a1, u), r = lerp(r0, r1, u);
       return new THREE.Vector3(C.x + r * Math.cos(a), lerp(A.y, B.y, u), C.z + r * Math.sin(a));
@@ -2274,15 +2289,16 @@
       let ci = units.findIndex((u, i) => day < subs[i][1]); if (ci < 0) ci = NU;
       const posB = ci >= 3, cy = posB ? CYB : CYA;
       units.forEach((u, i) => { u.g.position.copy(i < ci ? u.pin : u.pst); });
-      let hook = null, att = -1, cyNow = cy;
+      let hook = null, att = -1, cyNow = cy, isRadio = false;
       const hi = c => c.clone().setY(TRAVEL + mm(H / 2) + SL + 1.0);
       if (ci >= NU) { hook = hi(units[NU - 1].pin); }
       else {
         const u = units[ci], C = center(cy);
         let p = subRaw(4, ci + 1, day);
-        const prev = ci === 0 ? hi(units[0].pst.clone().setX(units[0].pst.x + 2)) : hi(units[ci - 1].pin);
-        if (ci === 3) { if (p < 0.22) { cyNow = lerp(CYA, CYB, ss(p / 0.22)); hook = hi(new THREE.Vector3(mm(CX) + 3.5, 0, mm(cyNow) + 1.0)); p = -1; } else p = (p - 0.22) / 0.78; }
+        const prev = ci === 0 ? hi(new THREE.Vector3(mm(CX) - 6, 0, mm(CYA) - 4)) : hi(units[ci - 1].pin);
+        if (ci === 3) { if (p < 0.22) { cyNow = lerp(CYA, CYB, ss(p / 0.22)); hook = hi(new THREE.Vector3(mm(CX) + 3.5, 0, mm(cyNow) - 4.0)); p = -1; } else p = (p - 0.22) / 0.78; }
         if (p >= 0) {
+          isRadio = (p >= 0.07 && p < 0.66);
           const st = u.pst, up = st.clone().setY(TRAVEL), inUp = u.pin.clone().setY(TRAVEL);
           if (p < 0.07) hook = plerp(C, prev, hi(st), ss(p / 0.07));
           else if (p < 0.14) hook = top(st).lerp(hi(st), 1 - ss((p - 0.07) / 0.07));
@@ -2298,6 +2314,7 @@
           }
         }
       }
+      setSignalRadio(isRadio);
       place(crn, CX, cyNow + 0.6 * CRS * 1000, Math.PI / 2);
       ring.position.set(mm(CX), 0, mm(cyNow));
       craneHook(hook);
