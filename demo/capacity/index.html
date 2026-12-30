@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>砂防堰堤の堆砂容量のデモ｜渓流をクリックで概略計算書｜civilAI（技術士）</title>
+<meta name="description" content="地図の渓流をクリックし、渓床から水通し天端までの高さを入力すると、国土地理院の航空レーザの標高データから、砂防堰堤の堆砂容量の概略と、堆砂の範囲の平面図・縦断図を作成します。施設配置計画などで概略の規模を把握する用途です。登録・インストールは不要。PDFに出力できます。"><meta property="og:title" content="砂防堰堤の堆砂容量のデモ｜渓流をクリックで概略計算書｜civilAI（技術士）"><meta property="og:description" content="地図の渓流をクリックし、渓床から水通し天端までの高さを入力すると、国土地理院の航空レーザの標高データから、砂防堰堤の堆砂容量の概略と、堆砂の範囲の平面図・縦断図を作成します。施設配置計画などで概略の規模を把握する用途です。登録・インストールは不要。PDFに出力できます。"><meta property="og:type" content="website">
+<meta property="og:url" content="https://civil-ai-study.github.io/civilai-site/demo/capacity/"><meta property="og:image" content="https://civil-ai-study.github.io/civilai-site/images/demo_capacity_ogp.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://civil-ai-study.github.io/civilai-site/demo/capacity/"><link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Yu Gothic UI","Meiryo",sans-serif;color:#1b2733;background:#e9edf1;display:grid;grid-template-columns:minmax(420px,1fr) 720px;height:100vh;overflow:hidden}
+#left{background:#17324d;color:#fff;display:flex;flex-direction:column;min-width:0;min-height:0}
+#bar{display:flex;gap:14px;align-items:center;padding:10px 14px;font-size:14px;flex-wrap:wrap}#bar b{font-size:18px}
+#sf{position:relative;display:flex;flex:1;min-width:250px;max-width:440px}#sq{font:16px inherit;flex:1;min-width:0;border:0;border-radius:6px 0 0 6px;padding:8px 12px}#sf>button{border:0;border-radius:0 6px 6px 0;background:#2f9e6e;color:#fff;font:700 15px inherit;padding:0 16px;cursor:pointer}
+#sl{position:absolute;z-index:8;left:0;right:0;top:calc(100% + 4px);max-height:300px;overflow:auto;background:#fff;color:#17324d;border-radius:6px;box-shadow:0 6px 24px #0006}#sl button,#sl p{display:block;width:100%;margin:0;padding:9px 14px;border:0;border-bottom:1px solid #dde4ea;background:none;color:inherit;font:15px inherit;text-align:left}#sl button{cursor:pointer}#sl button:hover,#sl button:focus{background:#fff3c4}
+#map{position:relative;flex:1;min-height:360px;overflow:hidden;background:#dfe6ec}#cv{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+#msg{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 120px);background:#ffc400;color:#17324d;font-weight:700;font-size:22px;line-height:1.35;text-align:center;padding:10px 22px;border-radius:10px;border:3px solid #17324d;box-shadow:0 3px 14px #0006;pointer-events:none}#msg.ok,#msg.ng{font-size:17px;padding:7px 16px;background:#fff}#msg.ng{border-color:#b3261e;color:#b3261e}#msg small{display:block;font-size:14px}#msg a{display:none;pointer-events:auto;color:#0b4f9c}
+#zm{position:absolute;right:12px;top:12px;display:grid;gap:4px}#zm button{width:40px;height:40px;font-size:20px;border:0;border-radius:5px;background:#fff;color:#17324d;cursor:pointer}
+#src{position:absolute;right:0;bottom:0;background:#fffc;color:#17324d;font-size:11px;padding:2px 6px}#src a{color:inherit}
+#lg{position:absolute;left:8px;bottom:26px;background:#fffd;color:#17324d;font-size:13px;padding:6px 10px;border-radius:6px;line-height:1.7}#lg i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px;border:1px solid #17324d}
+#cond{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;padding:10px 14px 0;font-size:15px}#cond input,#cond select{font:700 17px inherit;padding:5px 6px;border:0;border-radius:5px;width:84px}#cond select{width:auto;font-size:15px}
+#mv{display:none;gap:6px;align-items:center;font-size:14px}body.done #mv{display:flex}#mv button{font:700 14px inherit;padding:8px 12px;border:0;border-radius:5px;background:#fff;color:#17324d;cursor:pointer}
+#ans{display:grid;grid-template-columns:repeat(2,1fr) auto;gap:8px;padding:10px 14px}#ans div{background:#35506b;color:#cfe0ee;border-radius:7px;padding:5px 12px;font-size:13px;font-weight:700}#ans b{font-size:26px;line-height:1.15}body.done #ans div{background:#ffc400;color:#17324d}
+#ans span.b{display:grid;gap:5px;grid-column:3;grid-row:1/3}#ans button{font:700 14px inherit;border:0;border-radius:6px;background:#fff;color:#17324d;cursor:pointer;padding:0 14px;min-height:38px}#ans button:disabled{opacity:.45;cursor:default}#ans #hb{background:#2f9e6e;color:#fff}
+#nt{margin:0;padding:0 14px 10px;font-size:14px;color:#ffe08a}
+#hp{position:fixed;z-index:9;left:12px;bottom:96px;width:min(480px,94vw);max-height:80vh;overflow:auto;background:#fff;color:#1b2733;border-radius:10px;box-shadow:0 8px 32px #0006}#hd{background:#2f9e6e;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-size:18px}#hd button{border:0;border-radius:6px;padding:6px 14px;font:700 14px inherit;background:#fff;color:#17324d;cursor:pointer}#hc{padding:8px 20px 14px;font-size:15px;line-height:1.7}#hc h3{margin:8px 0 2px;font-size:16px}#hc ol,#hc ul{margin:0;padding-left:24px}#hc p{margin:8px 0 0;font-size:13px;color:#444}
+#back{padding:8px 14px 0}#back a{color:#cfe0ee;font-size:13px;margin-right:12px}@media print{#back{display:none}}#more .go{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}#more .go a{display:flex;flex-direction:column;justify-content:center;text-align:center;min-height:58px;padding:6px 8px;border:2px solid #ffc400;border-radius:8px;font-size:17px;line-height:1.3;text-decoration:none;background:#ffc400;color:#17324d}#more .go a.k{background:#fff;border-color:#fff}#more .go small{font-size:12px;font-weight:400}@media(max-width:1100px){#more .go{position:fixed;z-index:7;left:0;right:0;bottom:0;margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#17324d;box-shadow:0 -3px 12px #0005}body.done{padding-bottom:80px}}#right{overflow:auto}
+#more{display:none;width:680px;max-width:100%;margin:16px auto 0;padding:12px 18px;background:#17324d;color:#fff;border-radius:8px;font-size:14px;line-height:1.7}body.done #more{display:block}#more b{display:block;margin-bottom:4px}#more a{display:block;color:#ffc400;font-weight:700;padding:6px 0}
+#sheet{width:680px;min-height:962px;margin:16px auto;background:#fff;padding:38px 48px;box-shadow:0 2px 14px #0003;font-family:"Yu Mincho","MS Mincho",serif;font-size:14.5px;line-height:1.6}
+#sheet h2{font-size:22px;text-align:center;margin:0 0 6px;letter-spacing:.12em}#sheet h3{font-size:16px;margin:14px 0 4px}#sheet p{margin:4px 0}#sheet ul{margin:4px 0;padding-left:22px}
+table{border-collapse:collapse;width:100%;margin:5px 0}th,td{border:1px solid #555;padding:3px 8px;text-align:center;font-weight:400}th{background:#eef2f5}td.l{text-align:left}.t5 td{white-space:nowrap}
+#sheet img{display:block;width:100%;border:1px solid #777}.n{font-size:12px;color:#444}.big{font-size:17px;font-weight:700;text-align:center;border:2px solid #17324d;padding:6px;margin:8px 0!important;font-family:"Yu Gothic UI","Meiryo",sans-serif}
+.g{font-family:"Yu Gothic UI","Meiryo",sans-serif;color:#17324d;max-width:460px;margin:70px auto 0}.g h2{letter-spacing:0!important;font-size:24px!important;margin-bottom:18px!important}.g ol{list-style:none;margin:0;padding:0;counter-reset:n}.g li{counter-increment:n;position:relative;padding:12px 12px 12px 62px;margin:0 0 10px;background:#f2f6f9;border-radius:10px;font-size:17px;font-weight:700}.g li:before{content:counter(n);position:absolute;left:14px;top:12px;width:34px;height:34px;border-radius:50%;background:#17324d;color:#fff;text-align:center;line-height:34px}.g li small{display:block;font-weight:400;font-size:14px;color:#44566a}.g button{display:block;width:100%;margin-top:18px;border:0;border-radius:10px;background:#d2241a;color:#fff;font:700 20px inherit;padding:14px;cursor:pointer}.g.w{text-align:center;font-size:20px;font-weight:700;padding-top:140px}
+@page{size:A4 portrait;margin:14mm}@media print{body{display:block;height:auto;overflow:visible;background:#fff}#left,#hp,#more{display:none!important}#right{overflow:visible}#sheet{margin:0;padding:0;width:auto;min-height:0;box-shadow:none}}
+@media(max-width:1100px){body{display:block;height:auto;overflow:auto}#map{height:58vh}#sheet{width:100%;padding:22px 14px;min-height:0}#ans{grid-template-columns:repeat(2,1fr)}#ans span.b{grid-column:1/-1;grid-row:auto;grid-template-columns:repeat(2,1fr)}#ans div{padding:5px 8px}#ans b{font-size:clamp(20px,5.4vw,26px)}#ans button{padding:9px}#msg{font-size:18px;padding:8px 14px;max-width:calc(100% - 112px)}#msg.ok,#msg.ng{font-size:15px}#msg.ok a{display:block}#msg.ok{padding:5px 12px;top:8px}#bar{padding:8px 12px;gap:8px}#sf{max-width:none;flex-basis:100%}.g{margin-top:10px}.g.w{padding:30px 0}#cond label{flex-basis:100%}th,td{padding:3px 4px}#more{border-radius:0}}
+</style></head><body>
+<div id="left"><nav id="back"><a href="../../index.html">← civilAI トップ</a><a href="../../3d.html">3D・4Dを触る</a><a href="../profile/" data-goatcounter-click="demo-capacity-nav-to-profile">渓流縦断図のデモ</a></nav><div id="bar"><b>砂防堰堤の堆砂容量（概略）</b><form id="sf" role="search"><input id="sq" type="search" placeholder="地名・川の名前で移動" aria-label="地名・川の名前で移動" autocomplete="off"><button>検索</button><div id="sl" hidden></div></form></div>
+<div id="map"><canvas id="cv"></canvas><div id="msg" role="status"></div><div id="zm"><button aria-label="拡大">＋</button><button aria-label="縮小">－</button></div>
+<div id="lg" hidden><span><i style="background:#8f3f0c"></i>堆砂の範囲（現渓床勾配の1/2）</span><br><span><i style="background:#e9a15f"></i>堆砂の範囲（現渓床勾配の2/3）</span></div>
+<div id="src">出典：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院（地理院タイル）</a>に堆砂の範囲を追記</div></div>
+<div id="cond"><label>渓床から水通し天端までの高さ <input id="h" type="number" min="1" max="30" step="0.5" value="5" inputmode="decimal"> m</label>
+<label>現渓床勾配 1/<input id="i0" type="number" min="1" max="200" step="0.1" placeholder="自動" inputmode="decimal" aria-label="現渓床勾配の分母。空欄は標高データから自動で算出"></label>
+<label>地図 <select id="base"><option value="std">標準地図<option value="pale">淡色地図<option value="seamlessphoto">写真</select></label>
+<span id="mv">堰堤の位置を移動<button id="dn">下流へ10m</button><button id="up">上流へ10m</button></span></div>
+<div id="ans"><div>堆砂容量（現渓床勾配の2/3）<br><b id="oV2">－</b> m³</div><div>堆砂容量（現渓床勾配の1/2）<br><b id="oV1">－</b> m³</div><div>堆砂延長（2/3）<br><b id="oL">－</b> m</div><div>現渓床勾配<br><b id="oI">－</b></div><span class="b"><button id="pdf" disabled>PDF・印刷</button><button id="hb">ヘルプ</button></span></div>
+<p id="nt">概略の規模を把握する用途です。設計の数量は、地形測量（縮尺 1/500〜1/1000）を実施してから算出します。</p></div>
+<div id="hp" role="dialog" aria-label="ヘルプ" hidden><div id="hd"><b>ヘルプ</b><button id="hx">閉じる</button></div><div id="hc"><h3>用途</h3><ul><li>砂防計画の施設配置計画や予備設計の段階で、概略の堆砂量を把握する</li><li>設計の数量は、地形測量（縮尺 1/500〜1/1000）を実施してから算出する</li></ul><h3>操作手順</h3><ol><li>地名・川の名前で検索し、山地の渓流を表示する</li><li>地図を拡大し、堰堤を計画する地点で渓流をクリックする</li><li>渓床から水通し天端までの高さを入力する。現渓床勾配は、空欄なら標高データから算出する。測量の値があれば入力する</li><li>堆砂容量・堆砂の範囲・縦断図を確認する。「PDF・印刷」で出力する</li></ol>
+<h3>入力する高さ</h3><ul><li>渓床から水通し天端までの高さです。基礎の底からの高さ（堤高）を入力すると、容量が大きく出ます</li></ul>
+<h3>確認する項目</h3><ul><li>赤い線（堰堤の軸）が、計画する位置で渓流を横切っているか</li><li>堆砂の範囲が谷の中に収まっているか</li><li>範囲の中に、既設の堰堤・池・道路の盛土が無いか</li></ul><p>標高は国土地理院の航空レーザの標高データ（1mメッシュ。無い地点は5mメッシュ）です。航空レーザの標高データが無い地点は計算しません。既設の堰堤・ダム・ため池の検算には使用できません。検索した語は、国土地理院の検索サービスに送信されます。</p></div></div>
+<div id="right"><aside id="more"><b>この画面は、生成AIに依頼して作成しました</b><div class="go"><a href="https://note.com/civilai/n/n784af85472a8" target="_blank" rel="noopener" data-goatcounter-click="demo-capacity-to-note">作り方の記事を読む<small>元の流域面積の画面</small></a><a href="../../kenshu.html" data-goatcounter-click="demo-capacity-to-kenshu" class="k">AI講習の相談<small>30分・無料・オンライン</small></a></div><a href="../profile/" data-goatcounter-click="demo-capacity-to-profile">渓流の縦断図と、勾配による区間を作成するデモ</a></aside><main id="sheet"></main></div>
+<script>
+const $=i=>document.getElementById(i),TS=256,GSI='https://cyberjapandata.gsi.go.jp/xyz/',EQ=40075016.7;
+const BASE={std:['std','png'],pale:['pale','png'],seamlessphoto:['seamlessphoto','jpg']};
+const toW=(lat,lon)=>{const s=Math.sin(lat*Math.PI/180);return[(lon+180)/360,.5-Math.log((1+s)/(1-s))/(4*Math.PI)]};
+const latOf=y=>Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI,lonOf=x=>x*360-180;
+const q=new URLSearchParams(location.search),TAP=matchMedia('(pointer:coarse)').matches?'タップ':'クリック';
+const EX=[34.231341,136.134161];   /* 見本の渓流（記事106の案1。滝・既設堰堤の段差が無い渓流） */
+const V={z:+(q.get('z')||(q.get('lat')?17:15)),c:toW(+(q.get('lat')||EX[0]),+(q.get('lon')||EX[1]))},cache=new Map();
+let S=null,R=null,busy=false,show=!q.get('lat');window.__R=()=>R;
+const cv=$('cv'),cx=cv.getContext('2d');
+/* ---------- 地図 ---------- */
+function tile(kind,z,x,y){const b=BASE[kind],u=GSI+b[0]+'/'+z+'/'+x+'/'+y+'.'+b[1];let t=cache.get(u);if(!t){t=new Image;t.crossOrigin='anonymous';t.done=new Promise(r=>{t.onload=()=>{t.ok=1;req();r()};t.onerror=()=>{t.bad=1;r()}});t.src=u;cache.set(u,t)}return t}
+let raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint(cx,cv.width,cv.height,V,cv.d,$('base').value)})};
+function paint(g,w,h,v,dpr,kind,R0){const R=R0||window.__R();const Sc=TS*2**v.z*dpr,x0=v.c[0]*Sc-w/2,y0=v.c[1]*Sc-h/2,k=TS*dpr;g.fillStyle='#dfe6ec';g.fillRect(0,0,w,h);
+ for(let ty=Math.floor(y0/k);ty*k<y0+h;ty++)for(let tx=Math.floor(x0/k);tx*k<x0+w;tx++){const t=tile(kind,v.z,tx,ty);if(t.ok)g.drawImage(t,Math.round(tx*k-x0),Math.round(ty*k-y0),k,k)}
+ if(!R)return;const X=p=>p[0]*Sc-x0,Y=p=>p[1]*Sc-y0;
+ /* 堆砂の範囲 */
+ const b=R.bmp;if(b){g.imageSmoothingEnabled=false;g.drawImage(b.c,X(b.w0),Y(b.w0),(b.w1[0]-b.w0[0])*Sc,(b.w1[1]-b.w0[1])*Sc);g.imageSmoothingEnabled=true}
+ /* 主流路 */
+ g.lineJoin=g.lineCap='round';g.beginPath();R.line.forEach((p,i)=>i?g.lineTo(X(p),Y(p)):g.moveTo(X(p),Y(p)));g.lineWidth=2.4*dpr;g.strokeStyle='#0b4f9c';g.stroke();
+ /* 堰堤の軸 */
+ g.beginPath();g.moveTo(X(R.ax[0]),Y(R.ax[0]));g.lineTo(X(R.ax[1]),Y(R.ax[1]));g.lineWidth=8*dpr;g.strokeStyle='#fff';g.stroke();g.lineWidth=5*dpr;g.strokeStyle='#d2241a';g.stroke();
+ g.font=`700 ${14*dpr}px "Yu Gothic UI",Meiryo,sans-serif`;g.textBaseline='middle';const t='堰堤の軸',qw=g.measureText(t).width,px=X(R.pt),py=Y(R.pt),l=(R.ux>0||px+qw+34*dpr>w)&&px-qw-30*dpr>0?-qw-30*dpr:18*dpr;g.fillStyle='#fffd';g.fillRect(px+l,py-11*dpr,qw+12*dpr,22*dpr);g.fillStyle='#17324d';g.fillText(t,px+l+6*dpr,py+dpr);g.textBaseline='alphabetic'}
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;cv.d=d;req()}
+new ResizeObserver(size).observe($('map'));
+const pts=new Map();let dn=null,pz=0;
+const at=e=>{const r=cv.getBoundingClientRect(),Sc=TS*2**V.z;return[V.c[0]+(e.clientX-r.left-r.width/2)/Sc,V.c[1]+(e.clientY-r.top-r.height/2)/Sc]};
+const zoom=(d,p)=>{const z=Math.max(6,Math.min(18,V.z+d));if(z===V.z)return;const k=2**(V.z-z);if(p)V.c=[p[0]+(V.c[0]-p[0])*k,p[1]+(V.c[1]-p[1])*k];V.z=z;req();hint()};
+const gap=()=>{const[a,b]=[...pts.values()];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
+cv.onpointerdown=e=>{pts.set(e.pointerId,e);cv.setPointerCapture(e.pointerId);if(pts.size===1)dn={x:e.clientX,y:e.clientY,c:[...V.c],m:0};else{dn&&(dn.m=2);pz=gap()}};
+cv.onpointermove=e=>{if(!dn||!pts.has(e.pointerId))return;pts.set(e.pointerId,e);if(pts.size>1){const k=gap()/pz;if(k>1.45||k<.69){const[a,b]=[...pts.values()];zoom(k>1?1:-1,at({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2}));pz=gap()}return}
+ if(dn.m===2)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y;if(Math.hypot(dx,dy)>(e.pointerType==='mouse'?5:10))dn.m=1;if(dn.m){const Sc=TS*2**V.z;V.c=[dn.c[0]-dx/Sc,dn.c[1]-dy/Sc];req()}};
+cv.onpointerup=e=>{pts.delete(e.pointerId);const d=dn;if(pts.size)return;dn=null;if(!d||d.m||busy)return;if(V.z<15){say(`地図を拡大してから${TAP}<small>右上の「＋」で拡大</small>`);return}go(at(e))};
+cv.onpointercancel=e=>{pts.delete(e.pointerId);if(!pts.size)dn=null};
+cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1:-1,at(e))};$('zm').children[0].onclick=()=>zoom(1);$('zm').children[1].onclick=()=>zoom(-1);$('base').onchange=()=>req();
+function say(h,c=''){$('msg').innerHTML=h;$('msg').className=c}
+const ASK=()=>V.z<15?`地図を拡大<small>堰堤を計画する地点で、渓流を${TAP}</small>`:`堰堤を計画する地点で、渓流を${TAP}`;
+function hint(){if(!R&&!busy)say(ASK())}
+/* ---------- 地名の検索（国土地理院） ---------- */
+$('sf').onsubmit=async e=>{e.preventDefault();const k=$('sq').value.trim(),l=$('sl');if(!k)return;l.hidden=false;l.innerHTML='<p>検索中…</p>';let d=[];try{d=await(await fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q='+encodeURIComponent(k))).json()}catch(_){l.innerHTML='<p>検索できませんでした</p>';return}
+ d=d.filter(x=>x.geometry).slice(0,10);l.innerHTML='';if(!d.length){l.innerHTML='<p>見つかりませんでした。市町村名でも検索できます</p>';return}
+ for(const x of d){const b=document.createElement('button');b.type='button';b.textContent=x.properties.title;b.onclick=()=>{l.hidden=true;V.c=toW(x.geometry.coordinates[1],x.geometry.coordinates[0]);V.z=15;show=false;req();hint()};l.append(b)}};
+addEventListener('pointerdown',e=>{if(!$('sf').contains(e.target))$('sl').hidden=true});
+$('hb').onclick=()=>$('hp').hidden=!$('hp').hidden;$('hx').onclick=()=>$('hp').hidden=true;$('pdf').onclick=()=>print();
+/* ---------- 標高データ ---------- */
+async function demTile(layer,z,x,y){const r=await fetch(GSI+layer+'/'+z+'/'+x+'/'+y+'.png').catch(()=>null);if(!r)throw Error('標高データを読み込めませんでした。通信の状態を確認してください');if(!r.ok)return null;
+ const b=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),c=new OffscreenCanvas(TS,TS).getContext('2d',{willReadFrequently:true});c.drawImage(b,0,0);return c.getImageData(0,0,TS,TS).data}
+/* w を含むタイルを中心に n×n 枚。欠測は NaN */
+async function grid(layer,z,w,n){const Sc=TS*2**z,tx=Math.floor(w[0]*Sc/TS),ty=Math.floor(w[1]*Sc/TS),h=n>>1,N=n*TS,E=new Float32Array(N*N).fill(NaN),job=[];
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++)job.push(demTile(layer,z,tx-h+i,ty-h+j).then(d=>{if(!d)return;for(let y=0;y<TS;y++)for(let x=0;x<TS;x++){const p=(y*TS+x)*4,v=d[p]*65536+d[p+1]*256+d[p+2];if(v!==8388608)E[(j*TS+y)*N+i*TS+x]=(v<8388608?v:v-16777216)*.01}}));
+ await Promise.all(job);return{E,nx:N,ny:N,x0:(tx-h)*TS,y0:(ty-h)*TS,z,cell:EQ*Math.cos(latOf(w[1])*Math.PI/180)/Sc}}
+const gxy=(D,w)=>{const Sc=TS*2**D.z;return[Math.floor(w[0]*Sc)-D.x0,Math.floor(w[1]*Sc)-D.y0]},wOf=(D,x,y)=>{const Sc=TS*2**D.z;return[(D.x0+x+.5)/Sc,(D.y0+y+.5)/Sc]};
+/* w の周り r m の欠測の割合 */
+function nanRate(D,w,r){const[gx,gy]=gxy(D,w),n=Math.round(r/D.cell);let a=0,b=0;for(let y=gy-n;y<=gy+n;y++)for(let x=gx-n;x<=gx+n;x++){b++;if(x<0||y<0||x>=D.nx||y>=D.ny||D.E[y*D.nx+x]!==D.E[y*D.nx+x])a++}return a/b}
+/* 欠測（川の水面など）を、隣の有効な格子の最低値で順に補う。10mメッシュの値で補うと、流路に壁ができる */
+function fillNear(D){const{E,nx,ny}=D;let L=[];for(let k=0;k<E.length;k++)if(E[k]!==E[k])L.push(k);
+ for(let it=0;it<40&&L.length;it++){const up=[],rest=[];for(const k of L){const x=k%nx,y=(k/nx)|0;let m=Infinity;if(x>0&&E[k-1]<m)m=E[k-1];if(x<nx-1&&E[k+1]<m)m=E[k+1];if(y>0&&E[k-nx]<m)m=E[k-nx];if(y<ny-1&&E[k+nx]<m)m=E[k+nx];if(m<Infinity)up.push(k,m);else rest.push(k)}
+  if(!up.length)break;for(let i=0;i<up.length;i+=2)E[up[i]]=up[i+1];L=rest}return L}
+/* ---------- 水の流れる向き（低い所から順にたどる。くぼ地は水があふれる高さまで埋める）。流域面積のデモと同じ方法 ---------- */
+function flow(D,inj){const{E,nx,ny}=D,W=nx+2,M=W*(ny+2),F=new Float32Array(M).fill(1e9),G=new Float32Array(M).fill(1e9);
+ for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const v=E[y*nx+x],k=(y+1)*W+x+1;G[k]=F[k]=v===v?v:-9999}
+ const seen=new Uint8Array(M),P=new Int32Array(M).fill(-1),O=new Int32Array(nx*ny),H=new Int32Array(nx*ny+1);let hn=0,on=0;
+ const push=c=>{let i=hn++;const v=F[c];while(i){const p=(i-1)>>1;if(F[H[p]]<=v)break;H[i]=H[p];i=p}H[i]=c},pop=()=>{const t=H[0],c=H[--hn],v=F[c];let i=0;for(;;){let k=2*i+1;if(k>=hn)break;if(k+1<hn&&F[H[k+1]]<F[H[k]])k++;if(F[H[k]]>=v)break;H[i]=H[k];i=k}H[i]=c;return t};
+ for(let k=0;k<M;k++){const x=k%W,y=(k/W)|0;if(!x||!y||x===W-1||y===ny+1){seen[k]=1;continue}if(x===1||y===1||x===nx||y===ny||G[k]<-9000){seen[k]=1;push(k)}}
+ const nb=[1,W,-1,-W,W+1,W-1,-W-1,-W+1];let pit=[],pi=0;
+ while(hn||pi<pit.length){let c;if(pi<pit.length)c=pit[pi++];else{pit=[];pi=0;c=pop()}O[on++]=c;const fc=F[c];for(let i=0;i<8;i++){const n=c+nb[i];if(seen[n])continue;seen[n]=1;P[n]=c;if(G[n]<=fc){F[n]=fc;pit.push(n)}else push(n)}}
+ const a0=(D.cell/1000)**2,A=new Float32Array(M),Rk=new Float32Array(M);
+ for(let i=0;i<on;i++){const k=O[i];A[k]=G[k]>-9000?a0:0;Rk[k]=A[k]+(inj?inj[k]:0)}
+ for(let i=on-1;i>=0;i--){const k=O[i],p=P[k];if(p>=0){A[p]+=A[k];Rk[p]+=Rk[k]}}
+ return{P,O,on,A,Rk,W,G,nb}}
+/* 1mの範囲の外から入る流れ：端の格子に、5mで求めた集水面積を渡す（主流路の選び方だけに使う） */
+function inflow(D,D5,F5){const{E,nx,ny}=D,W=nx+2,inj=new Float32Array(W*(ny+2)),W5=F5.W;
+ const a5=(x,y)=>{const w=wOf(D,x,y),[gx,gy]=gxy(D5,w);let m=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=gx+i,Y=gy+j;if(X<0||Y<0||X>=D5.nx||Y>=D5.ny)continue;const a=F5.A[(Y+1)*W5+X+1];if(a>m)m=a}return m};
+ const one=(x,y)=>{const e=E[y*nx+x];if(e!==e)return;const a=a5(x,y);if(a<.01)return;let b=-1,be=e;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=x+i,Y=y+j;if(X<1||Y<1||X>nx-2||Y>ny-2)continue;const v=E[Y*nx+X];if(v<be){be=v;b=(Y+1)*W+X+1}}if(b>=0)inj[b]+=a};
+ for(let x=0;x<nx;x++){one(x,0);one(x,ny-1)}for(let y=1;y<ny-1;y++){one(0,y);one(nx-1,y)}return inj}
+/* w の周り rad m にある主流路（集水面積が、範囲内の最大の半分以上）の格子のうち、w に最も近いもの。
+   集水面積が最大の格子を選ぶと、いつも下流側へずれる */
+function snap(D,F,w,rad){const[gx,gy]=gxy(D,w),r=Math.max(1,Math.round(rad/D.cell)),W=F.W;let m=0;const each=f=>{for(let y=gy-r;y<=gy+r;y++)for(let x=gx-r;x<=gx+r;x++){if(x<0||y<0||x>=D.nx||y>=D.ny)continue;f((y+1)*W+x+1,(x-gx)**2+(y-gy)**2)}};
+ each(k=>{if(F.Rk[k]>m)m=F.Rk[k]});let b=(gy+1)*W+gx+1,bd=1e9;each((k,d)=>{if(F.Rk[k]>=m*.5&&d<bd){bd=d;b=k}});return b}
+/* ---------- 堰堤の位置を決めたあとの準備：上流の格子・流路の距離・主流路・現渓床勾配 ---------- */
+function setDam(c){const{D,F}=S,{P,O,on,A,Rk,W,G,nb}=F,M=P.length,m=new Uint8Array(M),ln=new Float32Array(M),sref=new Float32Array(M),cell=D.cell,dg=cell*Math.SQRT2;m[c]=1;
+ const thr=Math.max(.01,(S.area||A[c])/250);
+ for(let i=0;i<on;i++){const k=O[i],p=P[k];if(k!==c&&p>=0&&m[p]){m[k]=1;const d=Math.abs(k-p);ln[k]=ln[p]+(d===1||d===W?cell:dg);sref[k]=A[k]>=thr?ln[k]:sref[p]}}
+ const path=[c];for(let k=c;;){let b=-1,ba=0;for(let i=0;i<8;i++){const n=k+nb[i];if(m[n]&&P[n]===k&&Rk[n]>ba){b=n;ba=Rk[n]}}if(b<0)break;path.push(b);k=b}
+ const z0=G[c];let e=path[path.length-1];for(const k of path)if(ln[k]>=200){e=k;break}
+ let j=0;while(j<path.length-1&&ln[path[j]]<40)j++;let ux=path[j]%W-c%W,uy=((path[j]/W)|0)-((c/W)|0);const un=Math.hypot(ux,uy)||1;ux/=un;uy/=un;
+ Object.assign(S,{c,m,ln,sref,thr,path,z0,i0:(G[e]-z0)/Math.max(ln[e],1),i0len:ln[e],ux,uy})}
+/* 堆砂面：水通し天端を通り、流路に沿った距離 s で crest＋ip×s。谷の横断方向は水平（平均断面法と同じ考え方）。
+   堰堤の格子から広げ、地盤が堆砂面より低い格子を数える。堰堤の軸より下流側には広げない */
+function capacity(crest,ip,keep){const{D,F,c,m,sref,thr,ux,uy}=S,{A,W,G}=F,M=G.length,fill=keep||new Uint8Array(M),st=[c],cell=D.cell,ca=cell*cell,rr=(150/cell)**2,cx0=c%W,cy0=(c/W)|0,nb=[1,W,-1,-W];fill[c]=1;let V=0,n=0,L=0,edge=false;
+ while(st.length){const k=st.pop(),dz=crest+ip*sref[k]-G[k];if(dz>0){V+=dz*ca;n++;if(m[k]&&A[k]>=thr&&sref[k]>L)L=sref[k]}
+  for(let i=0;i<4;i++){const t=k+nb[i];if(fill[t])continue;const g=G[t];if(g>1e8){edge=true;continue}if(g<-9000)continue;const x=t%W-cx0,y=((t/W)|0)-cy0;
+   if(!m[t]){if(x*ux+y*uy<0||x*x+y*y>rr)continue}else if(x*x+y*y<=rr&&x*ux+y*uy<-.5)continue;if(g<crest+ip*sref[t]){fill[t]=1;st.push(t)}}}
+ return{V,area:n*ca,L,edge,fill}}
+const RT=[[1/2,'1/2'],[2/3,'2/3']];
+function evaluate(){const h=+$('h').value;if(!(h>=1&&h<=30)){say('高さは 1〜30m で入力','ng');return}const{D,F,c,z0,path,ln}=S,W=F.W,crest=z0+h,iu=+$('i0').value,man=iu>=1&&iu<=200,i0=man?1/iu:S.i0;
+ if(!(i0>.005)){fail('この地点は渓床の勾配がほとんど無く、堆砂面を決められません。上流の地点を選んでください');return}
+ const res=RT.map(([r,nm])=>{const raw=i0*r,ip=Math.min(raw,1/6),k=capacity(crest,ip);return{r,nm,ip,cap:raw>1/6,...k}});
+ if(res.some(x=>x.edge)){fail('堆砂の範囲が、読み込んだ標高データの外まで続きます。高さを下げるか、別の地点を選んでください');return}
+ /* 高さと容量 */
+ const tb=[];for(const d of[-2,-1,0,1,2]){const H=h+d;if(H<1)continue;tb.push({H,v:RT.map(([r])=>{const k=capacity(z0+H,Math.min(i0*r,1/6));return k.edge?NaN:k.V})})}
+ /* 地図に重ねる範囲（1/2 は濃く、2/3 だけの所は淡く） */
+ const f1=res[0].fill,f2=res[1].fill;let x0=1e9,y0=1e9,x1=0,y1=0;for(let k=0;k<f2.length;k++)if(f2[k]||f1[k]){const x=k%W-1,y=((k/W)|0)-1;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ const bw=x1-x0+1,bh=y1-y0+1,bc=document.createElement('canvas');bc.width=bw;bc.height=bh;const bg=bc.getContext('2d'),im=bg.createImageData(bw,bh);
+ for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const k=(y0+y+1)*W+x0+x+1,p=(y*bw+x)*4;if(f1[k]){im.data[p]=143;im.data[p+1]=63;im.data[p+2]=12;im.data[p+3]=175}else if(f2[k]){im.data[p]=233;im.data[p+1]=161;im.data[p+2]=95;im.data[p+3]=185}}
+ bg.putImageData(im,0,0);const Sc=TS*2**D.z,bmp={c:bc,w0:[(D.x0+x0)/Sc,(D.y0+y0)/Sc],w1:[(D.x0+x1+1)/Sc,(D.y0+y1+1)/Sc]};
+ /* 堰堤の軸：流路に直角。天端の高さで谷の斜面に当たる所まで */
+ const cx0=c%W-1,cy0=((c/W)|0)-1,ax=[];for(const sg of[1,-1]){let d=0;for(;d*D.cell<80;d++){const x=Math.round(cx0-S.uy*sg*(d+1)),y=Math.round(cy0+S.ux*sg*(d+1));if(x<0||y<0||x>=D.nx||y>=D.ny||!(D.E[y*D.nx+x]<crest))break}ax.push(wOf(D,cx0-S.uy*sg*(d+1),cy0+S.ux*sg*(d+1)))}
+ const Lm=Math.max(res[1].L,res[0].L),Lx=Math.max(120,Lm*1.25),pf=[],line=[];for(const k of path){if(ln[k]>Lx)break;pf.push([ln[k],F.G[k]]);line.push(wOf(D,k%W-1,((k/W)|0)-1))}
+ const pt=wOf(D,cx0,cy0);R={h,crest,z0,i0,man,ux:S.ux,i0len:S.i0len,res,tb,bmp,ax,pf,line,pt,Lx,lat:latOf(pt[1]),lon:lonOf(pt[0]),kind:S.kind,area:S.area,open:S.open};
+ out();req();sheet();history.replaceState(null,'','?lat='+R.lat.toFixed(6)+'&lon='+R.lon.toFixed(6)+'&h='+h+(man?'&i0='+iu:'')+'&z='+V.z)}
+const sig=v=>{if(!(v>0))return'－';const p=10**Math.max(0,Math.floor(Math.log10(v))-2);return(Math.round(v/p)*p).toLocaleString('ja-JP')},inv=i=>'1/'+(1/i).toFixed(1/i<10?1:0);
+function out(){document.body.classList.add('done');$('lg').hidden=false;$('pdf').disabled=false;$('oV2').textContent=sig(R.res[1].V);$('oV1').textContent=sig(R.res[0].V);$('oL').textContent=Math.round(R.res[1].L);$('oI').textContent=inv(R.i0);
+ say(`堆砂容量 ${rng(R)} m³<a href="#sheet">計算書を見る ↓</a>`,'ok')}
+const rng=r=>{const a=sig(r.res[0].V),b=sig(r.res[1].V);return a===b?'約 '+a:'約 '+a+'〜'+b};
+function fail(t){R=null;document.body.classList.remove('done');$('lg').hidden=true;$('pdf').disabled=true;for(const i of['oV2','oV1','oL','oI'])$(i).textContent='－';say(t,'ng');req();guide()}
+/* ---------- 計算 ---------- */
+async function go(w){if(busy)return;busy=true;show=false;R=null;document.body.classList.remove('done');say('計算しています<small>標高データを読み込み中</small>');$('sheet').innerHTML='<div class="g w">計算書を作成しています…</div>';req();await new Promise(r=>setTimeout(r,40));
+ try{const D5=await grid('dem5a_png',15,w,5);if(nanRate(D5,w,300)>.3)throw Error('この地点は、航空レーザの標高データが無いため計算しません<small>別の渓流を選んでください</small>');
+  fillNear(D5);const rad=Math.min(30,Math.max(10,24*D5.cell*2**(15-V.z))),F5=flow(D5),c5=snap(D5,F5,w,rad),W5=F5.W,w5=wOf(D5,c5%W5-1,((c5/W5)|0)-1);
+  /* 集水面積（5m。範囲の端まで続くときは「以上」） */
+  let open=false;{const m=new Uint8Array(F5.P.length);m[c5]=1;for(let i=0;i<F5.on;i++){const k=F5.O[i],p=F5.P[k];if(k!==c5&&p>=0&&m[p]){m[k]=1;const x=k%W5,y=(k/W5)|0;if(x<3||y<3||x>D5.nx-2||y>D5.ny-2||F5.G[k]<-9000)open=true}}}
+  say('計算しています<small>1mメッシュの標高を確認中</small>');await new Promise(r=>setTimeout(r,20));
+  const D1=await grid('dem1a_png',17,w5,5);
+  if(nanRate(D1,w5,300)<.3){const rest=fillNear(D1);for(const k of rest){const[gx,gy]=gxy(D5,wOf(D1,k%D1.nx,(k/D1.nx)|0));if(gx>=0&&gy>=0&&gx<D5.nx&&gy<D5.ny)D1.E[k]=D5.E[gy*D5.nx+gx]}
+   const F=flow(D1,inflow(D1,D5,F5));S={D:D1,F,kind:'1m',area:F5.A[c5],open};setDam(snap(D1,F,w,rad))}
+  else{S={D:D5,F:F5,kind:'5m',area:F5.A[c5],open};setDam(c5)}
+  busy=false;evaluate();if(R){const b=R.bmp;V.c=[(b.w0[0]+b.w1[0])/2,(b.w0[1]+b.w1[1])/2];V.z=Math.max(V.z,17);req()}}
+ catch(e){busy=false;fail(e.message||'計算できませんでした')}}
+/* 堰堤の位置を、主流路に沿って上流・下流へ動かす */
+function move(d){if(!S||busy)return;const{F,D,path,ln,c}=S;let k=c;if(d>0){k=path.find(p=>ln[p]>=10);if(k===undefined)return}else{let s=0;while(s<10){const p=F.P[k];if(p<0||F.G[p]<-9000)break;const a=Math.abs(k-p);s+=a===1||a===F.W?D.cell:D.cell*Math.SQRT2;k=p}if(k===c)return}setDam(k);evaluate()}
+$('up').onclick=()=>move(1);$('dn').onclick=()=>move(-1);$('h').onchange=$('i0').onchange=()=>{if(S&&!busy)evaluate()};
+/* ---------- 図 ---------- */
+async function figPlan(R){const b=R.bmp,w=880,h=640,pad=.7;let z=18;const need=z=>Math.min(w*pad/((b.w1[0]-b.w0[0])*TS*2**z),h*pad/((b.w1[1]-b.w0[1])*TS*2**z));while(z>13&&need(z)<1)z--;
+ /* 範囲が小さいときは、地図を拡大して描く（3倍まで） */
+ const sc=Math.max(1,Math.min(3,need(z))),v={z,c:[(b.w0[0]+b.w1[0])/2,(b.w0[1]+b.w1[1])/2]},k=document.createElement('canvas');k.width=w;k.height=h;const g=k.getContext('2d'),Sc=TS*2**z*sc,x0=v.c[0]*Sc-w/2,y0=v.c[1]*Sc-h/2,kk=TS*sc,job=[];
+ for(let ty=Math.floor(y0/kk);ty*kk<y0+h;ty++)for(let tx=Math.floor(x0/kk);tx*kk<x0+w;tx++)job.push(tile('std',z,tx,ty).done);await Promise.all(job);paint(g,w,h,v,sc,'std',R);
+ const F='"Yu Gothic UI",Meiryo,sans-serif',INK='#17324d';
+ /* 縮尺と方位 */
+ const m=EQ*Math.cos(R.lat*Math.PI/180)/Sc,len=[5,10,20,50,100,200].find(s=>s/m>110)||200;g.fillStyle='#fffe';g.fillRect(14,h-66,len/m+32,54);g.fillStyle=INK;g.fillRect(30,h-28,len/m,6);g.font='700 24px '+F;g.fillText(len+' m',30,h-36);
+ g.fillStyle='#fffe';g.fillRect(w-66,12,54,76);g.fillStyle=INK;g.beginPath();g.moveTo(w-39,20);g.lineTo(w-26,54);g.lineTo(w-39,46);g.lineTo(w-52,54);g.closePath();g.fill();g.fillText('N',w-47,82);
+ g.fillStyle='#fffe';g.fillRect(14,12,318,84);[['#8f3f0c','堆砂の範囲（1/2）'],['#e9a15f','堆砂の範囲（2/3）']].forEach(([c,t],i)=>{g.fillStyle=c;g.fillRect(26,24+i*36,26,24);g.strokeStyle=INK;g.lineWidth=1.5;g.strokeRect(26,24+i*36,26,24);g.fillStyle=INK;g.fillText(t,64,45+i*36)});
+ return k.toDataURL('image/jpeg',.88)}
+function figProfile(){const w=1000,h=620,k=document.createElement('canvas');k.width=w;k.height=h;const g=k.getContext('2d'),ml=104,mr=30,mt=118,mb=96,pf=R.pf,Lx=R.Lx,INK='#17324d',F='"Yu Gothic UI",Meiryo,sans-serif';
+ const zs=pf.map(p=>p[1]),top=Math.max(...R.res.map(r=>R.crest+r.ip*Math.min(Lx,r.L*1.1+10))),zmin=Math.min(...zs)-2,zmax=Math.max(top,Math.min(Math.max(...zs),top+6))+2,X=s=>ml+(w-ml-mr)*s/Lx,Y=z=>h-mb-(h-mt-mb)*(z-zmin)/(zmax-zmin);
+ g.fillStyle='#fff';g.fillRect(0,0,w,h);g.font='22px '+F;g.textBaseline='middle';
+ const st=(v,n)=>[1,2,5,10,20,50,100,200].find(s=>v/s<=n),sx=st(Lx,6),sz=st(zmax-zmin,6);g.strokeStyle='#d5dde4';g.lineWidth=1;g.fillStyle='#44566a';
+ g.textAlign='center';for(let s=0;s<=Lx;s+=sx){g.beginPath();g.moveTo(X(s),mt);g.lineTo(X(s),h-mb);g.stroke();g.fillText(s,X(s),h-mb+22)}
+ g.textAlign='right';for(let z=Math.ceil(zmin/sz)*sz;z<=zmax;z+=sz){g.beginPath();g.moveTo(ml,Y(z));g.lineTo(w-mr,Y(z));g.stroke();g.fillText(z,ml-10,Y(z))}
+ g.textAlign='center';g.fillStyle=INK;g.font='700 24px '+F;g.fillText('堰堤からの距離（m）',(ml+w-mr)/2,h-26);g.save();g.translate(24,(mt+h-mb)/2);g.rotate(-Math.PI/2);g.fillText('標高（m）',0,0);g.restore();
+ /* 堆砂（2/3 淡い、1/2 濃い）：堆砂面と渓床の間 */
+ const zat=s=>{let i=1;while(i<pf.length-1&&pf[i][0]<s)i++;const[a,za]=pf[i-1],[b,zb]=pf[i];return b>a?za+(zb-za)*Math.min(1,Math.max(0,(s-a)/(b-a))):za};
+ for(const[r,c]of[[R.res[1],'#e9a15f'],[R.res[0],'#8f3f0c']]){g.beginPath();g.moveTo(X(0),Y(R.crest));let end=0;for(let s=0;s<=Lx;s+=1){const lv=R.crest+r.ip*s;if(lv<=zat(s)&&s>3){end=s;break}end=s}g.lineTo(X(end),Y(R.crest+r.ip*end));for(let s=end;s>=0;s-=1)g.lineTo(X(s),Y(Math.min(zat(s),R.crest+r.ip*s)));g.closePath();g.fillStyle=c;g.fill()}
+ /* 渓床 */
+ g.beginPath();pf.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.lineWidth=4;g.strokeStyle=INK;g.stroke();
+ /* 堰堤 */
+ g.fillStyle='#d2241a';g.fillRect(X(0)-6,Y(R.crest),12,Y(R.z0)-Y(R.crest));
+ /* 凡例（図の上） */
+ g.textAlign='left';g.font='700 24px '+F;[['#8f3f0c','堆砂（現渓床勾配の1/2）'],['#e9a15f','堆砂（現渓床勾配の2/3）']].forEach(([c,t],i)=>{const x=ml+i*440;g.fillStyle=c;g.fillRect(x,22,28,24);g.strokeStyle=INK;g.lineWidth=1.5;g.strokeRect(x,22,28,24);g.fillStyle=INK;g.fillText(t,x+38,35)});
+ g.fillStyle='#d2241a';g.fillRect(ml+8,64,12,28);g.fillStyle=INK;g.fillText('堰堤（水通し天端 '+R.crest.toFixed(1)+'m・渓床 '+R.z0.toFixed(1)+'m）',ml+38,79);
+ g.beginPath();g.moveTo(ml+560,79);g.lineTo(ml+600,79);g.lineWidth=4;g.strokeStyle=INK;g.stroke();g.fillText('現渓床',ml+610,79);return k.toDataURL('image/png')}
+/* ---------- 計算書 ---------- */
+async function sheet(){const r=R,[a,b]=r.res,d=new Date,dt=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日',mesh=r.kind==='1m'?'1mメッシュ（航空レーザ）':'5mメッシュ（航空レーザ）';
+ const img=await figPlan(r);if(r!==R)return;
+ $('sheet').innerHTML=`<h2>堆砂容量 概略計算書</h2><p class="n" style="text-align:right">作成日 ${dt}</p>
+<p class="big">堆砂容量 ${rng(r)} m³（概略）</p>
+<h3>1. 計画地点と条件</h3><table>
+<tr><th style="width:44%">計画地点</th><td>北緯 ${r.lat.toFixed(5)}°・東経 ${r.lon.toFixed(5)}°</td></tr>
+<tr><th>集水面積</th><td>${r.open?'約 '+r.area.toFixed(2)+' km² 以上（読み込んだ範囲の外まで続く）':'約 '+r.area.toFixed(2)+' km²'}</td></tr>
+<tr><th>渓床の標高</th><td>${r.z0.toFixed(1)} m</td></tr>
+<tr><th>渓床から水通し天端までの高さ</th><td>${r.h.toFixed(1)} m（入力値）</td></tr>
+<tr><th>水通し天端の標高</th><td>${r.crest.toFixed(1)} m</td></tr>
+<tr><th>現渓床勾配</th><td>${r.man?inv(r.i0)+'（入力値）':inv(r.i0)+'（計画地点から上流 '+Math.round(r.i0len)+'m 間の平均。標高データから算出）'}</td></tr>
+<tr><th>標高データ</th><td>国土地理院 ${mesh}</td></tr></table>
+<h3>2. 堆砂容量</h3><table><tr><th>計画堆砂勾配</th><th>堆砂容量</th><th>堆砂延長</th><th>堆砂の面積</th></tr>
+${r.res.map(x=>`<tr><td>現渓床勾配の${x.nm}（${inv(x.ip)}）${x.cap?'※':''}</td><td>約 ${sig(x.V)} m³</td><td>${Math.round(x.L)} m</td><td>約 ${sig(x.area)} m²</td></tr>`).join('')}</table>
+${r.res.some(x=>x.cap)?'<p class="n">※ 計画堆砂勾配の上限 1/6 を適用。'+(r.res.every(x=>x.cap)?'現渓床勾配が急なため、1/2 と 2/3 のどちらも上限になり、同じ値になる。':'')+'</p>':''}
+<p class="n">堆砂容量は、今の地盤と、水通し天端を通る計画堆砂勾配の面の間の体積。型式（透過型・不透過型）による区別はしていない。</p>
+<h3>3. 平面図</h3><img alt="堆砂の範囲の平面図" src="${img}"><p class="n">赤い線：堰堤の軸。青い線：主流路。出典：国土地理院（地理院タイル）に堆砂の範囲を追記。</p>
+<h3>4. 縦断図</h3><img alt="主流路の縦断図と堆砂面" src="${figProfile()}">
+<h3>5. 高さと容量</h3><table class="t5"><tr><th>高さ</th><th>水通し天端の標高</th><th>堆砂容量（1/2）</th><th>堆砂容量（2/3）</th></tr>
+${r.tb.map(t=>`<tr${t.H===r.h?' style="font-weight:700;background:#fff7d6"':''}><td>${t.H.toFixed(1)} m</td><td>${(r.z0+t.H).toFixed(1)} m</td><td>約 ${sig(t.v[0])} m³</td><td>約 ${sig(t.v[1])} m³</td></tr>`).join('')}</table><p class="n">高さ：渓床から水通し天端まで。</p>
+<h3>6. 算出の方法と注意</h3><ul>
+<li>用途：砂防計画の施設配置計画や予備設計の段階で、概略の堆砂量を把握する。設計の数量は、地形測量（縮尺 1/500〜1/1000）を実施し、横断図にもとづく平均断面法で算出する。</li>
+<li>堆砂面は、水通し天端を通り、渓流に沿って計画堆砂勾配で上がる面とした。谷の横断方向は水平。</li>
+<li>計画堆砂勾配は、現渓床勾配の 1/2〜2/3（上限 1/6）。現渓床勾配は、計画地点から上流おおむね 200m 間の平均（国総研資料第904号）。</li>
+<li>高さは、渓床から水通し天端まで。基礎の底からの高さ（堤高）ではない。</li>
+${r.kind==='5m'?'<li>この地点は1mメッシュが無いため、5mメッシュで計算した。5mメッシュは狭い渓床を高めに表すため、容量は大きめに出る。</li>':''}
+${r.i0>.2?'<li>現渓床勾配が 1/5 より急な渓流では、公開されている設計の値より小さく算出される傾向がある。</li>':''}
+<li>範囲の中に既設の堰堤・池・道路の盛土があるときは、標高データがその形を含むため、使用できない。</li>
+<li>標高：国土地理院 標高タイル（${mesh}）。</li></ul>`}
+function guide(){$('sheet').innerHTML=`<div class="g"><h2>堆砂容量の概略を計算</h2><p style="margin:-8px 0 14px;font-size:15px">砂防計画の施設配置計画や予備設計の段階で、概略の堆砂量を把握する用途です。</p><ol><li>山地の渓流を表示<small>地名・川の名前で検索して移動</small></li><li>堰堤を計画する地点で、渓流を${TAP}<small>地図を拡大してから</small></li><li>渓床から水通し天端までの高さを入力<small>基礎の底からの高さ（堤高）ではありません</small></li></ol><button id="ex">見本の渓流で計算する</button></div>`;$('ex').onclick=()=>{$('h').value=10;V.c=toW(EX[0],EX[1]);V.z=16;scrollTo(0,0);go(toW(EX[0],EX[1]))}}
+/* ---------- 始め ---------- */
+guide();hint();if(q.get('h'))$('h').value=q.get('h');if(q.get('i0'))$('i0').value=q.get('i0');if(q.get('lat')&&q.get('lon'))go(toW(+q.get('lat'),+q.get('lon')));
+/* 確認用：計算の値を取り出す */
+window.__cap=async(lat,lon,h,i0='')=>{$('h').value=h;$('i0').value=i0;V.c=toW(lat,lon);V.z=17;await go(toW(lat,lon));for(let i=0;i<200&&busy;i++)await new Promise(r=>setTimeout(r,100));return R&&{kind:R.kind,z0:R.z0,crest:R.crest,i0:1/R.i0,area:R.area,open:R.open,lat:R.lat,lon:R.lon,res:R.res.map(x=>({nm:x.nm,ip:1/x.ip,V:Math.round(x.V),L:Math.round(x.L),A:Math.round(x.area),cap:x.cap})),tb:R.tb.map(t=>[t.H,...t.v.map(Math.round)])}};
+</script><script data-goatcounter="https://civilai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>
