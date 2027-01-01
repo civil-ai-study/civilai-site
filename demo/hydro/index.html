@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小水力発電の落差と出力のデモ｜取水点と発電所の2クリック｜civilAI（技術士）</title>
+<meta name="description" content="地図で取水点と発電所を指定すると、落差・流域面積・導水管の延長・概略の出力をまとめた検討書を作成します。国土地理院の標高データを使用。登録・インストールは不要で、PDFに出力できます。"><meta property="og:title" content="小水力発電の落差と出力のデモ｜取水点と発電所の2クリック｜civilAI（技術士）"><meta property="og:description" content="地図で取水点と発電所を指定すると、落差・流域面積・導水管の延長・概略の出力をまとめた検討書を作成します。国土地理院の標高データを使用。登録・インストールは不要で、PDFに出力できます。"><meta property="og:type" content="website">
+<meta property="og:url" content="https://civil-ai-study.github.io/civilai-site/demo/hydro/"><meta property="og:image" content="https://civil-ai-study.github.io/civilai-site/images/demo_hydro_ogp.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://civil-ai-study.github.io/civilai-site/demo/hydro/"><link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Yu Gothic UI","Meiryo",sans-serif;color:#1b2733;background:#e9edf1;display:grid;grid-template-columns:minmax(420px,1fr) 720px;height:100vh;overflow:hidden}
+#left{background:#17324d;color:#fff;display:flex;flex-direction:column;min-width:0;min-height:0}
+#bar{display:flex;gap:10px;align-items:center;padding:10px 14px;font-size:14px;flex-wrap:wrap}#bar b{font-size:17px}
+#sf{position:relative;display:flex;flex:1;min-width:200px;max-width:380px}#sq{font:15px inherit;flex:1;min-width:0;border:0;border-radius:6px 0 0 6px;padding:7px 10px}#sf>button{border:0;border-radius:0 6px 6px 0;background:#2f9e6e;color:#fff;font:700 14px inherit;padding:0 14px;cursor:pointer}
+#sl{position:absolute;z-index:8;left:0;right:0;top:calc(100% + 4px);max-height:280px;overflow:auto;background:#fff;color:#17324d;border-radius:6px;box-shadow:0 6px 24px #0006}#sl button,#sl p{display:block;width:100%;margin:0;padding:8px 12px;border:0;border-bottom:1px solid #dde4ea;background:none;color:inherit;font:14px inherit;text-align:left;cursor:pointer}#sl button:hover{background:#fff3c4}
+#map{position:relative;flex:1;min-height:330px;overflow:hidden;background:#dfe6ec}#cv{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+#msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 110px);background:#ffc400;color:#17324d;font-weight:700;font-size:17px;line-height:1.35;text-align:center;padding:8px 18px;border-radius:10px;border:3px solid #17324d;box-shadow:0 3px 14px #0006;pointer-events:none}#msg.ok,#msg.ng{font-size:15.5px;padding:6px 14px;background:#fff}#msg.ng{border-color:#b3261e;color:#b3261e}#msg small{display:block;font-size:12.5px}#msg a{pointer-events:auto;color:#0b4f9c;margin-left:8px}
+#zm{position:absolute;right:12px;top:12px;display:grid;gap:4px}#zm button{width:38px;height:38px;font-size:20px;border:0;border-radius:5px;background:#fff;color:#17324d;cursor:pointer}
+#lg{position:absolute;left:8px;bottom:26px;background:#fffd;color:#17324d;font-size:12px;padding:6px 10px;border-radius:6px;line-height:1.65}#lg i{display:inline-block;width:13px;height:13px;vertical-align:-2px;margin-right:5px;border:1px solid #3334}
+#src{position:absolute;right:0;bottom:0;background:#fffc;color:#17324d;font-size:11px;padding:2px 6px}#src a{color:inherit}
+#cond{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;padding:8px 14px 0;font-size:13px}#cond select,#cond input[type=number]{font:700 13px inherit;padding:3px 5px;border:0;border-radius:5px}#cond input[type=number]{width:66px}#cond button{font:700 13px inherit;padding:5px 10px;border:0;border-radius:5px;cursor:pointer;background:#fff;color:#17324d}#cond button.act{background:#ffc400;color:#17324d}#cond button:disabled{opacity:.45;cursor:default}#cond label{display:inline-flex;align-items:center;gap:4px}
+#ans{display:grid;grid-template-columns:repeat(2,1fr) auto;gap:7px;padding:8px 14px}#ans div{background:#35506b;color:#cfe0ee;border-radius:7px;padding:5px 10px;font-size:12px;font-weight:700}#ans b{font-size:21px;line-height:1.15}body.done #ans div{background:#ffc400;color:#17324d}
+#ans span.b{display:grid;gap:5px;grid-column:3;grid-row:1/3}#ans button{font:700 13px inherit;border:0;border-radius:6px;background:#fff;color:#17324d;cursor:pointer;padding:0 12px;min-height:34px}#ans button:disabled{opacity:.45;cursor:default}
+#nt{margin:0;padding:0 14px 8px;font-size:12px;color:#ffe08a}
+#demBadge{display:inline-block;padding:1px 7px;border-radius:4px;font-size:11.5px;font-weight:700;background:#2f9e6e;color:#fff;margin-left:6px}#demBadge.warn{background:#d2241a}
+#right{overflow:auto}#sheet{width:680px;min-height:962px;margin:16px auto;background:#fff;padding:34px 44px;box-shadow:0 2px 14px #0003;font-family:"Yu Mincho","MS Mincho",serif;font-size:13.5px;line-height:1.55}
+#sheet h2{font-size:21px;text-align:center;margin:0 0 4px;letter-spacing:.08em}#sheet h3{font-size:15px;margin:13px 0 4px;border-left:4px solid #17324d;padding-left:8px;font-family:"Yu Gothic UI","Meiryo",sans-serif}#sheet p{margin:3px 0}#sheet ul{margin:4px 0;padding-left:20px}
+table{border-collapse:collapse;width:100%;margin:4px 0;font-family:"Yu Gothic UI","Meiryo",sans-serif;font-size:12.2px}th,td{border:1px solid #555;padding:3px 6px;text-align:center;font-weight:400}th{background:#eef2f5;font-weight:700}td.l{text-align:left}tr.hi td{background:#e7f5ff;font-weight:700}
+#sheet img{display:block;width:100%;border:1px solid #777}.n{font-size:11.5px;color:#444}.big{font-size:16.5px;font-weight:700;text-align:center;border:2px solid #0b4f9c;background:#e7f5ff;color:#0b3b73;padding:6px;margin:8px 0!important;font-family:"Yu Gothic UI","Meiryo",sans-serif}
+.g{font-family:"Yu Gothic UI","Meiryo",sans-serif;color:#17324d;max-width:460px;margin:56px auto 0}.g h2{letter-spacing:0!important;font-size:23px!important;margin-bottom:14px!important}.g ol{list-style:none;margin:0;padding:0;counter-reset:n}.g li{counter-increment:n;position:relative;padding:11px 12px 11px 58px;margin:0 0 9px;background:#f2f6f9;border-radius:10px;font-size:16px;font-weight:700}.g li:before{content:counter(n);position:absolute;left:13px;top:11px;width:32px;height:32px;border-radius:50%;background:#17324d;color:#fff;text-align:center;line-height:32px}.g li small{display:block;font-weight:400;font-size:13.5px;color:#44566a}.g button{display:block;width:100%;margin-top:16px;border:0;border-radius:10px;background:#0b4f9c;color:#fff;font:700 18px inherit;padding:13px;cursor:pointer}.g.w{text-align:center;font-size:19px;font-weight:700;padding-top:120px}
+@page{size:A4 portrait;margin:12mm}@media print{body{display:block;height:auto;overflow:visible;background:#fff}#left{display:none!important}#right{overflow:visible}#sheet{margin:0;padding:0;width:auto;min-height:0;box-shadow:none}}
+@media(max-width:1100px){body{display:block;height:auto;overflow:auto}#map{height:52vh}#sheet{width:100%;padding:20px 14px;min-height:0}}
+
+#back{padding:8px 14px 0}#back a{color:#cfe0ee;font-size:13px;margin-right:12px}
+#more{padding:6px 14px 10px;color:#fff;font-size:13px}#more .go{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}#more .go a{display:flex;flex-direction:column;justify-content:center;text-align:center;min-height:54px;padding:6px 8px;border:2px solid #ffc400;border-radius:8px;font-size:16px;font-weight:700;line-height:1.3;text-decoration:none;background:#ffc400;color:#17324d}#more .go a.k{background:#fff;border-color:#fff}#more .go small{font-size:12px;font-weight:400}
+#ex2{display:none}
+@media print{#back,#more{display:none}}
+@media screen and (max-width:1180px){body:not(.done) #ex2{display:block;position:absolute;left:50%;bottom:30px;transform:translateX(-50%);z-index:3;border:3px solid #fff;border-radius:12px;background:#d2241a;color:#fff;font:700 18px "Yu Gothic UI","Meiryo",sans-serif;padding:12px 22px;min-height:52px;white-space:nowrap;box-shadow:0 3px 14px #0006}}
+@media screen and (max-width:1180px){#left{min-height:0}#more .go{position:fixed;z-index:7;left:0;right:0;bottom:0;margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#17324d;box-shadow:0 -3px 12px #0005}body{padding-bottom:84px}}
+@media screen and (max-width:700px){
+#bar b{font-size:18px}#sf{min-width:100%;max-width:none}#sq{font-size:16px;min-height:44px}#sf>button{min-height:44px;min-width:64px}#sl button{min-height:44px;font-size:15px}
+#zm button{width:44px;height:44px}#map{min-height:340px}#msg,#msg.ok,#msg.ng{font-size:15px;max-width:calc(100% - 84px);left:10px;transform:none;padding:7px 12px}#msg.ok a{display:block;margin:2px 0 0;font-size:16px}
+#lg{position:static;font-size:13px;border-radius:0;box-shadow:none;padding:8px 14px}
+#cond,#cond2,#threshBar{gap:8px 12px;font-size:14px;padding:9px 14px 0}#cond select,#cond input[type=number],#cond2 select,#cond2 input[type=number],#threshBar input{font-size:16px;min-height:42px}#cond button,#cond2 button,#threshBar button{font-size:15px;min-height:44px;padding:6px 14px}#cond input[type=checkbox]{width:22px;height:22px}
+#cond select,#cond2 select{max-width:64vw}#cond input[type=number],#cond2 input[type=number],#threshBar input{width:74px}
+#src{font-size:12px!important}#demBadge{font-size:12px}#ans .box{font-size:14px!important}#sheet th,#sheet td{font-size:13px}#hctrl{font-size:15px}#hctrl input[type=range]{height:40px}
+#ans{grid-template-columns:1fr 1fr!important}#ans div{font-size:13px}#ans span.b{grid-column:1/-1!important;grid-row:auto!important;grid-template-columns:1fr 1fr!important}#ans button{min-height:46px;font-size:15px}
+#nt{font-size:13px;line-height:1.55}
+#sheet{font-size:15px;margin:0 auto;padding:18px 12px}#sheet h2{font-size:19px;letter-spacing:0}#sheet h3{font-size:16px}#sheet .n,#sheet li{font-size:13.5px}#sheet table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:13px}#sheet th,#sheet td{white-space:nowrap;padding:5px 7px}#sheet td.l{white-space:normal;min-width:9em}#sheet input,#sheet select{font-size:16px;min-height:40px}
+.g{margin:14px auto}.g li small{font-size:14px}}
+@media screen and (max-width:700px){#cond,#cond2,#threshBar,#nt,#more{order:2}}
+</style></head><body>
+<div id="left">
+  <nav id="back"><a href="../../index.html">← civilAI トップ</a><a href="../../3d.html">3D・4Dを触る</a></nav><div id="bar"><b>小水力発電 落差と出力の概略</b><span id="demBadge" hidden></span><form id="sf" role="search"><input id="sq" type="search" placeholder="地名・川の名前で移動" autocomplete="off"><button>検索</button><div id="sl" hidden></div></form></div>
+  <div id="map"><canvas id="cv"></canvas><div id="msg"></div><div id="zm"><button aria-label="拡大">＋</button><button aria-label="縮小">－</button></div>
+    <div id="lg"><div><i style="background:rgba(255,214,0,0.65);border-color:#d49800"></i>取水点の上流流域</div><div><i style="background:#0077e6"></i>導水管ルート</div><div><i style="background:#d2241a"></i>取水点 ／ <i style="background:#0b4f9c"></i>発電所</div></div>
+    <div id="src">出典：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a></div></div>
+  <div id="cond">
+    <label>計算方式 <select id="method"><option value="moe" selected>環境省方式（L/500・η=0.72）<option value="nagano">長野県手引き方式（損失20%・η=0.60）<option value="own">損失と効率を自分で入力</select></label>
+    <span id="ownBox" hidden><label>損失 <input id="ownLoss" type="number" min="0" max="100" step="1" value="10"> %</label> <label>効率 η <input id="ownEta" type="number" min="0.1" max="1" step="0.01" value="0.72"></label></span>
+    <label>流量（入力値） <input id="qIn" type="number" step="any" min="0" max="500" value="0.03"> m³/s</label>
+    <label>地図 <select id="base"><option value="std">標準<option value="pale">淡色<option value="seamlessphoto">写真</select></label>
+    <label><input id="snapOn" type="checkbox" checked> 谷底に合わせる</label>
+    <button id="btnA" disabled>この1点の流域面積</button>
+    <button id="btnWp" disabled>経由点を追加</button>
+    <button id="btnWpU" disabled>経由点を戻す</button>
+    <button id="btnClr">リセット</button>
+  </div>
+  <div id="ans">
+    <div>総落差 H<br><b id="oH">－</b> m</div>
+    <div>流域面積（取水点）<br><b id="oA">－</b> km²</div>
+    <div>導水管延長 L<br><b id="oL">－</b> m</div>
+    <div>概略出力（仮条件）<br><b id="oP">－</b> kW</div>
+    <span class="b"><button id="csv" disabled>CSV出力</button><button id="pdf" disabled>PDF・印刷</button></span>
+  </div>
+  <p id="nt">流量（入力値）をもとにした机上概略計算です。河川流量の長期観測・水利権・系統接続・工事費は別途検討してください。</p>
+<aside id="more"><b>この画面は、生成AIに依頼して作成しました</b><div class="go"><a href="../../3d.html#keisan" data-goatcounter-click="demo-hydro-to-list">ほかの計算のデモ<small>一覧を見る</small></a><a href="../../kenshu.html" data-goatcounter-click="demo-hydro-to-kenshu" class="k">AI講習の相談<small>30分・無料・オンライン</small></a></div></aside>
+</div>
+<div id="right"><main id="sheet"></main></div>
+<script>
+const $=i=>document.getElementById(i),TS=256,GSI='https://cyberjapandata.gsi.go.jp/xyz/',EQ=40075016.7;
+const METHODS={
+  moe:{name:'環境省方式',short:'環境省方式（L/500・η=0.72）',eta:0.72,desc:'損失落差 = 導水管長 L ÷ 500、総合効率 η = 0.72'},
+  nagano:{name:'長野県手引き方式',short:'長野県手引き（損失20%・η=0.60）',eta:0.60,desc:'損失落差 = 総落差 H × 20%、総合効率 η = 0.60'},
+  own:{name:'入力値',short:'入力した損失と効率',eta:0.72,desc:''}
+};
+const _ll=w=>[+latOf(w[1]).toFixed(7),+(w[0]*360-180).toFixed(7)],_n=(v,d=2)=>Number.isFinite(v)?+v.toFixed(d):'';
+const toW=(lat,lon)=>{const s=Math.sin(lat*Math.PI/180);return[(lon+180)/360,.5-Math.log((1+s)/(1-s))/(4*Math.PI)]};
+const latOf=y=>Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI;
+/* 見本の渓流2点（DEM5A 512×512内で取水点の上流流域全体が edge:false で収まる山地渓流） */
+const EX_IN=[34.256773,136.132300], EX_PL=[34.260107,136.133802], EX_Q=0.03;
+const V={z:15,c:toW((EX_IN[0]+EX_PL[0])/2,(EX_IN[1]+EX_PL[1])/2)},cache=new Map();
+let pIn=null,pPl=null,wps=[],wpMode=false,S=null,R=null,busy=false;
+const cv=$('cv'),cx=cv.getContext('2d');
+
+function tile(kind,z,x,y){const ext=kind==='seamlessphoto'?'jpg':'png',u=GSI+kind+'/'+z+'/'+x+'/'+y+'.'+ext;let t=cache.get(u);if(!t){t=new Image;t.crossOrigin='anonymous';t.done=new Promise(r=>{t.onload=()=>{t.ok=1;req();r()};t.onerror=()=>{t.bad=1;r()}});t.src=u;cache.set(u,t)}return t}
+let raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint(cx,cv.width,cv.height,V,cv.d,$('base').value,R)})};
+
+function paint(g,w,h,v,dpr,kind,res){
+  const Sc=TS*2**v.z*dpr,x0=v.c[0]*Sc-w/2,y0=v.c[1]*Sc-h/2,k=TS*dpr;
+  g.fillStyle='#dfe6ec';g.fillRect(0,0,w,h);
+  for(let ty=Math.floor(y0/k);ty*k<y0+h;ty++)for(let tx=Math.floor(x0/k);tx*k<x0+w;tx++){const t=tile(kind,v.z,tx,ty);if(t.ok)g.drawImage(t,Math.round(tx*k-x0),Math.round(ty*k-y0),k,k)}
+  const X=p=>p[0]*Sc-x0,Y=p=>p[1]*Sc-y0;
+  if(res&&res.ring&&res.ring.length>2){
+    g.beginPath();res.ring.forEach((p,i)=>i?g.lineTo(X(p),Y(p)):g.moveTo(X(p),Y(p)));g.closePath();
+    g.fillStyle='rgba(255,214,0,0.28)';g.fill();
+    g.lineWidth=6*dpr;g.strokeStyle='#fff';g.stroke();
+    g.lineWidth=3.5*dpr;g.strokeStyle='#e08c00';g.stroke();
+  }
+  const route=res?res.routeW:(pIn&&pPl?[pIn,...wps,pPl]:[]);
+  if(route.length>=2){
+    g.beginPath();route.forEach((p,i)=>i?g.lineTo(X(p),Y(p)):g.moveTo(X(p),Y(p)));
+    g.lineWidth=8*dpr;g.strokeStyle='#fff';g.stroke();
+    g.lineWidth=5*dpr;g.strokeStyle='#0077e6';g.stroke();
+  }
+  const drawPt=(p,col,lbl)=>{
+    if(!p)return;const px=X(p),py=Y(p);
+    g.beginPath();g.arc(px,py,8*dpr,0,7);g.fillStyle=col;g.fill();g.lineWidth=3*dpr;g.strokeStyle='#fff';g.stroke();
+    if(lbl){g.font=`700 ${13*dpr}px "Yu Gothic UI",sans-serif`;g.textBaseline='middle';const tw=g.measureText(lbl).width;g.fillStyle='#fffd';g.fillRect(px+12*dpr,py-10*dpr,tw+12*dpr,20*dpr);g.fillStyle='#17324d';g.fillText(lbl,px+18*dpr,py+dpr);g.textBaseline='alphabetic'}
+  };
+  if(res){
+    drawPt(res.inW,'#d2241a','取水点');
+    if(!res.single)drawPt(res.plW,'#0b4f9c','発電所');
+  }else{
+    drawPt(pIn,'#d2241a','取水点');
+    drawPt(pPl,'#0b4f9c','発電所');
+    wps.forEach(p=>drawPt(p,'#2f9e6e',''));
+  }
+}
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;cv.d=d;req()}
+new ResizeObserver(size).observe($('map'));
+const pts=new Map();let dn=null,pz=0;
+const at=e=>{const r=cv.getBoundingClientRect(),Sc=TS*2**V.z;return[V.c[0]+(e.clientX-r.left-r.width/2)/Sc,V.c[1]+(e.clientY-r.top-r.height/2)/Sc]};
+const zoom=(d,p)=>{const z=Math.max(9,Math.min(17,V.z+d));if(z===V.z)return;const k=2**(V.z-z);if(p)V.c=[p[0]+(V.c[0]-p[0])*k,p[1]+(V.c[1]-p[1])*k];V.z=z;req()};
+const gap=()=>{const[a,b]=[...pts.values()];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
+cv.onpointerdown=e=>{pts.set(e.pointerId,e);cv.setPointerCapture(e.pointerId);if(pts.size===1)dn={x:e.clientX,y:e.clientY,c:[...V.c],m:0};else{dn&&(dn.m=2);pz=gap()}};
+cv.onpointermove=e=>{if(!dn||!pts.has(e.pointerId))return;pts.set(e.pointerId,e);if(pts.size>1){const k=gap()/pz;if(k>1.45||k<.69){const[a,b]=[...pts.values()];zoom(k>1?1:-1,at({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2}));pz=gap()}return}
+ if(dn.m===2)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y;if(Math.hypot(dx,dy)>(e.pointerType==='mouse'?5:10))dn.m=1;if(dn.m){const Sc=TS*2**V.z;V.c=[dn.c[0]-dx/Sc,dn.c[1]-dy/Sc];req()}};
+cv.onpointerup=e=>{pts.delete(e.pointerId);const d=dn;if(pts.size)return;dn=null;if(!d||d.m||busy)return;handleClick(at(e))};
+cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1:-1,at(e))};
+$('zm').children[0].onclick=()=>zoom(1);$('zm').children[1].onclick=()=>zoom(-1);
+$('base').onchange=()=>req();
+['method','qIn','ownLoss','ownEta'].forEach(i=>$(i).onchange=()=>{$('ownBox').hidden=$('method').value!=='own';if(S&&!busy)evaluate(true)});
+$('snapOn').onchange=()=>{if(S&&!busy&&pIn&&pPl)runPair(pIn,pPl)};
+$('btnA').onclick=()=>{if(pIn&&!pPl&&!busy){pPl=pIn;runPair(pIn,pIn)}};
+$('btnWpU').onclick=()=>{if(wps.length&&!busy){wps.pop();evaluate(true)}};
+$('btnWp').onclick=()=>{if(!R)return;wpMode=!wpMode;$('btnWp').className=wpMode?'act':'';say(wpMode?'導水管を通す経由点をクリック（再クリックで終了）':'経由点モードを終了しました','ok')};
+$('btnClr').onclick=()=>{if(busy)return;$('btnA').disabled=$('btnWpU').disabled=true;pIn=null;pPl=null;wps=[];wpMode=false;S=null;R=null;$('btnWp').disabled=true;$('btnWp').className='';$('csv').disabled=$('pdf').disabled=true;['oH','oA','oL','oP'].forEach(i=>$(i).textContent='－');$('demBadge').hidden=true;document.body.classList.remove('done');guide();say('1点目：上流の「取水点」をクリック');req()};
+function say(h,c=''){$('msg').innerHTML=h;$('msg').className=c}
+
+$('sf').onsubmit=async e=>{e.preventDefault();const k=$('sq').value.trim(),l=$('sl');if(!k)return;l.hidden=false;l.innerHTML='<p>検索中…</p>';try{const d=(await(await fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q='+encodeURIComponent(k))).json()).filter(x=>x.geometry).slice(0,10);l.innerHTML='';if(!d.length){l.innerHTML='<p>見つかりませんでした</p>';return}d.forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x.properties.title;b.onclick=()=>{l.hidden=true;V.c=toW(x.geometry.coordinates[1],x.geometry.coordinates[0]);V.z=15;req()};l.append(b)})}catch(_){l.innerHTML='<p>検索できませんでした</p>'}};
+addEventListener('pointerdown',e=>{if(!$('sf').contains(e.target))$('sl').hidden=true});
+
+async function handleClick(w){
+  if(wpMode&&R){wps.push(w);evaluate(true);return}
+  if(R){say('別の地点を計算するときは「リセット」を押してください','ok');return}
+  if(!pIn){pIn=w;pPl=null;wps=[];$('btnA').disabled=false;say('2点目：下流の「発電所」をクリック<small>面積だけなら「この1点の流域面積」</small>');req();return}
+  pPl=w;await runPair(pIn,pPl);
+}
+
+async function demTile(layer,z,x,y){const r=await fetch(GSI+layer+'/'+z+'/'+x+'/'+y+'.png').catch(()=>null);if(!r||!r.ok)return null;const b=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),c=new OffscreenCanvas(TS,TS).getContext('2d',{willReadFrequently:true});c.drawImage(b,0,0);return c.getImageData(0,0,TS,TS).data}
+
+/* 中間点を中心に 512×512 メッシュ（約2km四方）を切り出して取得 */
+async function grid512(layer,z,midW,N=512){
+  const Sc=TS*2**z,px=Math.floor(midW[0]*Sc),py=Math.floor(midW[1]*Sc);
+  const x0=px-N/2,y0=py-N/2;
+  const tx0=Math.floor(x0/TS),tx1=Math.floor((x0+N-1)/TS),ty0=Math.floor(y0/TS),ty1=Math.floor((y0+N-1)/TS);
+  const E=new Float32Array(N*N).fill(NaN),jobs=[];
+  for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){
+    jobs.push(demTile(layer,z,tx,ty).then(d=>{
+      if(!d)return;
+      const sx0=Math.max(x0,tx*TS),sx1=Math.min(x0+N,(tx+1)*TS),sy0=Math.max(y0,ty*TS),sy1=Math.min(y0+N,(ty+1)*TS);
+      for(let y=sy0;y<sy1;y++)for(let x=sx0;x<sx1;x++){
+        const p=((y-ty*TS)*TS+(x-tx*TS))*4,v=d[p]*65536+d[p+1]*256+d[p+2];
+        if(v!==8388608)E[(y-y0)*N+(x-x0)]=(v<8388608?v:v-16777216)*0.01;
+      }
+    }));
+  }
+  await Promise.all(jobs);
+  return{E,nx:N,ny:N,x0,y0,z,cell:EQ*Math.cos(latOf(midW[1])*Math.PI/180)/Sc};
+}
+function fillNear(D){const{E,nx,ny}=D;let L=[];for(let k=0;k<E.length;k++)if(Number.isNaN(E[k]))L.push(k);for(let it=0;it<25&&L.length;it++){const up=[],rest=[];for(const k of L){const x=k%nx,y=(k/nx)|0;let m=Infinity;if(x>0&&E[k-1]<m)m=E[k-1];if(x<nx-1&&E[k+1]<m)m=E[k+1];if(y>0&&E[k-nx]<m)m=E[k-nx];if(y<ny-1&&E[k+nx]<m)m=E[k+nx];if(m<Infinity)up.push(k,m);else rest.push(k)}if(!up.length)break;for(let i=0;i<up.length;i+=2)E[up[i]]=up[i+1];L=rest}}
+const gxy=(D,w)=>{const Sc=TS*2**D.z;return[Math.floor(w[0]*Sc)-D.x0,Math.floor(w[1]*Sc)-D.y0]};
+const wOf=(D,x,y)=>{const Sc=TS*2**D.z;return[(D.x0+x+.5)/Sc,(D.y0+y+.5)/Sc]};
+function sampleE(D,gx,gy){
+  gx=Math.max(0,Math.min(D.nx-1.001,gx));gy=Math.max(0,Math.min(D.ny-1.001,gy));
+  const i=gx|0,j=gy|0,a=gx-i,b=gy-j,k=j*D.nx+i;
+  return D.E[k]*(1-a)*(1-b)+D.E[k+1]*a*(1-b)+D.E[k+D.nx]*(1-a)*b+D.E[k+D.nx+1]*a*b;
+}
+
+/* Priority-Flood + D8 流向 */
+function flow(D){
+  const{E,nx,ny}=D,W=nx+2,M=W*(ny+2),F=new Float32Array(M).fill(1e9),G=new Float32Array(M).fill(1e9);
+  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const v=E[y*nx+x],k=(y+1)*W+x+1;G[k]=F[k]=Number.isNaN(v)?-9999:v}
+  const seen=new Uint8Array(M),P=new Int32Array(M).fill(-1),O=new Int32Array(nx*ny),H=new Int32Array(nx*ny+1);let hn=0,on=0;
+  const push=c=>{let i=hn++;const v=F[c];while(i){const p=(i-1)>>1;if(F[H[p]]<=v)break;H[i]=H[p];i=p}H[i]=c},pop=()=>{const t=H[0],c=H[--hn],v=F[c];let i=0;for(;;){let k=2*i+1;if(k>=hn)break;if(k+1<hn&&F[H[k+1]]<F[H[k]])k++;if(F[H[k]]>=v)break;H[i]=H[k];i=k}H[i]=c;return t};
+  for(let k=0;k<M;k++){const x=k%W,y=(k/W)|0;if(!x||!y||x===W-1||y===ny+1){seen[k]=1;continue}if(x===1||y===1||x===nx||y===ny||G[k]<-9000){seen[k]=1;push(k)}}
+  const nb=[1,W,-1,-W,W+1,W-1,-W-1,-W+1];let pit=[],pi=0;
+  while(hn||pi<pit.length){let c;if(pi<pit.length)c=pit[pi++];else{pit=[];pi=0;c=pop()}O[on++]=c;const fc=F[c];for(let i=0;i<8;i++){const n=c+nb[i];if(seen[n])continue;seen[n]=1;P[n]=c;if(G[n]<=fc){F[n]=fc;pit.push(n)}else push(n)}}
+  for(let i=0;i<on;i++){const c=O[i];if(P[c]<0)continue;let b=0,bp=-1;for(let k=0;k<8;k++){const n=c+nb[k];if(G[n]<-9000||G[n]>1e8)continue;const g=(F[c]-F[n])/(k<4?1:Math.SQRT2);if(g>b){b=g;bp=n}}if(bp>=0)P[c]=bp}
+  const a0=(D.cell/1000)**2,A=new Float32Array(M);for(let i=0;i<on;i++){const k=O[i];A[k]=G[k]>-9000?a0:0}for(let i=on-1;i>=0;i--){const k=O[i],p=P[k];if(p>=0)A[p]+=A[k]}
+  return{P,O,on,A,W,G,nb};
+}
+
+function ring(m,N,W){
+  const nx=new Map(),K=(x,y)=>y*(N+1)+x,add=(a,b)=>{const l=nx.get(a);l?l.push(b):nx.set(a,[b])};
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(m[(y+1)*W+x+1]){
+    if(y===0||!m[y*W+x+1])add(K(x,y),K(x+1,y));
+    if(x===N-1||!m[(y+1)*W+x+2])add(K(x+1,y),K(x+1,y+1));
+    if(y===N-1||!m[(y+2)*W+x+1])add(K(x+1,y+1),K(x,y+1));
+    if(x===0||!m[(y+1)*W+x])add(K(x,y+1),K(x,y));
+  }
+  let best=[];
+  for(const s of nx.keys()){
+    while(nx.get(s)&&nx.get(s).length){
+      const P=[];let a=s;
+      do{P.push([a%(N+1),(a/(N+1))|0]);const l=nx.get(a);a=l.pop()}while(a!==s&&nx.get(a)&&nx.get(a).length);
+      if(P.length>best.length)best=P;
+    }
+  }
+  return best;
+}
+function smooth(P,r){const n=P.length;if(n<3*r)return P;return P.map((_,i)=>{let x=0,y=0,k=0;for(let j=-r;j<=r;j++){const q=(i+j+n)%n;x+=P[q][0];y+=P[q][1];k++}return[x/k,y/k]})}
+
+async function runPair(wIn,wPl,N0=512){
+  if(busy)return;busy=true;$('btnA').disabled=true;say('計算中…<small>標高データと上流流域を解析しています</small>');
+  $('sheet').innerHTML='<div class="g w">流域界・落差・概略出力を計算しています…</div>';
+  try{
+    const midW=[(wIn[0]+wPl[0])/2,(wIn[1]+wPl[1])/2];
+    const need=(Math.max(Math.abs(wIn[0]-wPl[0]),Math.abs(wIn[1]-wPl[1]))*TS*2**15+80),fit=Math.ceil(need/128)*128;if(fit>1536)throw Error('2点が離れすぎています。約5km以内で指定してください');const N=Math.max(N0,fit);
+    let D=await grid512('dem5a_png',15,midW,N),label='DEM5A（約5m・標準偏差0.3m以内）',isWarn=false,layer='dem5a_png';
+    const nanR=D.E.filter(Number.isNaN).length/D.E.length;
+    if(nanR>0.35){D=await grid512('dem_png',14,midW,N);label='DEM10B（約10m・標準偏差5m以内）';isWarn=true;layer='dem_png'}
+    fillNear(D);const F=flow(D),W=F.W;
+    const snap=(w)=>{const[gx,gy]=gxy(D,w),rad=Math.max(2,Math.round(32/D.cell));if(!$('snapOn').checked)return(gy+1)*W+gx+1;let best=Math.max(0,Math.min(D.ny-1,gy)+1)*W+(Math.max(0,Math.min(D.nx-1,gx))+1),ba=0;
+      for(let y=gy-rad;y<=gy+rad;y++)for(let x=gx-rad;x<=gx+rad;x++){if(x<0||y<0||x>=D.nx||y>=D.ny)continue;const k=(y+1)*W+x+1;if(F.A[k]>ba){ba=F.A[k];best=k}}return best};
+    let cIn=snap(wIn),cPl=snap(wPl);const zAt=c=>D.E[(((c/W)|0)-1)*D.nx+(c%W-1)];if(zAt(cIn)<zAt(cPl))[cIn,cPl]=[cPl,cIn];
+    const M=F.P.length,mask=new Uint8Array(M);mask[cIn]=1;let edge=false,areaKm2=0;const a0=(D.cell/1000)**2;
+    for(let i=0;i<F.on;i++){const k=F.O[i],p=F.P[k];if(k!==cIn&&p>=0&&mask[p])mask[k]=1;if(mask[k]){const x=k%W-1,y=((k/W)|0)-1;areaKm2+=a0;if(x<2||y<2||x>D.nx-3||y>D.ny-3)edge=true}}
+    if(edge&&N<1536){busy=false;return runPair(wIn,wPl,Math.min(1536,N*2))}
+    const inG=[cIn%W-1,((cIn/W)|0)-1],plG=[cPl%W-1,((cPl/W)|0)-1];
+    const rgG=smooth(ring(mask,D.nx,W),3),rgW=rgG.map(([x,y])=>[(D.x0+x)/ (TS*2**D.z),(D.y0+y)/(TS*2**D.z)]);
+    S={D,F,label,isWarn,layer,cIn,cPl,inG,plG,inW:wOf(D,inG[0],inG[1]),plW:wOf(D,plG[0],plG[1]),mask,edge,areaKm2,rgG,rgW};
+    busy=false;$('btnWp').disabled=cIn===cPl;evaluate(true);
+  }catch(e){busy=false;pIn=pPl=null;S=null;R=null;$('csv').disabled=$('pdf').disabled=true;document.body.classList.remove('done');req();say(e.message||'計算できませんでした','ng');guide()}
+}
+
+function evaluate(drawFull=true){
+  if(!S)return;
+  const{D,inG,plG,inW,plW,areaKm2,edge,rgG,rgW}=S;
+  const mKey=$('method').value,mt=METHODS[mKey],q0=parseFloat($('qIn').value),single=S.cIn===S.cPl,Q=q0>0&&!single?q0:NaN;
+  if(mKey==='own'){const ls=Math.max(0,Math.min(100,+$('ownLoss').value||0));mt.eta=Math.max(0,Math.min(1,+$('ownEta').value||0));mt.loss=ls;mt.desc=`損失落差 = 総落差 H × ${ls}%、総合効率 η = ${mt.eta}`}
+  const routeW=[inW,...wps,plW],routeG=routeW.map(w=>gxy(D,w));
+  routeG[0]=inG;routeG[routeG.length-1]=plG;
+  // 導水管沿い水平距離・斜面距離・縦断プロファイル抽出
+  let L=0,Lslope=0;const prof=[];
+  for(let i=0;i<routeG.length-1;i++){
+    const a=routeG[i],b=routeG[i+1],segM=Math.hypot(b[0]-a[0],b[1]-a[1])*D.cell;
+    const steps=Math.max(2,Math.round(segM/Math.max(3,D.cell)));
+    let prevZ=sampleE(D,a[0],a[1]);
+    for(let s=(i===0?0:1);s<=steps;s++){
+      const u=s/steps,gx=a[0]+(b[0]-a[0])*u,gy=a[1]+(b[1]-a[1])*u,z=sampleE(D,gx,gy),ds=segM/steps;
+      if(s>0){L+=ds;Lslope+=Math.hypot(ds,z-prevZ)}
+      prevZ=z;prof.push({s:L,z,gx,gy});
+    }
+  }
+  const zIn=D.E[inG[1]*D.nx+inG[0]],zPl=D.E[plG[1]*D.nx+plG[0]],Hgross=Math.max(0,zIn-zPl);
+  const loss=mKey==='moe'?L/500.0:mKey==='own'?Hgross*mt.loss/100:Hgross*0.20;
+  const Heff=Math.max(0,Hgross-loss);
+  const Pkw=9.8*Q*Heff*mt.eta;
+  const Palt_moe=9.8*Q*Math.max(0,Hgross-L/500.0)*0.72;
+  const Palt_nag=9.8*Q*(Hgross*0.80)*0.60;
+  $('btnWpU').disabled=!wps.length;
+  R={single,wpN:wps.length,mKey,mt:{...mt},Q,zIn,zPl,Hgross,L,Lslope,loss,Heff,Pkw,Palt_moe,Palt_nag,areaKm2,edge,prof,
+    inW,plW,routeW,routeG,ring:rgW,rgG,demLabel:S.label,demWarn:S.isWarn,cell:D.cell,lat:latOf(inW[1])};
+  $('oH').textContent=Hgross.toFixed(1);
+  $('oA').textContent=areaKm2.toFixed(3);
+  $('oL').textContent=L.toFixed(0);
+  $('oP').textContent=Number.isFinite(Pkw)?Pkw.toFixed(1):'－';if(single)$('oH').textContent=$('oL').textContent='－';
+  $('csv').disabled=$('pdf').disabled=false;
+  const bd=$('demBadge');bd.hidden=false;bd.textContent=S.layer==='dem5a_png'?'DEM5A (5m)':'DEM10B (10m)';bd.className=S.isWarn?'warn':'';
+  document.body.classList.add('done');
+  const eg=edge?'<small>流域が標高データの範囲外まで続いています</small>':'';
+  say((single?`流域面積 ${areaKm2.toFixed(3)} km²`:`総落差 ${Hgross.toFixed(1)}m ／ 延長 ${L.toFixed(0)}m${Number.isFinite(Pkw)?` ／ 概略出力 ${Pkw.toFixed(1)} kW`:''}`)+eg+'<a href="#sheet">検討書 ↓</a>','ok');
+  req();if(drawFull)renderSheet();
+}
+
+async function figPlan(res){
+  const w=880,h=540,all=[...res.ring,res.inW,res.plW],xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),pad=.72;
+  let z=17;const need=zz=>Math.min(w*pad/((Math.max(...xs)-Math.min(...xs))*TS*2**zz),h*pad/((Math.max(...ys)-Math.min(...ys))*TS*2**zz));
+  while(z>12&&need(z)<1)z--;
+  const sc=Math.max(1,Math.min(2.5,need(z))),v={z,c:[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2]};
+  const k=document.createElement('canvas');k.width=w;k.height=h;const g=k.getContext('2d'),Sc=TS*2**z*sc,x0=v.c[0]*Sc-w/2,y0=v.c[1]*Sc-h/2,kk=TS*sc,jobs=[];
+  for(let ty=Math.floor(y0/kk);ty*kk<y0+h;ty++)for(let tx=Math.floor(x0/kk);tx*kk<x0+w;tx++)jobs.push(tile('std',z,tx,ty).done);
+  await Promise.all(jobs);paint(g,w,h,v,sc,'std',res);
+  const m=EQ*Math.cos(res.lat*Math.PI/180)/Sc,len=[50,100,200,500,1000].find(s=>s/m>90)||200,F='"Yu Gothic UI",sans-serif';
+  g.fillStyle='#fffe';g.fillRect(14,h-58,len/m+28,44);g.fillStyle='#17324d';g.fillRect(28,h-24,len/m,6);g.font='700 20px '+F;g.fillText(len+' m',28,h-32);
+  g.fillStyle='#fffe';g.fillRect(w-60,12,48,68);g.fillStyle='#17324d';g.beginPath();g.moveTo(w-36,18);g.lineTo(w-25,48);g.lineTo(w-36,41);g.lineTo(w-47,48);g.closePath();g.fill();g.fillText('N',w-44,74);
+  return k.toDataURL('image/jpeg',.88);
+}
+
+function figProfile(res){
+  const w=980,h=450,k=document.createElement('canvas');k.width=w;k.height=h;const g=k.getContext('2d'),ml=86,mr=192,mt=66,mb=68,F='"Yu Gothic UI",sans-serif';
+  const prof=res.prof,L=Math.max(res.L,1),zMin=Math.floor((Math.min(...prof.map(p=>p.z),res.zPl)-12)/10)*10,zMax=Math.ceil((Math.max(...prof.map(p=>p.z),res.zIn)+12)/10)*10;
+  const X=s=>ml+(w-ml-mr)*s/L,Y=z=>h-mb-(h-mt-mb)*(z-zMin)/Math.max(zMax-zMin,1);
+  g.fillStyle='#fff';g.fillRect(0,0,w,h);g.font='17px '+F;g.textBaseline='middle';
+  g.strokeStyle='#dce3e9';g.fillStyle='#44566a';
+  g.textAlign='right';for(let z=zMin;z<=zMax;z+=Math.max(10,Math.ceil((zMax-zMin)/5/10)*10)){g.beginPath();g.moveTo(ml,Y(z));g.lineTo(w-mr,Y(z));g.stroke();g.fillText(z+'m',ml-8,Y(z))}
+  g.textAlign='center';const sStep=[50,100,200,500].find(s=>L/s<=6)||100;
+  for(let s=0;s<=L;s+=sStep){g.beginPath();g.moveTo(X(s),mt);g.lineTo(X(s),h-mb);g.stroke();g.fillText(Math.round(s)+'m',X(s),h-mb+22)}
+  // 地盤塗つぶし
+  g.beginPath();g.moveTo(X(0),h-mb);prof.forEach(p=>g.lineTo(X(p.s),Y(p.z)));g.lineTo(X(L),h-mb);g.closePath();
+  g.fillStyle='#e8efe2';g.fill();
+  g.beginPath();prof.forEach((p,i)=>i?g.lineTo(X(p.s),Y(p.z)):g.moveTo(X(p.s),Y(p.z)));g.lineWidth=3;g.strokeStyle='#5a6f47';g.stroke();
+  // 取水点水平基準線
+  g.beginPath();g.setLineDash([7,5]);g.moveTo(X(0),Y(res.zIn));g.lineTo(X(L)+24,Y(res.zIn));g.lineWidth=2;g.strokeStyle='#8c9aa8';g.stroke();g.setLineDash([]);
+  // 導水管ライン（青実線）
+  g.beginPath();g.moveTo(X(0),Y(res.zIn));g.lineTo(X(L),Y(res.zPl));g.lineWidth=5;g.strokeStyle='#0077e6';g.stroke();
+  // 損失帯（赤半透明）
+  const yLoss=Y(res.zIn-res.loss);
+  g.fillStyle='rgba(210,36,26,0.22)';g.fillRect(X(L)-14,Y(res.zIn),28,Math.max(4,yLoss-Y(res.zIn)));
+  // 右側 落差寸法線
+  const xD=X(L)+26;
+  g.strokeStyle='#d2241a';g.lineWidth=3;g.beginPath();g.moveTo(xD,Y(res.zIn));g.lineTo(xD,Y(res.zPl));g.stroke();
+  g.beginPath();g.moveTo(xD-7,Y(res.zIn));g.lineTo(xD+7,Y(res.zIn));g.moveTo(xD-7,Y(res.zPl));g.lineTo(xD+7,Y(res.zPl));g.stroke();
+  g.font='700 18px '+F;g.textAlign='left';g.fillStyle='#d2241a';
+  g.fillText(`総落差`,xD+14,(Y(res.zIn)+Y(res.zPl))/2-26);
+  g.fillText(`${res.Hgross.toFixed(1)} m`,xD+14,(Y(res.zIn)+Y(res.zPl))/2);
+  g.fillStyle='#0b4f9c';
+  g.fillText(`有効 ${res.Heff.toFixed(1)} m`,xD+14,(Y(res.zIn)+Y(res.zPl))/2+28);
+  g.fillStyle='#b3261e';g.font='700 15px '+F;
+  g.fillText(`(損失 ${res.loss.toFixed(2)} m)`,xD+14,(Y(res.zIn)+Y(res.zPl))/2+52);
+  // 端点マーカー
+  g.fillStyle='#d2241a';g.beginPath();g.arc(X(0),Y(res.zIn),7,0,7);g.fill();
+  g.fillStyle='#0b4f9c';g.beginPath();g.arc(X(L),Y(res.zPl),7,0,7);g.fill();
+  g.font='700 17px '+F;g.fillStyle='#d2241a';g.fillText(`取水点 ${res.zIn.toFixed(1)}m`,X(0)+8,Y(res.zIn)-14);
+  g.fillStyle='#0b4f9c';g.textAlign='right';g.fillText(`発電所 ${res.zPl.toFixed(1)}m`,X(L)-10,Y(res.zPl)+22);
+  g.textAlign='center';g.fillStyle='#17324d';g.font='700 19px '+F;g.fillText(`導水管沿い水平距離（m） — 延長 L = ${res.L.toFixed(1)} m`,(ml+w-mr)/2,h-18);
+  g.fillText(`管路縦断図（${res.mt.name}：損失落差 ${res.loss.toFixed(2)} m）`,(ml+w-mr)/2,24);
+  g.font='14px '+F;g.fillStyle='#556677';g.fillText(res.wpN?`経由点 ${res.wpN}か所を通るルート`:'取水点と発電所を直線で結んだルート',(ml+w-mr)/2,46);
+  g.save();g.translate(22,(mt+h-mb)/2);g.rotate(-Math.PI/2);g.fillStyle='#17324d';g.font='700 19px '+F;g.fillText('標高（m）',0,0);g.restore();
+  return k.toDataURL('image/png');
+}
+
+async function renderSheet(){
+  const r=R;if(!r)return;const d=new Date,dt=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+  const img=await figPlan(r);if(r!==R)return;
+  if(r.single){const q=_ll(r.inW);$('sheet').innerHTML=`<h2>流域面積</h2><p class="n" style="text-align:right">作成日 ${dt}｜採用データ：${r.demLabel}</p><p class="big">流域面積 ${r.areaKm2.toFixed(3)} km²（${(r.areaKm2*100).toFixed(1)} ha）</p><table><tr><th>流域面積</th><th>地点の標高</th><th>緯度</th><th>経度</th></tr><tr><td>${r.areaKm2.toFixed(3)} km²</td><td>${r.zIn.toFixed(2)} m</td><td>${q[0]}</td><td>${q[1]}</td></tr></table><h3>流域の平面図</h3><img src="${img}" alt="流域の平面図"><p class="n">出典：国土地理院（地理院タイル・標高タイル）を加工して作成。</p>`;return}
+  $('sheet').innerHTML=(`<h2>小水力発電 概略検討シート</h2><p class="n" style="text-align:right">作成日 ${dt}｜採用データ：${r.demLabel}${r.edge?' 【流域範囲端到達注意】':''}</p>
+  <p class="big">総落差 ${r.Hgross.toFixed(1)} m ／ 有効落差 ${r.Heff.toFixed(1)} m ／ 概略出力 ${r.Pkw.toFixed(1)} kW<br><span style="font-size:13.5px;font-weight:700">（流量 ${+r.Q.toFixed(4)} m³/s・仮入力［比流量 ${(r.Q/Math.max(r.areaKm2,1e-4)).toFixed(2)} m³/s/km²］／ ${r.mt.name}）</span></p>
+  <h3>1. 地点・導水管・発電出力 諸元</h3>
+  <table><tr><th>取水点標高</th><th>発電所標高</th><th>総落差 H</th><th>導水管延長 L</th><th>斜面延長</th><th>取水点流域面積</th></tr>
+  <tr><td>${r.zIn.toFixed(2)} m</td><td>${r.zPl.toFixed(2)} m</td><td>${r.Hgross.toFixed(1)} m</td><td>${r.L.toFixed(1)} m</td><td>${r.Lslope.toFixed(1)} m</td><td>${r.areaKm2.toFixed(3)} km²</td></tr></table>
+  <p class="n">採用方式：${r.mt.short}｜${r.mt.desc}｜出力計算式：P = 9.8 × Q × H_eff × η</p>
+  <h3>2. 方式別 概略出力の比較（流量 Q = ${+r.Q.toFixed(4)} m³/s・仮入力）</h3>
+  <table><tr><th>計算方式</th><th>損失落差</th><th>有効落差 H_eff</th><th>総合効率 η</th><th>概略出力 P</th></tr>
+  <tr${r.mKey==='moe'?' class="hi"':''}><td class="l">環境省方式（L/500）</td><td>${(r.L/500).toFixed(2)} m</td><td>${(r.Hgross-r.L/500).toFixed(2)} m</td><td>0.72</td><td>${r.Palt_moe.toFixed(1)} kW</td></tr>
+  <tr${r.mKey==='nagano'?' class="hi"':''}><td class="l">長野県手引き方式（20%）</td><td>${(r.Hgross*0.20).toFixed(2)} m</td><td>${(r.Hgross*0.80).toFixed(2)} m</td><td>0.60</td><td>${r.Palt_nag.toFixed(1)} kW</td></tr>${r.mKey==='own'?`<tr class="hi"><td class="l">入力値（${r.mt.loss}%）</td><td>${r.loss.toFixed(2)} m</td><td>${r.Heff.toFixed(2)} m</td><td>${r.mt.eta}</td><td>${r.Pkw.toFixed(1)} kW</td></tr>`:''}</table>
+  <h3>3. 流域界・導水管ルート平面図</h3><img src="${img}" alt="流域界・導水管ルート平面図"><p class="n">黄帯：取水点の上流流域（D8流向法）／青線：導水管ルート／赤点：取水点／青点：発電所。出典：国土地理院（地理院タイル・標高タイル）を加工して作成。</p>
+  <h3>4. 導水管縦断図（総落差・有効落差）</h3><img src="${figProfile(r)}" alt="導水管縦断図">
+  <h3>5. 机上検討の確認事項</h3><ul>
+  <li>河川流量は標高データから直接算出されないため、<b>流量（入力値・比流量目安）</b>を用いた概略目安です。</li>
+  <li>導水管は2点間の直線概略です。露出管区間は「経由点を追加」ボタンで山腹沿いの折れ線へ調整できます。</li>
+  <li>実施検討では長期の流量観測・維持流量・水利権・漁業権・系統接続・工事費の精査を別途行います。</li>
+  <li>出典：地理院タイル（標高タイル〈基盤地図情報数値標高モデル〉）を加工して作成。</li></ul>`).replace(/NaN(?=[ <])/g,'－');
+}
+
+$('csv').onclick=()=>{
+  if(!R)return;
+  const rows=[['項目','数値','単位'],
+    ['取水点標高',R.zIn.toFixed(1),'m'],['発電所標高',R.zPl.toFixed(1),'m'],
+    ['総落差',R.Hgross.toFixed(1),'m'],['導水管延長_水平',R.L.toFixed(1),'m'],
+    ['導水管延長_斜面',R.Lslope.toFixed(1),'m'],['取水点流域面積',R.areaKm2.toFixed(3),'km2'],
+    ['流量_入力値',_n(R.Q,4),'m3/s'],['計算方式',R.mt.name,''],
+    ['損失落差',R.loss.toFixed(2),'m'],['有効落差',R.Heff.toFixed(2),'m'],
+    ['総合効率',R.mt.eta.toFixed(2),''],['概略出力',_n(R.Pkw),'kW']];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='shosuiryoku_summary.csv';a.click();
+};
+$('pdf').onclick=()=>print();
+
+function guide(){
+  $('sheet').innerHTML=`<div class="g"><h2>小水力発電 落差と出力の概略</h2><ol><li>上流の「取水点」をクリック<small>D8流向法で上流の流域界を自動抽出</small></li><li>下流の「発電所」をクリック<small>総落差・導水管延長・有効落差を算出</small></li><li>流量（入力値）と方式を確認<small>環境省方式／長野県手引き方式を切替</small></li></ol><button id="ex">見本の渓流で計算する</button></div>`;
+  $('ex').onclick=()=>{pIn=toW(...EX_IN);pPl=toW(...EX_PL);V.c=[(pIn[0]+pPl[0])/2,(pIn[1]+pPl[1])/2];V.z=15;runPair(pIn,pPl)};
+}
+guide();say('1点目：上流の「取水点」をクリック（または「見本の渓流」）');
+
+window.__cap=async(intake,plant,q=0.03,method='moe')=>{
+  $('qIn').value=q;$('method').value=method;
+  pIn=toW(intake[0],intake[1]);pPl=toW(plant[0],plant[1]);wps=[];
+  V.c=[(pIn[0]+pPl[0])/2,(pIn[1]+pPl[1])/2];V.z=15;
+  await runPair(pIn,pPl);
+  await new Promise(r=>setTimeout(r,800));
+  return R&&{
+    demLabel:R.demLabel,cell:+R.cell.toFixed(3),edge:R.edge,
+    zIn:+R.zIn.toFixed(1),zPl:+R.zPl.toFixed(1),Hgross:+R.Hgross.toFixed(1),
+    L:+R.L.toFixed(1),Lslope:+R.Lslope.toFixed(1),areaKm2:+R.areaKm2.toFixed(3),
+    Q:R.Q,method:R.mKey,eta:R.mt.eta,loss:+R.loss.toFixed(2),Heff:+R.Heff.toFixed(2),
+    Pkw:+R.Pkw.toFixed(1),Palt_moe:+R.Palt_moe.toFixed(1),Palt_nag:+R.Palt_nag.toFixed(1)
+  };
+};
+</script><script>{const x=document.createElement('button');x.id='ex2';x.type='button';x.textContent='見本で計算する';x.onclick=()=>{const e=document.getElementById('ex');if(e)e.click()};document.getElementById('map').append(x)}if(matchMedia('(max-width:700px)').matches){const l=document.getElementById('lg');if(l)document.getElementById('map').after(l)}</script><script>window.EXDATA=()=>{if(!R||!S)return[];const r=R,D=S.D,Sc=TS*2**D.z;const A={name:'流域と地点',head:['項目','値','単位'],rows:[['流域面積',_n(r.areaKm2,4),'km2'],['取水点の標高',_n(r.zIn),'m'],['取水点の緯度',_ll(r.inW)[0],''],['取水点の経度',_ll(r.inW)[1],''],...(r.single?[]:[['発電所の標高',_n(r.zPl),'m'],['発電所の緯度',_ll(r.plW)[0],''],['発電所の経度',_ll(r.plW)[1],''],['発電所の流域面積',_n(S.F.A[S.cPl],4),'km2'],['総落差',_n(r.Hgross),'m'],['延長（水平）',_n(r.L,1),'m'],['延長（斜面）',_n(r.Lslope,1),'m'],['損失落差',_n(r.loss),'m'],['有効落差',_n(r.Heff),'m'],['流量',_n(r.Q,4),'m3/s'],['総合効率',r.mt.eta,''],['概略出力',_n(r.Pkw),'kW']]),['標高データ',r.demLabel,'']]},B={name:'流域界の座標',head:['点','緯度','経度'],rows:r.ring.map((p,i)=>[i+1,..._ll(p)])};
+return r.single?[A,B]:[A,{name:'導水管に沿った距離と地盤高',head:['水平距離_m','地盤高_m','緯度','経度'],rows:r.prof.map(p=>[_n(p.s),_n(p.z),..._ll([(D.x0+p.gx+.5)/Sc,(D.y0+p.gy+.5)/Sc])])},B]};</script><script src="../gsi8_tools.js?v=30bf3aef"></script><script data-goatcounter="https://civilai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>

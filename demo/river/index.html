@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>川の縦断図のデモ｜下流と上流の2クリック｜civilAI（技術士）</title>
+<meta name="description" content="地図で川の下流と上流を指定すると、川の線をたどり、縦断図・区間ごとの勾配・測点表を作成します。国土地理院の標高データを使用。登録・インストールは不要で、PDFに出力できます。"><meta property="og:title" content="川の縦断図のデモ｜下流と上流の2クリック｜civilAI（技術士）"><meta property="og:description" content="地図で川の下流と上流を指定すると、川の線をたどり、縦断図・区間ごとの勾配・測点表を作成します。国土地理院の標高データを使用。登録・インストールは不要で、PDFに出力できます。"><meta property="og:type" content="website">
+<meta property="og:url" content="https://civil-ai-study.github.io/civilai-site/demo/river/"><meta property="og:image" content="https://civil-ai-study.github.io/civilai-site/images/demo_river_ogp.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://civil-ai-study.github.io/civilai-site/demo/river/"><link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Yu Gothic UI","Meiryo",sans-serif;color:#1b2733;background:#e9edf1;display:grid;grid-template-columns:minmax(440px,1fr) 720px;height:100vh;overflow:hidden}
+#left{background:#17324d;color:#fff;display:flex;flex-direction:column;min-width:0;min-height:0}
+#bar{display:flex;gap:10px;align-items:center;padding:10px 14px;font-size:14px;flex-wrap:wrap}#bar b{font-size:17px}
+#sf{position:relative;display:flex;flex:1;min-width:200px;max-width:380px}#sq{font:15px inherit;flex:1;min-width:0;border:0;border-radius:6px 0 0 6px;padding:7px 10px}#sf>button{border:0;border-radius:0 6px 6px 0;background:#2f9e6e;color:#fff;font:700 14px inherit;padding:0 14px;cursor:pointer}
+#sl{position:absolute;z-index:8;left:0;right:0;top:calc(100% + 4px);max-height:280px;overflow:auto;background:#fff;color:#17324d;border-radius:6px;box-shadow:0 6px 24px #0006}#sl button,#sl p{display:block;width:100%;margin:0;padding:8px 12px;border:0;border-bottom:1px solid #dde4ea;background:none;color:inherit;font:14px inherit;text-align:left;cursor:pointer}#sl button:hover{background:#fff3c4}
+#map{position:relative;flex:1;min-height:340px;overflow:hidden;background:#dfe6ec}#cv{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+#msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 110px);background:#ffc400;color:#17324d;font-weight:700;font-size:17px;line-height:1.35;text-align:center;padding:8px 16px;border-radius:10px;border:3px solid #17324d;box-shadow:0 3px 14px #0006;pointer-events:none}#msg.ok,#msg.ng{font-size:15px;padding:6px 14px;background:#fff}#msg.ng{border-color:#b3261e;color:#b3261e}#msg small{display:block;font-size:12.5px}#msg a{pointer-events:auto;color:#0b4f9c;margin-left:8px}
+#zm{position:absolute;right:12px;top:12px;display:grid;gap:4px}#zm button{width:38px;height:38px;font-size:20px;border:0;border-radius:5px;background:#fff;color:#17324d;cursor:pointer}
+#lg{position:absolute;left:8px;bottom:26px;background:#fffd;color:#17324d;font-size:11.5px;padding:6px 10px;border-radius:6px;line-height:1.58;box-shadow:0 2px 8px #0003}#lg i{display:inline-block;width:13px;height:13px;vertical-align:-2px;margin-right:5px;border:1px solid #3334}
+#src{position:absolute;right:0;bottom:0;background:#fffc;color:#17324d;font-size:11px;padding:2px 6px}#src a{color:inherit}
+#cond{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;padding:7px 14px 0;font-size:12.5px}#cond select,#cond input{font:700 12.5px inherit;padding:3px 5px;border:0;border-radius:5px}#cond button{font:700 12.5px inherit;padding:4px 9px;border:0;border-radius:5px;cursor:pointer;background:#fff;color:#17324d}#cond label{display:inline-flex;align-items:center;gap:4px}
+#threshBar{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;padding:5px 14px 0;font-size:11.5px;color:#cfe0ee}#threshBar label{display:inline-flex;align-items:center;gap:3px}#threshBar input{width:58px;font:700 11.5px inherit;padding:2px 4px;border:0;border-radius:4px;text-align:right}#threshBar button{font:700 11.5px inherit;padding:2px 7px;border:0;border-radius:4px;background:#3b5a78;color:#fff;cursor:pointer}
+#ans{display:grid;grid-template-columns:repeat(2,1fr) auto;gap:7px;padding:7px 14px}#ans div{background:#35506b;color:#cfe0ee;border-radius:7px;padding:4px 10px;font-size:12px;font-weight:700}#ans b{font-size:21px;line-height:1.15}body.done #ans div{background:#ffc400;color:#17324d}
+#ans span.b{display:grid;gap:5px;grid-column:3;grid-row:1/3}#ans button{font:700 13px inherit;border:0;border-radius:6px;background:#fff;color:#17324d;cursor:pointer;padding:0 12px;min-height:34px}#ans button:disabled{opacity:.45;cursor:default}
+#nt{margin:0;padding:0 14px 8px;font-size:12px;color:#ffe08a;line-height:1.4}
+#demBadge{display:inline-block;padding:1px 7px;border-radius:4px;font-size:11.5px;font-weight:700;background:#2f9e6e;color:#fff;margin-left:6px}#demBadge.warn{background:#d2241a}
+#right{overflow:auto}#sheet{width:680px;min-height:962px;margin:16px auto;background:#fff;padding:30px 40px;box-shadow:0 2px 14px #0003;font-family:"Yu Mincho","MS Mincho",serif;font-size:13px;line-height:1.5}
+#sheet h2{font-size:20px;text-align:center;margin:0 0 4px;letter-spacing:.06em}#sheet h3{font-size:14.5px;margin:12px 0 4px;border-left:4px solid #17324d;padding-left:8px;font-family:"Yu Gothic UI","Meiryo",sans-serif}#sheet p{margin:3px 0}#sheet ul{margin:4px 0;padding-left:20px}
+table{border-collapse:collapse;width:100%;margin:4px 0;font-family:"Yu Gothic UI","Meiryo",sans-serif;font-size:11.5px}th,td{border:1px solid #555;padding:3px 5px;text-align:center;font-weight:400}th{background:#eef2f5;font-weight:700}td.l{text-align:left}
+#sheet img{display:block;width:100%;border:1px solid #777}.n{font-size:11px;color:#444}.big{font-size:15.5px;font-weight:700;text-align:center;border:2px solid #0b4f9c;background:#e7f5ff;color:#0b3b73;padding:6px;margin:8px 0!important;font-family:"Yu Gothic UI","Meiryo",sans-serif}
+.tagS{display:inline-block;padding:1px 7px;border-radius:4px;font-weight:700;color:#fff;white-space:nowrap}
+.g{font-family:"Yu Gothic UI","Meiryo",sans-serif;color:#17324d;max-width:460px;margin:52px auto 0}.g h2{letter-spacing:0!important;font-size:22px!important;margin-bottom:14px!important}.g ol{list-style:none;margin:0;padding:0;counter-reset:n}.g li{counter-increment:n;position:relative;padding:11px 12px 11px 58px;margin:0 0 9px;background:#f2f6f9;border-radius:10px;font-size:15.5px;font-weight:700}.g li:before{content:counter(n);position:absolute;left:13px;top:11px;width:32px;height:32px;border-radius:50%;background:#17324d;color:#fff;text-align:center;line-height:32px}.g li small{display:block;font-weight:400;font-size:13px;color:#44566a}.g button{display:block;width:100%;margin-top:16px;border:0;border-radius:10px;background:#0b4f9c;color:#fff;font:700 17px inherit;padding:13px;cursor:pointer}.g.w{text-align:center;font-size:18px;font-weight:700;padding-top:120px}
+@page{size:A4 portrait;margin:12mm}@media print{body{display:block;height:auto;overflow:visible;background:#fff}#left{display:none!important}#right{overflow:visible}#sheet{margin:0;padding:0;width:auto;min-height:0;box-shadow:none}}
+@media(max-width:1100px){body{display:block;height:auto;overflow:auto}#map{height:56vh}#sheet{width:100%;padding:20px 14px;min-height:0}}
+
+#back{padding:8px 14px 0}#back a{color:#cfe0ee;font-size:13px;margin-right:12px}
+#more{padding:6px 14px 10px;color:#fff;font-size:13px}#more .go{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}#more .go a{display:flex;flex-direction:column;justify-content:center;text-align:center;min-height:54px;padding:6px 8px;border:2px solid #ffc400;border-radius:8px;font-size:16px;font-weight:700;line-height:1.3;text-decoration:none;background:#ffc400;color:#17324d}#more .go a.k{background:#fff;border-color:#fff}#more .go small{font-size:12px;font-weight:400}
+#ex2{display:none}
+@media print{#back,#more{display:none}}
+@media screen and (max-width:1180px){body:not(.done) #ex2{display:block;position:absolute;left:50%;bottom:30px;transform:translateX(-50%);z-index:3;border:3px solid #fff;border-radius:12px;background:#d2241a;color:#fff;font:700 18px "Yu Gothic UI","Meiryo",sans-serif;padding:12px 22px;min-height:52px;white-space:nowrap;box-shadow:0 3px 14px #0006}}
+@media screen and (max-width:1180px){#left{min-height:0}#more .go{position:fixed;z-index:7;left:0;right:0;bottom:0;margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#17324d;box-shadow:0 -3px 12px #0005}body{padding-bottom:84px}}
+@media screen and (max-width:700px){
+#bar b{font-size:18px}#sf{min-width:100%;max-width:none}#sq{font-size:16px;min-height:44px}#sf>button{min-height:44px;min-width:64px}#sl button{min-height:44px;font-size:15px}
+#zm button{width:44px;height:44px}#map{min-height:340px}#msg,#msg.ok,#msg.ng{font-size:15px;max-width:calc(100% - 84px);left:10px;transform:none;padding:7px 12px}#msg.ok a{display:block;margin:2px 0 0;font-size:16px}
+#lg{position:static;font-size:13px;border-radius:0;box-shadow:none;padding:8px 14px}
+#cond,#cond2,#threshBar{gap:8px 12px;font-size:14px;padding:9px 14px 0}#cond select,#cond input[type=number],#cond2 select,#cond2 input[type=number],#threshBar input{font-size:16px;min-height:42px}#cond button,#cond2 button,#threshBar button{font-size:15px;min-height:44px;padding:6px 14px}#cond input[type=checkbox]{width:22px;height:22px}
+#cond select,#cond2 select{max-width:64vw}#cond input[type=number],#cond2 input[type=number],#threshBar input{width:74px}
+#src{font-size:12px!important}#demBadge{font-size:12px}#ans .box{font-size:14px!important}#sheet th,#sheet td{font-size:13px}#hctrl{font-size:15px}#hctrl input[type=range]{height:40px}
+#ans{grid-template-columns:1fr 1fr!important}#ans div{font-size:13px}#ans span.b{grid-column:1/-1!important;grid-row:auto!important;grid-template-columns:1fr 1fr!important}#ans button{min-height:46px;font-size:15px}
+#nt{font-size:13px;line-height:1.55}
+#sheet{font-size:15px;margin:0 auto;padding:18px 12px}#sheet h2{font-size:19px;letter-spacing:0}#sheet h3{font-size:16px}#sheet .n,#sheet li{font-size:13.5px}#sheet table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:13px}#sheet th,#sheet td{white-space:nowrap;padding:5px 7px}#sheet td.l{white-space:normal;min-width:9em}#sheet input,#sheet select{font-size:16px;min-height:40px}
+.g{margin:14px auto}.g li small{font-size:14px}}
+@media screen and (max-width:700px){#cond,#cond2,#threshBar,#nt,#more{order:2}}
+</style></head><body>
+<div id="left">
+  <nav id="back"><a href="../../index.html">← civilAI トップ</a><a href="../../3d.html">3D・4Dを触る</a></nav><div id="bar"><b>河川 セグメント別縦断図</b><span id="demBadge" hidden></span><form id="sf" role="search"><input id="sq" type="search" placeholder="地名・川の名前で移動" autocomplete="off"><button>検索</button><div id="sl" hidden></div></form></div>
+  <div id="map"><canvas id="cv"></canvas><div id="msg"></div><div id="zm"><button aria-label="拡大">＋</button><button aria-label="縮小">－</button></div><div id="lg"></div><div id="src">出典：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a></div></div>
+  <div id="cond">
+    <button id="btnClr">クリア</button>
+    <label>測点間隔 <select id="pitch"><option value="20">20m<option value="50">50m<option value="100">100m<option value="200">200m<option value="500">500m<option value="1000" selected>1,000m</select></label>
+    <label>距離標 <select id="kpStep"><option value="500">0.5k<option value="1000" selected>1.0k<option value="2000">2.0k</select></label>
+    <label>分割 <select id="segMode"><option value="dp3" selected>自動3区間<option value="dp4">自動4区間<option value="eq3">均等3区間<option value="eq4">均等4区間</select></label>
+    <label>地図 <select id="base"><option value="seamlessphoto" selected>航空写真<option value="std">標準<option value="pale">淡色</select></label>
+  </div>
+  <div id="threshBar">
+    <span>勾配の境目（1/○）：</span>
+    <label>M/1 <input id="thM" type="number" min="10" max="300" value="60"></label>
+    <label>1/2 <input id="th1" type="number" min="100" max="1000" value="400"></label>
+    <label>2/3 <input id="th22" type="number" min="1500" max="15000" value="5000"></label>
+    <button id="thReset" type="button">標準に戻す</button>
+  </div>
+  <div id="ans">
+    <div>流路延長<br><b id="oL">－</b> m</div>
+    <div>高低差<br><b id="oH">－</b> m</div>
+    <div>平均勾配<br><b id="oS">－</b></div>
+    <div>測点数 / セグメント<br><b id="oK">－</b></div>
+    <span class="b"><button id="csv" disabled>CSV出力</button><button id="pdf" disabled>PDF・印刷</button></span>
+  </div>
+  <p id="nt">標高データ（DEM）には、水面下の河床地形が含まれません。概略水面勾配の把握用です。実施設計は測量の成果で行います。</p>
+<aside id="more"><b>この画面は、生成AIに依頼して作成しました</b><div class="go"><a href="../../3d.html#keisan" data-goatcounter-click="demo-river-to-list">ほかの計算のデモ<small>一覧を見る</small></a><a href="../../kenshu.html" data-goatcounter-click="demo-river-to-kenshu" class="k">AI講習の相談<small>30分・無料・オンライン</small></a></div></aside>
+</div>
+<div id="right"><main id="sheet"></main></div>
+<script>
+const $=i=>document.getElementById(i),TS=256,GSI='https://cyberjapandata.gsi.go.jp/xyz/',EQ=40075016.7;
+const BASE={seamlessphoto:['seamlessphoto','jpg'],std:['std','png'],pale:['pale','png']};
+const _ll=w=>[+latOf(w[1]).toFixed(7),+(w[0]*360-180).toFixed(7)],_n=(v,d=2)=>Number.isFinite(v)?+v.toFixed(d):'';
+const toW=(lat,lon)=>{const s=Math.sin(lat*Math.PI/180);return[(lon+180)/360,.5-Math.log((1+s)/(1-s))/(4*Math.PI)]};
+const latOf=y=>Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI,lonOf=x=>x*360-180;
+
+/* 見本の区間 */
+const EX_DOWN=[34.6600,137.7900], EX_UP=[34.7450,137.8100];
+const EX_CENTER=[34.7025,137.8000];
+const V={z:13,c:toW(...EX_CENTER)},cache=new Map();
+let pDown=null,pUp=null,R=null,cached=null,busy=false;window.__R=()=>R;
+const cv=$('cv'),cx=cv.getContext('2d');
+
+/* 河川砂防技術基準・勾配の目安（画面で境目を調整可。2-1と2-2は河床材料で分かれるため、勾配では分けない） */
+const SEG_DEFS=[
+  {id:'M',   label:'セグメントM',   short:'M',   hex:'#b91c1c', textCol:'#ffffff', bg:'rgba(185,28,28,0.16)'},
+  {id:'1',   label:'セグメント1',   short:'1',   hex:'#ea580c', textCol:'#ffffff', bg:'rgba(234,88,12,0.16)'},
+  {id:'2',   label:'セグメント2',   short:'2',   hex:'#2563eb', textCol:'#ffffff', bg:'rgba(37,99,235,0.15)'},
+  {id:'3',   label:'セグメント3',   short:'3',   hex:'#0f766e', textCol:'#ffffff', bg:'rgba(15,118,110,0.15)'}
+];
+
+function getThresh(){
+  return{
+    m:Math.max(10,+$('thM').value||60),
+    s1:Math.max(20,+$('th1').value||400),
+    s22:Math.max(100,+$('th22').value||5000)
+  };
+}
+function classifySeg(g){
+  const th=getThresh();
+  if(g>1/th.m)return 0;      // M
+  if(g>1/th.s1)return 1;     // 1
+  if(g>1/th.s22)return 2;    // 2
+  return 3;                  // 3
+}
+function fmtInv(g){
+  if(!isFinite(g)||g<=0.00008)return'水平';
+  const denom=1/g;
+  return'1/'+(denom>=100?Math.round(denom).toLocaleString('ja-JP'):denom.toFixed(1));
+}
+function fmtKP(d){return(d/1000).toFixed(1)+'k'}
+
+function updateLg(){
+  const th=getThresh();
+  const descs=[
+    `1/${th.m}超`,
+    `1/${th.m}〜1/${th.s1}`,
+    `1/${th.s1}〜1/${th.s22.toLocaleString('ja-JP')}`,
+    `1/${th.s22.toLocaleString('ja-JP')}未満`
+  ];
+  $('lg').innerHTML=SEG_DEFS.map((z,i)=>`<div><i style="background:${z.hex}"></i><b>${z.label}</b>（${descs[i]}）</div>`).join('');
+}
+updateLg();
+
+function tile(kind,z,x,y){const b=BASE[kind],u=GSI+b[0]+'/'+z+'/'+x+'/'+y+'.'+b[1];let t=cache.get(u);if(!t){t=new Image;t.crossOrigin='anonymous';t.done=new Promise(r=>{t.onload=()=>{t.ok=1;req();r()};t.onerror=()=>{t.bad=1;r()}});t.src=u;cache.set(u,t)}return t}
+let raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint(cx,cv.width,cv.height,V,cv.d,$('base').value,R,true)})};
+
+function paint(g,w,h,v,dpr,kind,res,interactive){
+  const Sc=TS*2**v.z*dpr,x0=v.c[0]*Sc-w/2,y0=v.c[1]*Sc-h/2,k=TS*dpr;
+  g.fillStyle='#dfe6ec';g.fillRect(0,0,w,h);
+  for(let ty=Math.floor(y0/k);ty*k<y0+h;ty++)for(let tx=Math.floor(x0/k);tx*k<x0+w;tx++){
+    const t=tile(kind,v.z,tx,ty);if(t.ok)g.drawImage(t,Math.round(tx*k-x0),Math.round(ty*k-y0),k+0.5,k+0.5);
+  }
+  const X=p=>p[0]*Sc-x0,Y=p=>p[1]*Sc-y0;
+  if(res&&res.pathW&&res.pathW.length>1){
+    g.lineCap='round';g.lineJoin='round';
+    g.beginPath();res.pathW.forEach((p,i)=>i?g.lineTo(X(p),Y(p)):g.moveTo(X(p),Y(p)));
+    g.lineWidth=11*dpr;g.strokeStyle='rgba(255,255,255,0.92)';g.stroke();
+    for(const seg of res.segs){
+      g.beginPath();
+      for(let i=seg.i0;i<=seg.i1;i++){
+        const p=res.pathW[i];
+        i===seg.i0?g.moveTo(X(p),Y(p)):g.lineTo(X(p),Y(p));
+      }
+      g.lineWidth=6.5*dpr;g.strokeStyle=SEG_DEFS[seg.segIdx].hex;g.stroke();
+    }
+    // 距離標（1.0k 等）
+    g.font=`700 ${13*dpr}px "Yu Gothic UI",sans-serif`;g.textAlign='center';g.textBaseline='middle';
+    for(const kp of res.kps){
+      const px=X(kp.w),py=Y(kp.w);
+      g.beginPath();g.arc(px,py,5.2*dpr,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=2.5*dpr;g.strokeStyle='#17324d';g.stroke();
+      const lb=kp.label,tw=g.measureText(lb).width;
+      const ox=px,oy=py-18*dpr;
+      g.fillStyle='rgba(15,23,42,0.88)';g.beginPath();g.roundRect(ox-tw/2-5*dpr,oy-10*dpr,tw+10*dpr,20*dpr,4*dpr);g.fill();
+      g.fillStyle='#fff';g.fillText(lb,ox,oy);
+    }
+    const drawPin=(p,col,tx,dy)=>{
+      const px=X(p),py=Y(p);
+      g.beginPath();g.arc(px,py,8.5*dpr,0,7);g.fillStyle=col;g.fill();g.lineWidth=3*dpr;g.strokeStyle='#fff';g.stroke();
+      if(!interactive)return;
+      const tw=g.measureText(tx).width;
+      const ox=px,oy=py+dy*dpr;
+      g.fillStyle=col;g.beginPath();g.roundRect(ox-tw/2-6*dpr,oy-11*dpr,tw+12*dpr,22*dpr,5*dpr);g.fill();
+      g.fillStyle='#fff';g.fillText(tx,ox,oy);
+    };
+    drawPin(res.pathW[0],'#2563eb','下流 0.0k',20);
+    drawPin(res.pathW[res.pathW.length-1],'#dc2626','上流終点',20);
+  }else if(interactive){
+    if(pDown){const px=X(pDown),py=Y(pDown);g.beginPath();g.arc(px,py,8*dpr,0,7);g.fillStyle='#2563eb';g.fill();g.lineWidth=3*dpr;g.strokeStyle='#fff';g.stroke()}
+    if(pUp){const px=X(pUp),py=Y(pUp);g.beginPath();g.arc(px,py,8*dpr,0,7);g.fillStyle='#dc2626';g.fill();g.lineWidth=3*dpr;g.strokeStyle='#fff';g.stroke()}
+  }
+}
+
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;cv.d=d;req()}
+new ResizeObserver(size).observe($('map'));
+const pts=new Map();let dn=null,pz=0;
+const at=e=>{const r=cv.getBoundingClientRect(),Sc=TS*2**V.z;return[V.c[0]+(e.clientX-r.left-r.width/2)/Sc,V.c[1]+(e.clientY-r.top-r.height/2)/Sc]};
+const zoom=(d,p)=>{const z=Math.max(8,Math.min(18,V.z+d));if(z===V.z)return;const k=2**(V.z-z);if(p)V.c=[p[0]+(V.c[0]-p[0])*k,p[1]+(V.c[1]-p[1])*k];V.z=z;req()};
+const gap=()=>{const[a,b]=[...pts.values()];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
+cv.onpointerdown=e=>{pts.set(e.pointerId,e);cv.setPointerCapture(e.pointerId);if(pts.size===1)dn={x:e.clientX,y:e.clientY,c:[...V.c],m:0};else{dn&&(dn.m=2);pz=gap()}};
+cv.onpointermove=e=>{if(!dn||!pts.has(e.pointerId))return;pts.set(e.pointerId,e);if(pts.size>1){const k=gap()/pz;if(k>1.45||k<.69){const[a,b]=[...pts.values()];zoom(k>1?1:-1,at({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2}));pz=gap()}return}
+ if(dn.m===2)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y;if(Math.hypot(dx,dy)>(e.pointerType==='mouse'?5:10))dn.m=1;if(dn.m){const Sc=TS*2**V.z;V.c=[dn.c[0]-dx/Sc,dn.c[1]-dy/Sc];req()}};
+cv.onpointerup=e=>{pts.delete(e.pointerId);const d=dn;if(pts.size)return;dn=null;if(!d||d.m||busy)return;
+  const w=at(e);
+  if(R){say('別の川を計算するときは「クリア」を押してください','ok');return}
+  if(!pDown){pDown=w;pUp=null;cached=null;outClear();say('次に「上流点」をクリックしてください');req();}
+  else{pUp=w;run(pDown,pUp);}
+};
+cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1:-1,at(e))};
+$('zm').children[0].onclick=()=>zoom(1);$('zm').children[1].onclick=()=>zoom(-1);
+$('base').onchange=()=>req();
+['pitch','kpStep','segMode','thM','th1','th22'].forEach(id=>{$(id).onchange=()=>{updateLg();if(cached)computeFromState();req()}});
+$('thReset').onclick=()=>{$('thM').value=60;$('th1').value=400;$('th22').value=5000;updateLg();if(cached)computeFromState();req()};
+$('btnClr').onclick=()=>{if(busy)return;pDown=null;pUp=null;R=null;cached=null;document.body.classList.remove('done');outClear();updateLg();guide();say('川の「下流点（0.0k）」をクリックしてください');req()};
+function outClear(){$('csv').disabled=$('pdf').disabled=true;['oL','oH','oS','oK'].forEach(i=>$(i).textContent='－');$('demBadge').hidden=true}
+function say(h,c=''){$('msg').innerHTML=h;$('msg').className=c}
+
+$('sf').onsubmit=async e=>{e.preventDefault();const k=$('sq').value.trim(),l=$('sl');if(!k)return;l.hidden=false;l.innerHTML='<p>検索中…</p>';try{const d=(await(await fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q='+encodeURIComponent(k))).json()).filter(x=>x.geometry).slice(0,10);l.innerHTML='';if(!d.length){l.innerHTML='<p>見つかりませんでした</p>';return}d.forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x.properties.title;b.onclick=()=>{l.hidden=true;V.c=toW(x.geometry.coordinates[1],x.geometry.coordinates[0]);V.z=13;req()};l.append(b)})}catch(_){l.innerHTML='<p>検索できませんでした</p>'}};
+addEventListener('pointerdown',e=>{if(!$('sf').contains(e.target))$('sl').hidden=true});
+
+async function fetchTileRGBA(layer,ext,z,x,y){
+  const r=await fetch(GSI+layer+'/'+z+'/'+x+'/'+y+'.'+ext).catch(()=>null);
+  if(!r||!r.ok)return null;
+  const b=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
+  const c=new OffscreenCanvas(TS,TS).getContext('2d',{willReadFrequently:true});
+  c.drawImage(b,0,0);return c.getImageData(0,0,TS,TS).data;
+}
+
+async function loadDEMAndPale(wA,wB){
+  const midLat=latOf((wA[1]+wB[1])/2),midW=[(wA[0]+wB[0])/2,(wA[1]+wB[1])/2];
+  const distApprox=Math.hypot((wA[0]-wB[0])*EQ*Math.cos(midLat*Math.PI/180),(wA[1]-wB[1])*EQ*Math.cos(midLat*Math.PI/180));
+  // 距離に応じて最適ズームを自動選択（河川数km〜14kmは z=13, 640×640）
+  const tiers=distApprox>4500?[
+    ['dem5a_png',13,'DEM5A（約5m・標準偏差0.3m以内）',false,640],
+    ['dem_png',13,'DEM10B（約10m・標準偏差5m以内）',true,640]
+  ]:[
+    ['dem5a_png',14,'DEM5A（約5m・標準偏差0.3m以内）',false,512],
+    ['dem_png',14,'DEM10B（約10m・標準偏差5m以内）',true,512]
+  ];
+  for(const [layer,z,label,isWarn,N0] of tiers){
+    const Sc=TS*2**z,need=Math.max(Math.abs(wA[0]-wB[0]),Math.abs(wA[1]-wB[1]))*Sc;let N=N0;if(need+24>N)N=Math.ceil((need+160)/64)*64;
+    if(N>1792)throw Error('2点が離れすぎています。約25km以内で指定してください');
+    const x0=Math.floor(midW[0]*Sc-N/2),y0=Math.floor(midW[1]*Sc-N/2);
+    const tx0=Math.floor(x0/TS),tx1=Math.floor((x0+N-1)/TS),ty0=Math.floor(y0/TS),ty1=Math.floor((y0+N-1)/TS);
+    const cacheD=new Map(),cacheP=new Map(),jobs=[];
+    for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){
+      jobs.push(fetchTileRGBA(layer,'png',z,tx,ty).then(d=>cacheD.set(tx+','+ty,d)));
+      jobs.push(fetchTileRGBA('pale','png',z,tx,ty).then(d=>cacheP.set(tx+','+ty,d)));
+    }
+    await Promise.all(jobs);
+    const E=new Float32Array(N*N).fill(NaN);
+    const isWater=new Uint8Array(N*N);
+    let valid=0,waterCnt=0;
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+      const gx=x0+x,gy=y0+y,tx=Math.floor(gx/TS),ty=Math.floor(gy/TS);
+      const lx=gx-tx*TS,ly=gy-ty*TS,p=(ly*TS+lx)*4;
+      const d=cacheD.get(tx+','+ty);
+      if(d){
+        const v=d[p]*65536+d[p+1]*256+d[p+2];
+        if(v!==8388608){E[y*N+x]=(v<8388608?v:v-16777216)*0.01;valid++}
+      }
+      const pl=cacheP.get(tx+','+ty);
+      if(pl){
+        const r=pl[p],g=pl[p+1],b=pl[p+2];
+        const bs=(b-r)+0.5*(b-g);
+        if(b>r+15&&b>170&&bs>25){isWater[y*N+x]=1;waterCnt++}
+      }
+    }
+    const validRate=valid/(N*N);
+    if(validRate>=0.7){
+      // 欠測近傍補完
+      const Eraw=Float32Array.from(E);
+      let L=[];for(let k=0;k<E.length;k++)if(Number.isNaN(E[k]))L.push(k);
+      for(let it=0;it<24&&L.length;it++){
+        const up=[],rest=[];
+        for(const k of L){const x=k%N,y=(k/N)|0;let s=0,c=0;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const a=x+dx,b=y+dy;if(a>=0&&b>=0&&a<N&&b<N){const v=E[b*N+a];if(!Number.isNaN(v)){s+=v;c++}}});if(c)up.push(k,s/c);else rest.push(k)}
+        if(!up.length)break;for(let i=0;i<up.length;i+=2)E[up[i]]=up[i+1];L=rest;
+      }
+      for(let i=0;i<E.length;i++)if(Number.isNaN(E[i]))E[i]=0;
+      const cell=EQ*Math.cos(midLat*Math.PI/180)/Sc;
+      let minZ=1e9,maxZ=-1e9;for(let i=0;i<E.length;i++){if(E[i]<minZ)minZ=E[i];if(E[i]>maxZ)maxZ=E[i]}
+      return{E,Eraw,isWater,waterCnt,N,nx:N,ny:N,x0,y0,z,cell,layer,label,isWarn,validRate,minZ,maxZ};
+    }
+  }
+  throw Error('この範囲の標高データを取得できませんでした');
+}
+
+/* pale 青ピクセル優先 Dijkstra（河川の河道中心線を確実に辿る） */
+function extractRiverBlueDijkstra(D,gxD,gyD,gxU,gyU){
+  const{N,isWater}=D,M=N*N;
+  const clampI=v=>Math.max(1,Math.min(N-2,Math.round(v)));
+  const snap= (gx,gy)=>{
+    const cx0=clampI(gx),cy0=clampI(gy),rad=16;
+    let best=cy0*N+cx0,bd=1e9;
+    for(let y=Math.max(1,cy0-rad);y<=Math.min(N-2,cy0+rad);y++){
+      for(let x=Math.max(1,cx0-rad);x<=Math.min(N-2,cx0+rad);x++){
+        const k=y*N+x;
+        if(isWater[k]){
+          const d=(x-cx0)**2+(y-cy0)**2;
+          if(d<bd){bd=d;best=k}
+        }
+      }
+    }
+    return best;
+  };
+  const iDn=snap(gxD,gyD),iUp=snap(gxU,gyU);
+  const dist=new Float32Array(M).fill(1e30),prev=new Int32Array(M).fill(-1),done=new Uint8Array(M);
+  const hk=[],hv=[];
+  const push=(nd,c)=>{let i=hk.length;hk.push(nd);hv.push(c);while(i){const p=(i-1)>>1;if(hv[p]<=c)break;hk[i]=hk[p];hv[i]=hv[p];i=p}hk[i]=nd;hv[i]=c};
+  const pop=()=>{const nd=hk[0],c=hv[0],ln=hk.pop(),lc=hv.pop();if(hk.length){let i=0;for(;;){let k=2*i+1;if(k>=hk.length)break;if(k+1<hk.length&&hv[k+1]<hv[k])k++;if(hv[k]>=lc)break;hk[i]=hk[k];hv[i]=hv[k];i=k}hk[i]=ln;hv[i]=lc}return[nd,c]};
+  dist[iDn]=0;push(iDn,0);
+  const nb=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,Math.SQRT2],[-1,1,Math.SQRT2],[1,-1,Math.SQRT2],[-1,-1,Math.SQRT2]];
+  let found=false;
+  while(hk.length){
+    const[u,du]=pop();if(done[u])continue;done[u]=1;
+    if(u===iUp){found=true;break}
+    const ux=u%N,uy=(u/N)|0;
+    for(const[dx,dy,l] of nb){
+      const vx=ux+dx,vy=uy+dy;if(vx<0||vy<0||vx>=N||vy>=N)continue;
+      const v=vy*N+vx;if(done[v])continue;
+      const nd=du+l*(isWater[v]?0.05:18.0);
+      if(nd<dist[v]){dist[v]=nd;prev[v]=u;push(v,nd)}
+    }
+  }
+  if(!found)throw Error('2点間の河道経路を抽出できませんでした');
+  const p=[];for(let k=iUp;k>=0;k=prev[k]){p.push(k);if(k===iDn)break}
+  p.reverse();
+  let wc=0;for(const k of p)if(isWater[k])wc++;
+  return{idxPath:p,waterRatio:wc/p.length,method:'地図の川の線から抽出'};
+}
+
+/* スパイク除去：中央値フィルタ → 単調非減少(PAV) → 移動平均 */
+function medianFilter1D(arr,k=17){
+  const n=arr.length,out=new Float64Array(n),r=(k/2)|0;
+  for(let i=0;i<n;i++){
+    const tmp=[];
+    for(let j=Math.max(0,i-r);j<=Math.min(n-1,i+r);j++)tmp.push(arr[j]);
+    tmp.sort((a,b)=>a-b);
+    out[i]=tmp[(tmp.length/2)|0];
+  }
+  return out;
+}
+function pavNonDecreasing(arr){
+  const blk=[];
+  for(let i=0;i<arr.length;i++){
+    blk.push([arr[i],1]);
+    while(blk.length>=2&&blk[blk.length-2][0]>blk[blk.length-1][0]){
+      const b=blk.pop(),a=blk.pop();
+      const c=a[1]+b[1];
+      blk.push([(a[0]*a[1]+b[0]*b[1])/c,c]);
+    }
+  }
+  const out=new Float64Array(arr.length);let p=0;
+  for(const [v,c] of blk)for(let k=0;k<c;k++)out[p++]=v;
+  return out;
+}
+function movingAvgEdge(arr,k=21){
+  const n=arr.length,out=new Float64Array(n),r=(k/2)|0;
+  for(let i=0;i<n;i++){
+    let s=0;
+    for(let j=-r;j<=r;j++){
+      const idx=Math.max(0,Math.min(n-1,i+j));
+      s+=arr[idx];
+    }
+    out[i]=s/(2*r+1);
+  }
+  out[0]=arr[0];out[n-1]=arr[n-1];
+  return out;
+}
+
+/* DP法による勾配変化点分割（3区間 / 4区間 / 均等）＋ 標準5区分判定 */
+function segmentProfile(pts,mode){
+  const n=pts.length;
+  const makeSeg=(i0,i1)=>{
+    const ds=pts[i1].s-pts[i0].s,dz=pts[i1].z-pts[i0].z,g=ds>0?Math.max(0,dz/ds):0;
+    return{i0,i1,s0:pts[i0].s,s1:pts[i1].s,z0:pts[i0].z,z1:pts[i1].z,ds,dz,g,segIdx:classifySeg(g)};
+  };
+  if(mode==='eq3'||mode==='eq4'){
+    const K=mode==='eq3'?3:4,segs=[];
+    for(let k=0;k<K;k++)segs.push(makeSeg(Math.round(k*(n-1)/K),Math.round((k+1)*(n-1)/K)));
+    return segs;
+  }
+  const sse=(a,b)=>{
+    if(b<=a+1)return 0;
+    const ds=pts[b].s-pts[a].s;if(ds<=0)return 0;
+    const g=(pts[b].z-pts[a].z)/ds,za=pts[a].z,sa=pts[a].s;
+    let sum=0;
+    for(let i=a;i<=b;i++){const err=pts[i].z-(za+g*(pts[i].s-sa));sum+=err*err}
+    return sum;
+  };
+  if(mode==='dp4'){
+    const minLen=Math.max(8,Math.floor(n*0.14)),step=Math.max(2,Math.floor(n/30));
+    let best=1e30,b1=Math.floor(n/4),b2=Math.floor(n/2),b3=Math.floor(3*n/4);
+    for(let i=minLen;i<n-3*minLen;i+=step){
+      const e1=sse(0,i);
+      for(let j=i+minLen;j<n-2*minLen;j+=step){
+        const e2=e1+sse(i,j);
+        for(let k=j+minLen;k<n-minLen;k+=step){
+          const e=e2+sse(j,k)+sse(k,n-1);
+          if(e<best){best=e;b1=i;b2=j;b3=k}
+        }
+      }
+    }
+    return[makeSeg(0,b1),makeSeg(b1,b2),makeSeg(b2,b3),makeSeg(b3,n-1)];
+  }
+  // dp3（既定）
+  const minLen=Math.max(10,Math.floor(n*0.20)),step=Math.max(1,Math.floor(n/45));
+  let best=1e30,b1=Math.floor(n/3),b2=Math.floor(2*n/3);
+  for(let i=minLen;i<n-2*minLen;i+=step){
+    const e1=sse(0,i);
+    for(let j=i+minLen;j<n-minLen;j+=step){
+      const e=e1+sse(i,j)+sse(j,n-1);
+      if(e<best){best=e;b1=i;b2=j}
+    }
+  }
+  return[makeSeg(0,b1),makeSeg(b1,b2),makeSeg(b2,n-1)];
+}
+
+async function run(wD,wU){
+  if(busy)return;busy=true;say('計算中…<small>国土地理院 DEM5A・淡色地図を読み込み</small>');
+  $('sheet').innerHTML='<div class="g w">川の線をたどり、縦断図を作成しています…</div>';
+  try{
+    const D=await loadDEMAndPale(wD,wU);
+    const Sc=TS*2**D.z;
+    const gxD=wD[0]*Sc-D.x0,gyD=wD[1]*Sc-D.y0,gxU=wU[0]*Sc-D.x0,gyU=wU[1]*Sc-D.y0;
+    const ch=extractRiverBlueDijkstra(D,gxD,gyD,gxU,gyU);
+    cached={D,idxPath:ch.idxPath,waterRatio:ch.waterRatio,method:ch.method};
+    computeFromState();
+  }catch(e){busy=false;pDown=pUp=null;cached=null;R=null;outClear();req();say((e.message||'計算できませんでした')+'<small>下流点からもう一度クリックしてください</small>','ng');guide()}
+}
+
+function computeFromState(){
+  if(!cached)return;
+  const{D,idxPath,waterRatio,method}=cached,Sc=TS*2**D.z,pitch=+$('pitch').value,kpStep=+$('kpStep').value,mode=$('segMode').value;
+  // 3x3 近傍の水ピクセル下位25%値で堤防・橋を回避
+  const raw=[];let s=0,px=null,py=null;
+  for(const k of idxPath){
+    const x=k%D.N,y=(k/D.N)|0;
+    if(px!==null)s+=Math.hypot(x-px,y-py)*D.cell;
+    px=x;py=y;
+    const wVals=[],aVals=[];
+    for(let yy=Math.max(0,y-1);yy<=Math.min(D.N-1,y+1);yy++)
+      for(let xx=Math.max(0,x-1);xx<=Math.min(D.N-1,x+1);xx++){
+        const idx=yy*D.N+xx,ev=D.Eraw[idx];
+        if(!Number.isNaN(ev)){aVals.push(ev);if(D.isWater[idx])wVals.push(ev)}
+      }
+    const vals=wVals.length?wVals:aVals;
+    vals.sort((a,b)=>a-b);
+    const z=vals.length?vals[Math.min(vals.length-1,Math.floor((vals.length-1)*0.25))]:NaN;
+    raw.push({gx:x+0.5,gy:y+0.5,s,z});
+  }
+  // 欠測線形補完
+  const validPts=raw.filter(p=>!Number.isNaN(p.z));
+  const rawZ=new Float64Array(raw.length);
+  for(let i=0;i<raw.length;i++){
+    if(!Number.isNaN(raw[i].z)){rawZ[i]=raw[i].z;continue}
+    const si=raw[i].s;
+    let a=validPts[0],b=validPts[validPts.length-1];
+    for(let j=0;j<validPts.length-1;j++){
+      if(validPts[j].s<=si&&si<=validPts[j+1].s){a=validPts[j];b=validPts[j+1];break}
+    }
+    rawZ[i]=b.s===a.s?a.z:a.z+(b.z-a.z)*(si-a.s)/(b.s-a.s);
+  }
+  // 下流側が高い場合は反転
+  let zArr=rawZ,ptsBase=raw;
+  if(zArr[0]>zArr[zArr.length-1]){
+    const tot=raw[raw.length-1].s;
+    ptsBase=[...raw].reverse().map(p=>({...p,s:tot-p.s}));
+    zArr=Float64Array.from([...rawZ].reverse());
+  }
+  const zMed=medianFilter1D(zArr,17);
+  const zMon=pavNonDecreasing(zMed);
+  const zSm=movingAvgEdge(zMon,21);
+  const pts=ptsBase.map((p,i)=>({gx:p.gx,gy:p.gy,s:p.s,z:zSm[i],zRaw:zArr[i]}));
+
+  const totalL=pts[pts.length-1].s,zDn=pts[0].z,zUp=pts[pts.length-1].z,dH=zUp-zDn,avgG=dH/Math.max(totalL,1);
+  const pathW=pts.map(p=>[(D.x0+p.gx)/Sc,(D.y0+p.gy)/Sc]);
+  const interpAt=d=>{
+    if(d<=0)return{...pts[0],w:pathW[0]};
+    if(d>=totalL)return{...pts[pts.length-1],w:pathW[pathW.length-1]};
+    for(let i=0;i<pts.length-1;i++){
+      if(pts[i].s<=d&&d<=pts[i+1].s){
+        const u=(d-pts[i].s)/Math.max(pts[i+1].s-pts[i].s,1e-6);
+        return{s:d,z:pts[i].z+(pts[i+1].z-pts[i].z)*u,gx:pts[i].gx+(pts[i+1].gx-pts[i].gx)*u,gy:pts[i].gy+(pts[i+1].gy-pts[i].gy)*u,w:[pathW[i][0]+(pathW[i+1][0]-pathW[i][0])*u,pathW[i][1]+(pathW[i+1][1]-pathW[i][1])*u]};
+      }
+    }
+    return{...pts[pts.length-1],w:pathW[pathW.length-1]};
+  };
+  const kps=[];
+  for(let d=0;d<totalL-kpStep*0.3;d+=kpStep){const it=interpAt(d);kps.push({d,label:fmtKP(d),z:it.z,gx:it.gx,gy:it.gy,w:it.w})}
+  const endIt=interpAt(totalL);
+  kps.push({d:totalL,label:(totalL/1000).toFixed(1)+'k',z:endIt.z,gx:endIt.gx,gy:endIt.gy,w:endIt.w,isEnd:true});
+
+  const stations=[];let prevSt=null;
+  for(let d=0;d<totalL-pitch*0.25;d+=pitch){
+    const it=interpAt(d);
+    const segG=prevSt?(it.z-prevSt.z)/(it.s-prevSt.s):null;
+    stations.push({no:stations.length+1,kp:fmtKP(d),d:it.s,z:it.z,g:segG});
+    prevSt=it;
+  }
+  const lastSegG=prevSt?(endIt.z-prevSt.z)/Math.max(endIt.s-prevSt.s,1):null;
+  stations.push({no:stations.length+1,kp:(totalL/1000).toFixed(1)+'k',d:totalL,z:endIt.z,g:lastSegG});
+
+  const rawSegs=segmentProfile(pts,mode);
+  const segList=rawSegs.map((sg,i)=>{
+    const def=SEG_DEFS[sg.segIdx];
+    return{
+      no:i+1,i0:sg.i0,i1:sg.i1,s0:sg.s0,s1:sg.s1,z0:sg.z0,z1:sg.z1,ds:sg.ds,dz:sg.dz,g:sg.g,
+      inv:fmtInv(sg.g),pct:+(sg.g*100).toFixed(3),deg:+(Math.atan(sg.g)*180/Math.PI).toFixed(2),
+      segIdx:sg.segIdx,segId:def.id,segLabel:def.label,segShort:def.short,hex:def.hex,textCol:def.textCol,
+      kp0:(sg.s0/1000).toFixed(1)+'k',kp1:(sg.s1/1000).toFixed(1)+'k'
+    };
+  });
+  const midW=pathW[Math.floor(pathW.length/2)];
+  const uniqSegs=[...new Set(segList.map(s=>s.segShort))].join('→');
+  R={
+    demLabel:D.label,demWarn:D.isWarn,cell:D.cell,validRate:D.validRate,waterRatio,method,
+    totalL,zDn,zUp,dH,avgG,avgInv:fmtInv(avgG),avgPct:+(avgG*100).toFixed(3),avgDeg:+(Math.atan(avgG)*180/Math.PI).toFixed(2),
+    pts,pathW,kps,stations,segs:segList,pitch,kpStep,lat:latOf(midW[1]),lon:lonOf(midW[0]),
+    pDownW:pathW[0],pUpW:pathW[pathW.length-1],uniqSegs
+  };
+  busy=false;
+  $('oL').textContent=Math.round(totalL).toLocaleString('ja-JP');
+  $('oH').textContent=dH.toFixed(1);
+  $('oS').textContent=`${R.avgInv} (${R.avgPct.toFixed(2)}%)`;
+  $('oK').textContent=`${kps.length}点 / ${uniqSegs}`;
+  $('csv').disabled=$('pdf').disabled=false;
+  const bd=$('demBadge');bd.hidden=false;bd.textContent=`${D.layer==='dem5a_png'?'DEM5A':'DEM10B'}（約${D.cell.toFixed(0)}m間隔）`;bd.className=D.isWarn?'warn':'';
+  document.body.classList.add('done');
+  say(`延長 ${Math.round(totalL).toLocaleString('ja-JP')} m／高低差 ${dH.toFixed(1)} m／平均 ${R.avgInv}${waterRatio<.7?`<small>川の線が途切れています（線の上は${Math.round(waterRatio*100)}%）</small>`:`（${uniqSegs}）`}<a href="#sheet">縦断図 ↓</a>`,'ok');
+  req();renderSheet();
+}
+
+async function figPlan(res){
+  const w=920,h=580,xs=res.pathW.map(p=>p[0]),ys=res.pathW.map(p=>p[1]),pad=.78;
+  let z=16;const need=zz=>Math.min(w*pad/Math.max((Math.max(...xs)-Math.min(...xs))*TS*2**zz,1),h*pad/Math.max((Math.max(...ys)-Math.min(...ys))*TS*2**zz,1));
+  while(z>11&&need(z)<1)z--;
+  const sc=Math.max(1,Math.min(2.2,need(z))),v={z,c:[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2]};
+  const k=document.createElement('canvas');k.width=w;k.height=h;const g=k.getContext('2d'),Sc=TS*2**z*sc,x0=v.c[0]*Sc-w/2,y0=v.c[1]*Sc-h/2,kk=TS*sc,jobs=[];
+  const kind=$('base').value;
+  for(let ty=Math.floor(y0/kk);ty*kk<y0+h;ty++)for(let tx=Math.floor(x0/kk);tx*kk<x0+w;tx++)jobs.push(tile(kind,z,tx,ty).done);
+  await Promise.all(jobs);paint(g,w,h,v,sc,kind,res,false);
+  const m=EQ*Math.cos(res.lat*Math.PI/180)/Sc,len=[200,500,1000,2000].find(s=>s/m>110)||1000,F='"Yu Gothic UI",sans-serif';
+  const lbl=(len>=1000?len/1000+' km':len+' m'),barW=len/m;
+  g.textAlign='left';g.textBaseline='alphabetic';
+  g.fillStyle='rgba(255,255,255,0.94)';g.fillRect(14,h-64,Math.max(barW,100)+32,48);
+  g.strokeStyle='#17324d';g.lineWidth=2;g.strokeRect(14,h-64,Math.max(barW,100)+32,48);
+  g.fillStyle='#17324d';g.fillRect(30,h-28,barW,7);
+  g.font='700 20px '+F;g.fillText(lbl,30,h-36);
+  g.fillStyle='rgba(255,255,255,0.94)';g.fillRect(w-66,14,52,74);
+  g.strokeStyle='#17324d';g.lineWidth=2;g.strokeRect(w-66,14,52,74);
+  g.fillStyle='#17324d';g.beginPath();g.moveTo(w-40,22);g.lineTo(w-27,54);g.lineTo(w-40,46);g.lineTo(w-53,54);g.closePath();g.fill();
+  g.textAlign='center';g.textBaseline='middle';g.font='700 20px '+F;g.fillText('N',w-40,72);
+  return k.toDataURL('image/jpeg',.90);
+}
+
+function figProfile(res){
+  const w=960,h=480,k=document.createElement('canvas');k.width=w;k.height=h;const g=k.getContext('2d'),ml=82,mr=34,mt=82,mb=78,F='"Yu Gothic UI",sans-serif';
+  const L=res.totalL,zmin=Math.floor((res.zDn-3)/5)*5,zmax=Math.ceil((res.zUp+5)/5)*5;
+  const X=s=>ml+(w-ml-mr)*s/Math.max(L,1),Y=z=>h-mb-(h-mt-mb)*(z-zmin)/Math.max(zmax-zmin,1);
+  g.fillStyle='#fff';g.fillRect(0,0,w,h);
+  for(const sg of res.segs){
+    const def=SEG_DEFS[sg.segIdx];
+    g.fillStyle=def.bg;
+    g.fillRect(X(sg.s0),mt,X(sg.s1)-X(sg.s0),h-mt-mb);
+  }
+  g.strokeStyle='#dce3e9';g.lineWidth=1.2;g.fillStyle='#44566a';g.font='18px '+F;g.textBaseline='middle';
+  const zStep=[2,5,10,20,50].find(st=>(zmax-zmin)/st<=6)||10;
+  g.textAlign='right';
+  for(let z=zmin;z<=zmax;z+=zStep){g.beginPath();g.moveTo(ml,Y(z));g.lineTo(w-mr,Y(z));g.stroke();g.fillText(z+'m',ml-8,Y(z))}
+  g.textAlign='center';
+  for(const kp of res.kps){
+    if(kp.isEnd&&L-Math.floor(L/res.kpStep)*res.kpStep<res.kpStep*0.45)continue;
+    if(kp.d%2000!==0&&!kp.isEnd&&res.kps.length>9)continue;
+    g.strokeStyle='#b8c7d4';g.beginPath();g.moveTo(X(kp.d),mt);g.lineTo(X(kp.d),h-mb);g.stroke();
+    g.fillStyle='#17324d';g.fillText(kp.label,X(kp.d),h-mb+22);
+  }
+  // 生DEM参考線（薄グレー）
+  g.beginPath();
+  for(let i=0;i<res.pts.length;i+=2){
+    const p=res.pts[i];i===0?g.moveTo(X(p.s),Y(p.zRaw)):g.lineTo(X(p.s),Y(p.zRaw));
+  }
+  g.lineWidth=1.5;g.strokeStyle='rgba(100,116,139,0.45)';g.stroke();
+  // 境界破線
+  g.setLineDash([7,5]);g.strokeStyle='#17324d';g.lineWidth=2;
+  for(const sg of res.segs.slice(1)){g.beginPath();g.moveTo(X(sg.s0),mt);g.lineTo(X(sg.s0),h-mb);g.stroke()}
+  g.setLineDash([]);
+  // 平滑水面線（セグメント色分け）
+  for(const sg of res.segs){
+    g.beginPath();g.moveTo(X(sg.s0),h-mb);
+    for(let i=sg.i0;i<=sg.i1;i++)g.lineTo(X(res.pts[i].s),Y(res.pts[i].z));
+    g.lineTo(X(sg.s1),h-mb);g.closePath();
+    g.fillStyle=SEG_DEFS[sg.segIdx].bg;g.fill();
+    g.beginPath();
+    for(let i=sg.i0;i<=sg.i1;i++){const p=res.pts[i];i===sg.i0?g.moveTo(X(p.s),Y(p.z)):g.lineTo(X(p.s),Y(p.z))}
+    g.lineWidth=7;g.strokeStyle='#fff';g.stroke();
+    g.lineWidth=4.8;g.strokeStyle=SEG_DEFS[sg.segIdx].hex;g.stroke();
+  }
+  // 区間ラベル
+  for(const sg of res.segs){
+    const def=SEG_DEFS[sg.segIdx];
+    const segW=X(sg.s1)-X(sg.s0);
+    const bw=Math.min(256,Math.max(150,segW-10));
+    const cx0=Math.max(ml+bw/2+4,Math.min(w-mr-bw/2-4,(X(sg.s0)+X(sg.s1))/2));
+    g.fillStyle=def.hex;g.beginPath();g.roundRect(cx0-bw/2,mt+8,bw,56,8);g.fill();
+    g.fillStyle=def.textCol;g.textAlign='center';
+    g.font='700 17px '+F;g.fillText(`${sg.segLabel}`,cx0,mt+25);
+    g.font='700 16px '+F;g.fillText(`${sg.inv} (${sg.pct.toFixed(2)}%)`,cx0,mt+48);
+  }
+  for(const kp of res.kps){
+    g.beginPath();g.arc(X(kp.d),Y(kp.z),4.8,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=2.2;g.strokeStyle='#17324d';g.stroke();
+  }
+  g.textAlign='center';g.fillStyle='#17324d';g.font='700 20px '+F;
+  g.fillText('距離標（下流起点 0.0k 〜 上流終点）',(ml+w-mr)/2,h-22);
+  g.save();g.translate(22,(mt+h-mb)/2);g.rotate(-Math.PI/2);g.fillText('DEM標高（m）',0,0);g.restore();
+  g.textAlign='left';g.font='700 21px '+F;
+  g.fillText(`河川 縦断図（延長 ${(L/1000).toFixed(1)}km・高低差 ${res.dH.toFixed(1)}m・平均 ${res.avgInv}）`,ml,32);
+  g.strokeStyle='#17324d';g.lineWidth=2;g.strokeRect(ml,mt,w-ml-mr,h-mt-mb);
+  return k.toDataURL('image/png');
+}
+
+async function renderSheet(){
+  const r=R;if(!r)return;const d=new Date,dt=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+  const img=await figPlan(r);if(r!==R)return;
+  const f=v=>Math.round(v).toLocaleString('ja-JP');
+  $('sheet').innerHTML=`<h2>河川 セグメント別縦断図・勾配表</h2><p class="n" style="text-align:right">作成日 ${dt}｜採用データ：${r.demLabel}（${r.method}）</p>
+  <p class="big">延長 ${f(r.totalL)} m ／ 高低差 ${r.dH.toFixed(1)} m ／ 平均勾配 ${r.avgInv}（${r.avgPct.toFixed(2)}%）</p>
+  <h3>1. 基礎諸元</h3>
+  <table><tr><th>下流端 0.0k DEM標高</th><th>上流端 DEM標高</th><th>流路延長</th><th>高低差</th><th>距離標数</th><th>平均勾配（1/○・%）</th></tr>
+  <tr><td>${r.zDn.toFixed(1)} m</td><td>${r.zUp.toFixed(1)} m</td><td>${f(r.totalL)} m</td><td>${r.dH.toFixed(1)} m</td><td>${r.kps.length} 点</td><td>${r.avgInv} / ${r.avgPct.toFixed(2)}%</td></tr></table>
+  <h3>2. 区間ごとの勾配とセグメントの目安</h3>
+  <table><tr><th>区間</th><th>区分</th><th>距離標範囲</th><th>延長(m)</th><th>高低差(m)</th><th>勾配(1/○)</th><th>勾配(%)</th></tr>
+  ${r.segs.map(s=>`<tr><td>区間${s.no}</td><td><span class="tagS" style="background:${s.hex};color:${s.textCol}">${s.segLabel}</span></td><td>${s.kp0}〜${s.kp1}</td><td>${f(s.ds)}</td><td>${s.dz.toFixed(1)}</td><td><b>${s.inv}</b></td><td>${s.pct.toFixed(2)}%</td></tr>`).join('')}</table>
+  <h3>3. 流路平面図・セグメント色分け</h3><img src="${img}" alt="流路平面図"><p class="n">色は勾配によるセグメントの目安（2-1と2-2の区別は、河床材料の調査で確認）。出典：国土地理院（地理院タイル・標高タイル）を加工。</p>
+  <h3>4. セグメント別 河川縦断図</h3><img src="${figProfile(r)}" alt="河川縦断図"><p class="n">薄い灰色の線は標高データの値、実線は橋などの影響を除いた概略の水面形。</p>
+  <h3>5. 測点表（間隔 ${f(r.pitch)}m）</h3>
+  <table><tr><th>No.</th><th>距離標</th><th>累加距離(m)</th><th>DEM標高(m)</th><th>区間勾配(1/○)</th><th>勾配(%)</th></tr>
+  ${r.stations.map(st=>`<tr><td>${st.no}</td><td>${st.kp}</td><td>${f(st.d)}</td><td>${st.z.toFixed(1)}</td><td>${st.g!==null?fmtInv(st.g):'－'}</td><td>${st.g!==null?(st.g*100).toFixed(2)+'%':'－'}</td></tr>`).join('')}</table>
+  <h3>6. 技術的限界と注記</h3><ul>
+  <li>航空レーザは水面で反射するため、標高データ（DEM）には水面下の河床地形（水深）が含まれません。</li>
+  <li>本帳票は橋梁・堰等のスパイクを平滑化した概略水面勾配の把握用です。既設堰の湛水区間では上流側が一時的に緩勾配に見える場合があります。実施設計は測量の成果で行います。</li>
+  <li>使用標高データ：${r.demLabel}（格子幅 約${r.cell.toFixed(1)}m・有効データ率 ${(r.validRate*100).toFixed(1)}%・河道水ピクセル率 ${(r.waterRatio*100).toFixed(0)}%）。出典：地理院タイルを加工して作成。</li></ul>`;
+}
+
+$('csv').onclick=()=>{
+  if(!R)return;
+  const rows=[['No','距離標','累加距離_m','DEM標高_m','勾配_1_N','勾配_pct']];
+  R.stations.forEach(st=>rows.push([st.no,st.kp,Math.round(st.d),st.z.toFixed(1),st.g!==null?fmtInv(st.g):'',st.g!==null?(st.g*100).toFixed(2):'']));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='kasen_judan_urban_stations.csv';a.click();
+};
+$('pdf').onclick=()=>print();
+
+function guide(){
+  $('sheet').innerHTML=`<div class="g"><h2>河川 セグメント別縦断図</h2><ol><li>川を航空写真に表示<small>地名・川の名前で検索して移動</small></li><li>下流点と上流点の2か所をクリック<small>川の線をたどって自動で計算</small></li><li>勾配で色分けした縦断図・測点表を確認<small>CSV・PDF印刷に対応</small></li></ol><button id="ex">見本の川で計算する</button></div>`;
+  $('ex').onclick=()=>{pDown=toW(...EX_DOWN);pUp=toW(...EX_UP);V.c=toW(...EX_CENTER);V.z=13;run(pDown,pUp)};
+}
+guide();say('川の「下流点（0.0k）」をクリック（または「見本の川」）');
+
+window.__cap=async(dnLL=EX_DOWN,upLL=EX_UP)=>{
+  pDown=toW(dnLL[0],dnLL[1]);pUp=toW(upLL[0],upLL[1]);
+  V.c=toW((dnLL[0]+upLL[0])/2,(dnLL[1]+upLL[1])/2);V.z=13;
+  await run(pDown,pUp);
+  await new Promise(r=>setTimeout(r,900));
+  return R&&{
+    demLabel:R.demLabel,cell:+R.cell.toFixed(3),method:R.method,waterRatio:+(R.waterRatio*100).toFixed(1),
+    validRate:+(R.validRate*100).toFixed(1),
+    totalL:Math.round(R.totalL),zDn:+R.zDn.toFixed(1),zUp:+R.zUp.toFixed(1),dH:+R.dH.toFixed(1),
+    avgInv:R.avgInv,avgPct:R.avgPct,avgDeg:R.avgDeg,uniqSegs:R.uniqSegs,
+    kpCount:R.kps.length,kps:R.kps.map(k=>({d:Math.round(k.d),label:k.label,z:+k.z.toFixed(1)})),
+    segs:R.segs.map(s=>({no:s.no,segIdx:s.segIdx,segId:s.segId,segLabel:s.segLabel,segShort:s.segShort,hex:s.hex,kp0:s.kp0,kp1:s.kp1,ds:Math.round(s.ds),dz:+s.dz.toFixed(1),inv:s.inv,pct:s.pct,deg:s.deg})),
+    stationCount:R.stations.length
+  };
+};
+</script><script>{const x=document.createElement('button');x.id='ex2';x.type='button';x.textContent='見本で計算する';x.onclick=()=>{const e=document.getElementById('ex');if(e)e.click()};document.getElementById('map').append(x)}if(matchMedia('(max-width:700px)').matches){const l=document.getElementById('lg');if(l)document.getElementById('map').after(l)}</script><script>window.EXDATA=()=>{if(!R)return[];const r=R,inv=g=>g>0?_n(1/g,1):'';
+return[{name:'集計と区間の勾配',head:['区間','始点の距離_m','終点の距離_m','延長_m','下流端標高_m','上流端標高_m','高低差_m','勾配の分母（1/n の n）','勾配_%'],rows:[['全体',0,_n(r.totalL,1),_n(r.totalL,1),_n(r.zDn),_n(r.zUp),_n(r.dH),inv(r.avgG),_n(r.avgG*100,4)],...r.segs.map(s=>['区間'+s.no,_n(s.s0,1),_n(s.s1,1),_n(s.ds,1),_n(s.z0),_n(s.z1),_n(s.dz),inv(s.g),_n(s.g*100,4)])]},
+{name:`測点表（${r.pitch}m間隔）`,head:['No','累加距離_m','標高_m','勾配の分母（1/n の n）','勾配_%'],rows:r.stations.map(s=>[s.no,_n(s.d,1),_n(s.z),s.g==null?'':inv(s.g),s.g==null?'':_n(s.g*100,4)])},
+{name:'縦断図の点（距離と標高）',head:['累加距離_m','標高データの値_m','橋などを除いた標高_m','緯度','経度'],rows:r.pts.map((p,i)=>[_n(p.s),_n(p.zRaw),_n(p.z),..._ll(r.pathW[i])])}]};</script><script src="../gsi8_tools.js?v=30bf3aef"></script><script data-goatcounter="https://civilai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>

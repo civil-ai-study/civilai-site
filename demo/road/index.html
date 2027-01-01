@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工事用道路の3案比較のデモ｜縦断図と切盛土量｜civilAI（技術士）</title>
+<meta name="description" content="地図に工事用道路の3案を指定すると、延長・最大勾配・切盛土量・縦断図を並べた比較表を作成します。国土地理院の標高データを使用。登録・インストールは不要で、PDFに出力できます。"><meta property="og:title" content="工事用道路の3案比較のデモ｜縦断図と切盛土量｜civilAI（技術士）"><meta property="og:description" content="地図に工事用道路の3案を指定すると、延長・最大勾配・切盛土量・縦断図を並べた比較表を作成します。国土地理院の標高データを使用。登録・インストールは不要で、PDFに出力できます。"><meta property="og:type" content="website">
+<meta property="og:url" content="https://civil-ai-study.github.io/civilai-site/demo/road/"><meta property="og:image" content="https://civil-ai-study.github.io/civilai-site/images/demo_road_ogp.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://civil-ai-study.github.io/civilai-site/demo/road/"><link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Yu Gothic UI","Meiryo",sans-serif;color:#1b2733;background:#e9edf1;display:grid;grid-template-columns:minmax(520px,1fr) 720px;height:100vh;overflow:hidden}
+#left{background:#17324d;color:#fff;display:flex;flex-direction:column;min-width:0;min-height:0}
+#bar{display:flex;gap:10px;align-items:center;padding:10px 14px;font-size:14px;flex-wrap:wrap}#bar b{font-size:16px}
+#sf{position:relative;display:flex;flex:1;min-width:190px;max-width:340px}#sq{font:14px inherit;flex:1;min-width:0;border:0;border-radius:6px 0 0 6px;padding:6px 10px}#sf>button{border:0;border-radius:0 6px 6px 0;background:#2f9e6e;color:#fff;font:700 13.5px inherit;padding:0 12px;cursor:pointer}
+#sl{position:absolute;z-index:8;left:0;right:0;top:calc(100% + 4px);max-height:260px;overflow:auto;background:#fff;color:#17324d;border-radius:6px;box-shadow:0 6px 24px #0006}#sl button,#sl p{display:block;width:100%;margin:0;padding:8px 12px;border:0;border-bottom:1px solid #dde4ea;background:none;color:inherit;font:13.5px inherit;text-align:left;cursor:pointer}#sl button:hover{background:#fff3c4}
+#map{position:relative;flex:1;min-height:320px;overflow:hidden;background:#dfe6ec}#cv{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+#msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 108px);background:#ffc400;color:#17324d;font-weight:700;font-size:14.5px;line-height:1.35;text-align:center;padding:6px 14px;border-radius:10px;border:3px solid #17324d;box-shadow:0 3px 14px #0006;pointer-events:none}#msg.ok,#msg.ng{font-size:13.5px;padding:5px 12px;background:#fff}#msg.ng{border-color:#b3261e;color:#b3261e}#msg small{display:block;font-size:12px}#msg a{pointer-events:auto;color:#0b4f9c;margin-left:8px}
+#zm{position:absolute;right:12px;top:12px;display:grid;gap:4px}#zm button{width:36px;height:36px;font-size:20px;border:0;border-radius:5px;background:#fff;color:#17324d;cursor:pointer}
+#lg{position:absolute;left:8px;bottom:24px;background:#fffd;color:#17324d;font-size:11.5px;padding:6px 9px;border-radius:6px;line-height:1.58}#lg i{display:inline-block;width:14px;height:9px;vertical-align:-1px;margin-right:5px;border:1px solid #3334}
+#src{position:absolute;right:0;bottom:0;background:#fffd;color:#17324d;font-size:11px;padding:2px 6px}#src a{color:inherit}
+#cond{display:flex;gap:5px 8px;align-items:center;flex-wrap:wrap;padding:7px 12px 0;font-size:12px}#cond select,#cond input[type=number]{font:700 12px inherit;padding:2px 4px;border:0;border-radius:4px}#cond input[type=number]{width:50px}#cond button{font:700 12px inherit;padding:4px 8px;border:0;border-radius:5px;cursor:pointer;background:#fff;color:#17324d}#cond button.act1{background:#e66b00;color:#fff}#cond button.act2{background:#108c46;color:#fff}#cond button.act3{background:#1d64d8;color:#fff}#cond button.run{background:#ffc400;color:#17324d}#cond label{display:inline-flex;align-items:center;gap:3px}
+#ans{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:6px;padding:7px 12px}#ans .box{background:#29435c;color:#dce8f2;border-radius:7px;padding:5px 8px;font-size:11.2px;line-height:1.42;border-left:5px solid #9ab;min-width:0}#ans .box.r1{border-left-color:#e66b00}#ans .box.r2{border-left-color:#108c46;background:#1e4738}#ans .box.r3{border-left-color:#1d64d8}#ans .box b{font-size:13px;color:#fff}#ans .box em{font-style:normal;font-weight:700;font-size:12.5px;color:#fff}
+#ans span.b{display:grid;gap:4px;grid-column:4}#ans button{font:700 12px inherit;border:0;border-radius:6px;background:#fff;color:#17324d;cursor:pointer;padding:0 10px;min-height:30px;white-space:nowrap}#ans button:disabled{opacity:.45;cursor:default}
+#nt{margin:0;padding:0 12px 8px;font-size:10.8px;color:#ffe08a;line-height:1.45}
+#demBadge{display:inline-block;padding:1px 7px;border-radius:4px;font-size:11px;font-weight:700;background:#108c46;color:#fff;margin-left:4px}#demBadge.warn{background:#b3261e}
+#right{overflow:auto}#sheet{width:680px;min-height:962px;margin:14px auto;background:#fff;padding:24px 30px;box-shadow:0 2px 14px #0003;font-family:"Yu Mincho","MS Mincho",serif;font-size:12.5px;line-height:1.48}
+#sheet h2{font-size:18.5px;text-align:center;margin:0 0 4px;letter-spacing:.04em}#sheet h3{font-size:14px;margin:12px 0 4px;border-left:4px solid #17324d;padding-left:8px;font-family:"Yu Gothic UI","Meiryo",sans-serif}#sheet p{margin:3px 0}#sheet ul{margin:4px 0;padding-left:18px}
+table{border-collapse:collapse;width:100%;margin:4px 0;font-family:"Yu Gothic UI","Meiryo",sans-serif;font-size:10.6px}th,td{border:1px solid #555;padding:3px 3px;text-align:center;font-weight:400;white-space:nowrap}th{background:#eef2f5;font-weight:700}td.l{text-align:left}tr.r1 td{background:#fff5eb}tr.r2 td{background:#edf9f2;font-weight:700}tr.r3 td{background:#eef4ff}
+#sheet img{display:block;width:100%;border:1px solid #777}.n{font-size:10.8px;color:#444}.big{font-size:14.2px;font-weight:700;text-align:center;border:2px solid #108c46;background:#edf9f2;color:#0f5132;padding:6px 8px;margin:7px 0!important;font-family:"Yu Gothic UI","Meiryo",sans-serif}
+.tagng{display:inline-block;background:#fff0e0;color:#b84c00;padding:0 4px;border-radius:3px;font-weight:700}.tagok{display:inline-block;background:#e6f6ee;color:#146c43;padding:0 4px;border-radius:3px;font-weight:700}
+.g{font-family:"Yu Gothic UI","Meiryo",sans-serif;color:#17324d;max-width:480px;margin:44px auto 0}.g h2{letter-spacing:0!important;font-size:21px!important;margin-bottom:14px!important}.g ol{list-style:none;margin:0;padding:0;counter-reset:n}.g li{counter-increment:n;position:relative;padding:11px 12px 11px 56px;margin:0 0 9px;background:#f2f6f9;border-radius:10px;font-size:15px;font-weight:700}.g li:before{content:counter(n);position:absolute;left:12px;top:11px;width:30px;height:30px;border-radius:50%;background:#17324d;color:#fff;text-align:center;line-height:30px}.g li small{display:block;font-weight:400;font-size:12.5px;color:#44566a}.g button{display:block;width:100%;margin-top:16px;border:0;border-radius:10px;background:#108c46;color:#fff;font:700 17px inherit;padding:12px;cursor:pointer}.g.w{text-align:center;font-size:17px;font-weight:700;padding-top:120px}
+@page{size:A4 portrait;margin:10mm}@media print{body{display:block;height:auto;overflow:visible;background:#fff}#left{display:none!important}#right{overflow:visible}#sheet{margin:0;padding:0;width:auto;min-height:0;box-shadow:none}}
+@media(max-width:1180px){body{display:block;height:auto;overflow:auto}#map{height:54vh}#sheet{width:100%;padding:16px 12px;min-height:0}#ans{grid-template-columns:1fr 1fr 1fr}#ans span.b{grid-column:1 / -1;grid-template-columns:1fr 1fr}}
+
+#back{padding:8px 14px 0}#back a{color:#cfe0ee;font-size:13px;margin-right:12px}
+#more{padding:6px 14px 10px;color:#fff;font-size:13px}#more .go{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}#more .go a{display:flex;flex-direction:column;justify-content:center;text-align:center;min-height:54px;padding:6px 8px;border:2px solid #ffc400;border-radius:8px;font-size:16px;font-weight:700;line-height:1.3;text-decoration:none;background:#ffc400;color:#17324d}#more .go a.k{background:#fff;border-color:#fff}#more .go small{font-size:12px;font-weight:400}
+#ex2{display:none}
+@media print{#back,#more{display:none}}
+@media screen and (max-width:1180px){body:not(.done) #ex2{display:block;position:absolute;left:50%;bottom:30px;transform:translateX(-50%);z-index:3;border:3px solid #fff;border-radius:12px;background:#d2241a;color:#fff;font:700 18px "Yu Gothic UI","Meiryo",sans-serif;padding:12px 22px;min-height:52px;white-space:nowrap;box-shadow:0 3px 14px #0006}}
+@media screen and (max-width:1180px){#left{min-height:0}#more .go{position:fixed;z-index:7;left:0;right:0;bottom:0;margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#17324d;box-shadow:0 -3px 12px #0005}body{padding-bottom:84px}}
+@media screen and (max-width:700px){
+#bar b{font-size:18px}#sf{min-width:100%;max-width:none}#sq{font-size:16px;min-height:44px}#sf>button{min-height:44px;min-width:64px}#sl button{min-height:44px;font-size:15px}
+#zm button{width:44px;height:44px}#map{min-height:340px}#msg,#msg.ok,#msg.ng{font-size:15px;max-width:calc(100% - 84px);left:10px;transform:none;padding:7px 12px}#msg.ok a{display:block;margin:2px 0 0;font-size:16px}
+#lg{position:static;font-size:13px;border-radius:0;box-shadow:none;padding:8px 14px}
+#cond,#cond2,#threshBar{gap:8px 12px;font-size:14px;padding:9px 14px 0}#cond select,#cond input[type=number],#cond2 select,#cond2 input[type=number],#threshBar input{font-size:16px;min-height:42px}#cond button,#cond2 button,#threshBar button{font-size:15px;min-height:44px;padding:6px 14px}#cond input[type=checkbox]{width:22px;height:22px}
+#cond select,#cond2 select{max-width:64vw}#cond input[type=number],#cond2 input[type=number],#threshBar input{width:74px}
+#src{font-size:12px!important}#demBadge{font-size:12px}#ans .box{font-size:14px!important}#sheet th,#sheet td{font-size:13px}#hctrl{font-size:15px}#hctrl input[type=range]{height:40px}
+#ans{grid-template-columns:1fr 1fr!important}#ans div{font-size:13px}#ans span.b{grid-column:1/-1!important;grid-row:auto!important;grid-template-columns:1fr 1fr!important}#ans button{min-height:46px;font-size:15px}
+#nt{font-size:13px;line-height:1.55}
+#sheet{font-size:15px;margin:0 auto;padding:18px 12px}#sheet h2{font-size:19px;letter-spacing:0}#sheet h3{font-size:16px}#sheet .n,#sheet li{font-size:13.5px}#sheet table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:13px}#sheet th,#sheet td{white-space:nowrap;padding:5px 7px}#sheet td.l{white-space:normal;min-width:9em}#sheet input,#sheet select{font-size:16px;min-height:40px}
+.g{margin:14px auto}.g li small{font-size:14px}}
+</style></head><body>
+<div id="left">
+  <nav id="back"><a href="../../index.html">← civilAI トップ</a><a href="../../3d.html">3D・4Dを触る</a></nav><div id="bar"><b>工事用道路の比較（1〜3案）</b><span id="demBadge" hidden></span><form id="sf" role="search"><input id="sq" type="search" placeholder="地名・山名で移動" autocomplete="off"><button>検索</button><div id="sl" hidden></div></form></div>
+  <div id="map"><canvas id="cv"></canvas><div id="msg"></div><div id="zm"><button aria-label="拡大">＋</button><button aria-label="縮小">－</button></div>
+    <div id="lg"><div><i style="background:#e66b00"></i>案1</div><div><i style="background:#108c46"></i>案2</div><div><i style="background:#1d64d8"></i>案3</div><div><i style="background:#0b4f9c;border-radius:50%"></i>既存道路（始点）</div><div><i style="background:#ffc400;border-radius:50%"></i>工事箇所（終点）</div><div><i style="background:rgba(220,38,38,.52)"></i>傾斜35°以上（急傾斜区分）</div></div>
+    <div id="src">出典：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a></div></div>
+  <div id="cond">
+    <button id="edit1" class="act1">案1を編集</button>
+    <button id="edit2">案2を編集</button>
+    <button id="edit3">案3を編集</button>
+    <button id="btnUndo">1点戻す</button>
+    <button id="btnClear">選択案クリア</button>
+    <button id="btnEx" class="run">見本3案を計算</button>
+    <label>幅員 <input id="roadW" type="number" step="0.5" min="2.5" max="8.0" value="4.0">m</label>
+    <label>切1:<input id="mCut" type="number" step="0.1" min="0.5" max="2.0" value="1.0"></label>
+    <label>盛1:<input id="mFill" type="number" step="0.1" min="0.8" max="2.5" value="1.5"></label>
+    <label>警告 <input id="gWarn" type="number" step="1" min="6" max="20" value="10">%</label>
+    <label>縦断 <select id="pMode"><option value="via" selected>区間縦断（経由点追従）<option value="linear">一定勾配（始終点基準）</select></label>
+    <label>地図 <select id="base"><option value="std">標準<option value="pale">淡色<option value="seamlessphoto">写真</select></label>
+    <label><input id="show35" type="checkbox" checked> 35°帯</label>
+  </div>
+  <div id="ans">
+    <div class="box r1" id="box1"><b>案1</b><br>延長 －m ／ 勾配 －%<br>土量 －m³ ／ 35° －%</div>
+    <div class="box r2" id="box2"><b>案2</b><br>延長 －m ／ 勾配 －%<br>土量 －m³ ／ 35° －%</div>
+    <div class="box r3" id="box3"><b>案3</b><br>延長 －m ／ 勾配 －%<br>土量 －m³ ／ 35° －%</div>
+    <span class="b"><button id="csv" disabled>CSV出力</button><button id="pdf" disabled>PDF・印刷</button></span>
+  </div>
+  <p id="nt">工事用道路の3案の机上試算です（既定：区間縦断・経由点追従＝経由点地盤高を通る折れ線計画、縦断曲線VCL・曲線半径R・大掘削の安定検討は実施設計で確認）。横断積分は片側25mで打ち切るため、打切り測点がある場合は実数量より小さめに算出されます。傾斜35°は、森林作業道の作設箇所の目安（林野庁の指針。原則35°未満）を参考に色分けしたものです。林地開発許可（道路：幅員3m超かつ1ha超）は関係機関および現地踏査で確定。経由点はドラッグ移動で再計算できます。</p>
+<aside id="more"><b>この画面は、生成AIに依頼して作成しました</b><div class="go"><a href="../../3d.html#keisan" data-goatcounter-click="demo-road-to-list">ほかの計算のデモ<small>一覧を見る</small></a><a href="../../kenshu.html" data-goatcounter-click="demo-road-to-kenshu" class="k">AI講習の相談<small>30分・無料・オンライン</small></a></div></aside>
+</div>
+<div id="right"><main id="sheet"></main></div>
+<script>
+const $=i=>document.getElementById(i),TS=256,GSI='https://cyberjapandata.gsi.go.jp/xyz/',EQ=40075016.7;
+const BASE={std:['std','png'],pale:['pale','png'],seamlessphoto:['seamlessphoto','jpg']};
+const _ll=w=>[+latOf(w[1]).toFixed(7),+(w[0]*360-180).toFixed(7)],_n=(v,d=2)=>Number.isFinite(v)?+v.toFixed(d):'';
+const toW=(lat,lon)=>{const s=Math.sin(lat*Math.PI/180);return[(lon+180)/360,.5-Math.log((1+s)/(1-s))/(4*Math.PI)]};
+const latOf=y=>Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI,lonOf=x=>x*360-180;
+const r1=v=>(Math.round((v+Number.EPSILON)*10)/10).toFixed(1);
+const CENTER=[35.0626,139.0185];
+const COL={1:'#e66b00',2:'#108c46',3:'#1d64d8'};
+const NAME={1:'案1',2:'案2',3:'案3'};
+
+/* 見本の3案 */
+const EX_R1=[[35.062478,139.019247],[35.062429,139.018671],[35.062333,139.018525],[35.061666,139.017344],[35.061231,139.016737]];
+const EX_R2=[[35.062478,139.019247],[35.062337,139.018752],[35.0621,139.018423],[35.061457,139.017992],[35.061231,139.016737]];
+const EX_R3=[[35.062478,139.019247],[35.062083,139.018507],[35.061877,139.018484],[35.061337,139.017869],[35.061231,139.016737]];
+
+const V={z:17,c:toW(35.0620,139.0181)},cache=new Map();
+let active=1,pts={1:[],2:[],3:[]},D=null,RES=null,busy=false;
+window.__RES=()=>RES;
+const cv=$('cv'),cx=cv.getContext('2d');
+
+function tile(kind,z,x,y){const b=BASE[kind],u=GSI+b[0]+'/'+z+'/'+x+'/'+y+'.'+b[1];let t=cache.get(u);if(!t){t=new Image;t.crossOrigin='anonymous';t.done=new Promise(r=>{t.onload=()=>{t.ok=1;req();r()};t.onerror=()=>{t.bad=1;r()}});t.src=u;cache.set(u,t)}return t}
+let raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint(cx,cv.width,cv.height,V,cv.d,$('base').value,RES,true)})};
+
+function drawRouteLine(g,X,Y,arr,col,dpr,widthPx,dash){
+  if(!arr||!arr.length)return;
+  g.save();
+  g.beginPath();arr.forEach((p,i)=>i?g.lineTo(X(p),Y(p)):g.moveTo(X(p),Y(p)));
+  g.lineJoin='round';g.lineCap='round';
+  g.lineWidth=(widthPx+3.2)*dpr;g.strokeStyle='#fff';g.stroke();
+  g.lineWidth=widthPx*dpr;g.strokeStyle=col;if(dash)g.setLineDash(dash.map(v=>v*dpr));g.stroke();g.setLineDash([]);
+  arr.forEach((p,i)=>{
+    const isEnd=(i===0||i===arr.length-1);
+    g.beginPath();g.arc(X(p),Y(p),(isEnd?6.8:4.4)*dpr,0,Math.PI*2);
+    g.fillStyle=i===0?'#0b4f9c':i===arr.length-1?'#ffc400':col;g.fill();
+    g.lineWidth=2*dpr;g.strokeStyle=isEnd?'#17324d':'#fff';g.stroke();
+  });
+  g.restore();
+}
+
+function paint(g,w,h,v,dpr,kind,res,interactive){
+  const Sc=TS*2**v.z*dpr,x0=v.c[0]*Sc-w/2,y0=v.c[1]*Sc-h/2,k=TS*dpr;
+  g.fillStyle='#dfe6ec';g.fillRect(0,0,w,h);
+  for(let ty=Math.floor(y0/k);ty*k<y0+h;ty++)for(let tx=Math.floor(x0/k);tx*k<x0+w;tx++){
+    const t=tile(kind,v.z,tx,ty);if(t.ok)g.drawImage(t,Math.round(tx*k-x0),Math.round(ty*k-y0),k,k);
+  }
+  const X=p=>p[0]*Sc-x0,Y=p=>p[1]*Sc-y0;
+  if($('show35').checked&&res&&res.steepBmp){
+    const b=res.steepBmp;g.imageSmoothingEnabled=false;
+    const rx=X(b.w0),ry=Y(b.w0),rw=(b.w1[0]-b.w0[0])*Sc,rh=(b.w1[1]-b.w0[1])*Sc;
+    g.drawImage(b.c,rx,ry,rw,rh);
+    g.imageSmoothingEnabled=true;
+    // DEM解析範囲の境界破線＋小ラベル（薄赤帯が途中で途切れて誤認されないよう明示）
+    g.save();
+    g.setLineDash([7*dpr,5*dpr]);g.strokeStyle='#7f1d1d';g.lineWidth=1.8*dpr;
+    g.strokeRect(rx,ry,rw,rh);
+    g.setLineDash([]);
+    const edgeX=Math.min(w-8*dpr,rx+rw-6*dpr);
+    if(edgeX>80*dpr){
+      g.font=`700 ${11*dpr}px "Yu Gothic UI",sans-serif`;g.textAlign='right';g.textBaseline='bottom';
+      g.fillStyle='rgba(255,255,255,.90)';g.fillRect(edgeX-68*dpr,Math.min(h-26*dpr,ry+rh-20*dpr),68*dpr,18*dpr);
+      g.fillStyle='#7f1d1d';g.fillText('解析範囲端',edgeX-4*dpr,Math.min(h-10*dpr,ry+rh-4*dpr));
+    }
+    g.restore();
+  }
+  const pk=k=>res&&res['r'+k]&&!interactive?res['r'+k].ptsW:(interactive||has(k)?pts[k]:[]),w1=pk(1),w2=pk(2),w3=pk(3);
+  // 描画順：案3（青）→ 案2（緑）→ 案1（橙）の順で3案すべて鮮明に分離視認
+  drawRouteLine(g,X,Y,w3,COL[3],dpr,4.6,null);
+  drawRouteLine(g,X,Y,w2,COL[2],dpr,4.8,null);
+  drawRouteLine(g,X,Y,w1,COL[1],dpr,4.6,null);
+  // 既存道路（始点）・工事箇所（終点）バッジ（非インタラクティブ＝帳票平面図では50mスケール・方位Nと完全分離）
+  const ref=(w2&&w2.length)?w2:((w1&&w1.length)?w1:w3);
+  if(ref&&ref.length){
+    const sLbl='既存道(始点)',eLbl='工事箇所(終点)';
+    g.font=`700 ${12*dpr}px "Yu Gothic UI",sans-serif`;g.textAlign='center';g.textBaseline='middle';
+    const sx=X(ref[0]),sy=Y(ref[0]),sw=g.measureText(sLbl).width+14*dpr,sh=22*dpr;
+    const sbx=interactive?sx:Math.min(w-sw/2-16*dpr,sx+sw*0.28);
+    const sby=interactive?(sy+23*dpr):Math.min(h-28*dpr,sy+34*dpr);
+    if(!interactive){g.beginPath();g.moveTo(sx+2*dpr,sy+9*dpr);g.lineTo(sbx-sw*0.08,sby-sh/2);g.strokeStyle='#17324d';g.lineWidth=1.6*dpr;g.stroke()}
+    g.fillStyle='#0b4f9c';g.fillRect(sbx-sw/2,sby-sh/2,sw,sh);
+    g.strokeStyle='#fff';g.lineWidth=1.8*dpr;g.strokeRect(sbx-sw/2,sby-sh/2,sw,sh);
+    g.fillStyle='#fff';g.fillText(sLbl,sbx,sby);
+    if(ref.length>=2){
+      const ex=X(ref[ref.length-1]),ey=Y(ref[ref.length-1]),ew=g.measureText(eLbl).width+14*dpr,eh=22*dpr;
+      const ebx=interactive?Math.min(w-ew/2-6*dpr,ex):Math.max(ew/2+18*dpr,ex-8*dpr);
+      const eby=interactive?(ey-23*dpr):(ey-36*dpr);
+      if(!interactive){g.beginPath();g.moveTo(ex,ey-8*dpr);g.lineTo(ebx,eby+eh/2);g.strokeStyle='#17324d';g.lineWidth=1.6*dpr;g.stroke()}
+      g.fillStyle='#ffc400';g.fillRect(ebx-ew/2,eby-eh/2,ew,eh);
+      g.strokeStyle='#17324d';g.lineWidth=1.8*dpr;g.strokeRect(ebx-ew/2,eby-eh/2,ew,eh);
+      g.fillStyle='#17324d';g.fillText(eLbl,ebx,eby);
+    }
+  }
+  if(!interactive&&res){
+    const F='"Yu Gothic UI",sans-serif';
+    g.font=`700 ${15*dpr}px ${F}`;g.textAlign='center';g.textBaseline='middle';
+    const drawTag=(px,py,dx,dy,col,txt)=>{
+      const tw=g.measureText(txt).width+14*dpr,th=23*dpr;
+      const bx=Math.max(tw/2+12,Math.min(w-tw/2-12,px+dx));
+      const by=Math.max(th/2+12,Math.min(h-th/2-12,py+dy));
+      g.beginPath();g.moveTo(px,py);g.lineTo(bx,by);g.strokeStyle='#17324d';g.lineWidth=2.0*dpr;g.stroke();
+      g.fillStyle=col;g.fillRect(bx-tw/2,by-th/2,tw,th);
+      g.strokeStyle='#fff';g.lineWidth=1.8*dpr;g.strokeRect(bx-tw/2,by-th/2,tw,th);
+      g.fillStyle='#fff';g.fillText(txt,bx,by+dpr);
+    };
+    const tg=(a,i)=>a[Math.min(i,Math.max(1,a.length-2))];if(w1.length>=2)drawTag(X(tg(w1,3)),Y(tg(w1,3)),-64,-76,COL[1],'案1');
+    if(w2.length>=2)drawTag(X(tg(w2,2)),Y(tg(w2,2)),-98,-126,COL[2],'案2');
+    if(w3.length>=2)drawTag(X(tg(w3,2)),Y(tg(w3,2)),98,64,COL[3],'案3');
+  }
+}
+
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;cv.d=d;req()}
+new ResizeObserver(size).observe($('map'));
+
+const mp=new Map();let dn=null,pz=0,dragHit=null;
+const at=e=>{const r=cv.getBoundingClientRect(),Sc=TS*2**V.z;return[V.c[0]+(e.clientX-r.left-r.width/2)/Sc,V.c[1]+(e.clientY-r.top-r.height/2)/Sc]};
+const toScr=p=>{const r=cv.getBoundingClientRect(),Sc=TS*2**V.z;return[r.width/2+(p[0]-V.c[0])*Sc,r.height/2+(p[1]-V.c[1])*Sc]};
+const zoom=(d,p)=>{const z=Math.max(10,Math.min(18,V.z+d));if(z===V.z)return;const k=2**(V.z-z);if(p)V.c=[p[0]+(V.c[0]-p[0])*k,p[1]+(V.c[1]-p[1])*k];V.z=z;req()};
+const gap=()=>{const[a,b]=[...mp.values()];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
+
+function hitVertex(e){
+  const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  const order=[active,2,1,3].filter((v,i,a)=>a.indexOf(v)===i);
+  for(const k of order){
+    const arr=pts[k];
+    for(let i=0;i<arr.length;i++){
+      const [sx,sy]=toScr(arr[i]);
+      if(Math.hypot(mx-sx,my-sy)<=12)return{k,i};
+    }
+  }
+  return null;
+}
+
+cv.onpointerdown=e=>{
+  mp.set(e.pointerId,e);cv.setPointerCapture(e.pointerId);
+  if(mp.size===1){
+    const hit=!busy?hitVertex(e):null;
+    if(hit){dragHit=hit;dn={x:e.clientX,y:e.clientY,c:[...V.c],m:3};cv.style.cursor='grabbing';return}
+    dn={x:e.clientX,y:e.clientY,c:[...V.c],m:0};
+  }else{dragHit=null;dn&&(dn.m=2);pz=gap()}
+};
+cv.onpointermove=e=>{
+  if(!dn){cv.style.cursor=hitVertex(e)?'grab':'crosshair';return}
+  if(!mp.has(e.pointerId))return;mp.set(e.pointerId,e);
+  if(dn.m===3&&dragHit){
+    if(!dn.mv&&Math.hypot(e.clientX-dn.x,e.clientY-dn.y)<=(e.pointerType==='mouse'?5:10))return;dn.mv=1;
+    const w=at(e);pts[dragHit.k][dragHit.i]=w;
+    if(covers())recompute(false);else req();
+    return;
+  }
+  if(mp.size>1){const k=gap()/pz;if(k>1.45||k<.69){const[a,b]=[...mp.values()];zoom(k>1?1:-1,at({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2}));pz=gap()}return}
+  if(dn.m===2)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y;
+  if(Math.hypot(dx,dy)>(e.pointerType==='mouse'?5:10))dn.m=1;
+  if(dn.m){const Sc=TS*2**V.z;V.c=[dn.c[0]-dx/Sc,dn.c[1]-dy/Sc];req()}
+};
+cv.onpointerup=e=>{
+  mp.delete(e.pointerId);const d=dn;if(mp.size)return;dn=null;
+  if(dragHit&&!d.mv){const h=dragHit;dragHit=null;cv.style.cursor='crosshair';if(h.k===active||busy)return;addPt([...pts[h.k][h.i]]);return}
+  if(dragHit){dragHit=null;cv.style.cursor='crosshair';upd();return}
+  if(!d||d.m||busy)return;
+  addPt(at(e));
+};
+function addPt(w){
+  pts[active].push(w);
+  if(has(active))upd();
+  else{say(`${NAME[active]}：始点を設定。続けて次の点をクリック`);req()}
+}
+cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1:-1,at(e))};
+$('zm').children[0].onclick=()=>zoom(1);$('zm').children[1].onclick=()=>zoom(-1);
+$('base').onchange=()=>req();$('show35').onchange=()=>{req();if(RES)renderSheet()};
+['roadW','mCut','mFill','gWarn','pMode'].forEach(id=>$(id).onchange=()=>{if(RES&&!busy)upd()});
+
+function setActive(k){
+  active=k;
+  [1,2,3].forEach(i=>{$('edit'+i).className=i===k?('act'+i):''});
+  say(`${NAME[k]} のルート点をクリックで追加（既存点はドラッグ移動）`);
+}
+$('edit1').onclick=()=>setActive(1);
+$('edit2').onclick=()=>setActive(2);
+$('edit3').onclick=()=>setActive(3);
+$('btnUndo').onclick=()=>{if(busy)return;pts[active].pop();upd()};
+$('btnClear').onclick=()=>{if(busy)return;pts[active]=[];upd();say(`${NAME[active]}をクリアしました`)};
+$('btnEx').onclick=()=>{
+  pts[1]=EX_R1.map(([la,lo])=>toW(la,lo));
+  pts[2]=EX_R2.map(([la,lo])=>toW(la,lo));
+  pts[3]=EX_R3.map(([la,lo])=>toW(la,lo));
+  V.c=toW(35.0620,139.0181);V.z=17;runAll();
+};
+function say(h,c=''){$('msg').innerHTML=h;$('msg').className=c}
+
+$('sf').onsubmit=async e=>{e.preventDefault();const k=$('sq').value.trim(),l=$('sl');if(!k)return;l.hidden=false;l.innerHTML='<p>検索中…</p>';try{const d=(await(await fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q='+encodeURIComponent(k))).json()).filter(x=>x.geometry).slice(0,10);l.innerHTML='';if(!d.length){l.innerHTML='<p>見つかりませんでした</p>';return}d.forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x.properties.title;b.onclick=()=>{l.hidden=true;V.c=toW(x.geometry.coordinates[1],x.geometry.coordinates[0]);V.z=16;req()};l.append(b)})}catch(_){l.innerHTML='<p>検索できませんでした</p>'}};
+addEventListener('pointerdown',e=>{if(!$('sf').contains(e.target))$('sl').hidden=true});
+
+async function demTile(layer,z,x,y){const r=await fetch(GSI+layer+'/'+z+'/'+x+'/'+y+'.png').catch(()=>null);if(!r||!r.ok)return null;const b=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),c=new OffscreenCanvas(TS,TS).getContext('2d',{willReadFrequently:true});c.drawImage(b,0,0);return c.getImageData(0,0,TS,TS).data}
+
+async function loadDEM(cLat,cLon,ptsW){
+  let wide=true;
+  const tiers=[
+    ['dem1a_png',17,'DEM1A（約1m・標準偏差0.3m以内）',false,'1m標高'],
+    ['dem5a_png',15,'DEM5A（約5m・標準偏差0.3m以内）',false,'5m標高'],
+    ['dem_png',14,'DEM10B（約10m・標準偏差5m以内）',true,'10m標高']
+  ];
+  for(const [layer,z,label,isWarn,shortTxt] of tiers){
+    const Sc=TS*2**z,cW=toW(cLat,cLon),half=Math.max(...ptsW.map(p=>Math.max(Math.abs(p[0]-cW[0]),Math.abs(p[1]-cW[1]))))*Sc+40/(EQ*Math.cos(cLat*Math.PI/180)/Sc);
+    const N=Math.max(512,Math.ceil(half*2/128)*128);if(N>1536)continue;wide=false;
+    const x0=Math.floor(cW[0]*Sc)-N/2,y0=Math.floor(cW[1]*Sc)-N/2;
+    const tx0=Math.floor(x0/TS),tx1=Math.floor((x0+N-1)/TS),ty0=Math.floor(y0/TS),ty1=Math.floor((y0+N-1)/TS);
+    const cacheT=new Map(),jobs=[];
+    for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++)jobs.push(demTile(layer,z,tx,ty).then(d=>cacheT.set(tx+','+ty,d)));
+    await Promise.all(jobs);
+    const E=new Float32Array(N*N).fill(NaN);let valid=0;
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+      const gx=x0+x,gy=y0+y,tx=Math.floor(gx/TS),ty=Math.floor(gy/TS),d=cacheT.get(tx+','+ty);
+      if(!d)continue;const lx=gx-tx*TS,ly=gy-ty*TS,p=(ly*TS+lx)*4,v=d[p]*65536+d[p+1]*256+d[p+2];
+      if(v!==8388608){E[y*N+x]=(v<8388608?v:v-16777216)*0.01;valid++}
+    }
+    if(valid/(N*N)>=0.65){
+      let L=[];for(let k=0;k<E.length;k++)if(Number.isNaN(E[k]))L.push(k);
+      for(let it=0;it<25&&L.length;it++){const up=[],rest=[];for(const k of L){const x=k%N,y=(k/N)|0;let s=0,c=0;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const a=x+dx,b=y+dy;if(a>=0&&b>=0&&a<N&&b<N){const v=E[b*N+a];if(!Number.isNaN(v)){s+=v;c++}}});if(c)up.push(k,s/c);else rest.push(k)}if(!up.length)break;for(let i=0;i<up.length;i+=2)E[up[i]]=up[i+1];L=rest}
+      for(let k=0;k<E.length;k++)if(Number.isNaN(E[k]))E[k]=0;
+      const cell=EQ*Math.cos(cLat*Math.PI/180)/Sc;
+      const DEG=new Float32Array(N*N);
+      const bc=document.createElement('canvas');bc.width=N;bc.height=N;const bg=bc.getContext('2d'),im=bg.createImageData(N,N);
+      for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){
+        const a=E[(y-1)*N+(x-1)],b=E[(y-1)*N+x],c=E[(y-1)*N+(x+1)],d=E[y*N+(x-1)],f=E[y*N+(x+1)],g=E[(y+1)*N+(x-1)],h=E[(y+1)*N+x],i=E[(y+1)*N+(x+1)];
+        const dzdx=((c+2*f+i)-(a+2*d+g))/(8*cell),dzdy=((g+2*h+i)-(a+2*b+c))/(8*cell);
+        const deg=Math.atan(Math.hypot(dzdx,dzdy))*180/Math.PI;
+        DEG[y*N+x]=deg;
+        if(deg>=35){const p=(y*N+x)*4;im.data[p]=220;im.data[p+1]=38;im.data[p+2]=38;im.data[p+3]=deg>=40?92:56}
+      }
+      bg.putImageData(im,0,0);
+      return{E,DEG,N,x0,y0,z,Sc,cell,layer,label,shortTxt,isWarn,validRate:valid/(N*N),steepBmp:{c:bc,w0:[x0/Sc,y0/Sc],w1:[(x0+N)/Sc,(y0+N)/Sc]}};
+    }
+  }
+  throw Error(wide?'範囲が広すぎます。1路線を約10km以内にしてください':'標高データを取得できませんでした');
+}
+
+function samp(arr,N,gx,gy){
+  gx=Math.max(0,Math.min(N-1.001,gx));gy=Math.max(0,Math.min(N-1.001,gy));
+  const x=gx|0,y=gy|0,fx=gx-x,fy=gy-y,k=y*N+x;
+  return arr[k]*(1-fx)*(1-fy)+arr[k+1]*fx*(1-fy)+arr[k+N]*(1-fx)*fy+arr[k+N+1]*fx*fy;
+}
+
+function evalRoute(dem,ptsW,W,mCut,mFill,gWarn,pMode,pitch=10){
+  const ptsG=ptsW.map(w=>[w[0]*dem.Sc-dem.x0,w[1]*dem.Sc-dem.y0]);
+  const segs=[],vS=[0],vZ=[samp(dem.E,dem.N,ptsG[0][0],ptsG[0][1])];let tot=0;
+  for(let k=0;k<ptsG.length-1;k++){
+    const [ax,ay]=ptsG[k],[bx,by]=ptsG[k+1],L=Math.hypot(bx-ax,by-ay)*dem.cell;
+    segs.push({s0:tot,s1:tot+L,ax,ay,bx,by});tot+=L;
+    vS.push(tot);vZ.push(samp(dem.E,dem.N,bx,by));
+  }
+  const atS=s=>{
+    s=Math.max(0,Math.min(tot,s));
+    for(const sg of segs){if(s<=sg.s1||sg.s1===tot){
+      const u=(s-sg.s0)/Math.max(sg.s1-sg.s0,1e-6);
+      const dx=sg.bx-sg.ax,dy=sg.by-sg.ay,ln=Math.hypot(dx,dy)||1;
+      return{gx:sg.ax+dx*u,gy:sg.ay+dy*u,nx:-dy/ln,ny:dx/ln};
+    }}
+    const last=ptsG[ptsG.length-1];return{gx:last[0],gy:last[1],nx:0,ny:1};
+  };
+  const zpVia=s=>{
+    s=Math.max(0,Math.min(tot,s));
+    for(let k=0;k<vS.length-1;k++){
+      if(s<=vS[k+1]||k===vS.length-2){
+        const u=(s-vS[k])/Math.max(vS[k+1]-vS[k],1e-6);
+        return vZ[k]+(vZ[k+1]-vZ[k])*u;
+      }
+    }
+    return vZ[vZ.length-1];
+  };
+  let steepLen=0;const ns=Math.max(1,Math.floor(tot));
+  for(let s=0;s<ns;s++){const q=atS(s+0.5);if(samp(dem.DEG,dem.N,q.gx,q.gy)>=35)steepLen+=1}
+  const nseg=Math.max(2,Math.round(tot/pitch));
+  const rows=[];
+  for(let k=0;k<=nseg;k++){
+    const s=tot*k/nseg,q=atS(s),zg=samp(dem.E,dem.N,q.gx,q.gy);
+    rows.push({k,s,gx:q.gx,gy:q.gy,nx:q.nx,ny:q.ny,zg,zp:zg,Ac:0,Af:0,sw:W,deg:samp(dem.DEG,dem.N,q.gx,q.gy),trunc:0});
+  }
+  const z0=rows[0].zg,z1=rows[rows.length-1].zg;
+  if(pMode==='linear'){
+    rows.forEach(r=>{r.zp=z0+(z1-z0)*(r.s/Math.max(tot,1e-6))});
+  }else{
+    rows.forEach(r=>{r.zp=zpVia(r.s)});
+  }
+  const half=W/2;let maxSw=W,sumSw=0,truncCnt=0;
+  for(const r of rows){
+    let Ac=0,Af=0,swL=half,swR=half,hit=0;
+    for(let off=-half+0.25;off<half;off+=0.5){
+      const dh=samp(dem.E,dem.N,r.gx+r.nx*off/dem.cell,r.gy+r.ny*off/dem.cell)-r.zp;
+      if(dh>0)Ac+=dh*0.5;else Af+=(-dh)*0.5;
+    }
+    for(const side of [-1,1]){
+      let ext=0;
+      for(let d=0.5;d<=25.0;d+=0.5){
+        const off=side*(half+d);
+        const dh=samp(dem.E,dem.N,r.gx+r.nx*off/dem.cell,r.gy+r.ny*off/dem.cell)-r.zp;
+        if(dh>0){const h=dh-d/mCut;if(h>0){Ac+=h*0.5;ext=d}else break}
+        else{const h=(-dh)-d/mFill;if(h>0){Af+=h*0.5;ext=d}else break}
+      }
+      if(ext>=25.0)hit=1;
+      if(side<0)swL+=ext;else swR+=ext;
+    }
+    r.Ac=Ac;r.Af=Af;r.sw=swL+swR;r.trunc=hit;truncCnt+=hit;
+    sumSw+=r.sw;if(r.sw>maxSw)maxSw=r.sw;
+  }
+  let cut=0,fill=0,maxG=0,warnLen=0;
+  for(let k=0;k<nseg;k++){
+    const a=rows[k],b=rows[k+1],ds=b.s-a.s;
+    cut+=0.5*(a.Ac+b.Ac)*ds;fill+=0.5*(a.Af+b.Af)*ds;
+    const gr=Math.abs(b.zp-a.zp)/Math.max(ds,1e-6)*100;
+    if(gr>maxG)maxG=gr;if(gr>gWarn)warnLen+=ds;
+    a.segG=gr;
+  }
+  const avgG=Math.abs(z1-z0)/Math.max(tot,1e-6)*100;
+  const avgSw=sumSw/rows.length;
+  const devAreaM2=tot*avgSw;
+  return{ptsW,ptsG,L:tot,z0,z1,dz:z1-z0,avgG,maxG,cut,fill,vol:cut+fill,steepLen,steepPct:steepLen/Math.max(tot,1e-6)*100,warnLen,avgSw,maxSw,devAreaHa:devAreaM2/10000,truncCnt,nRows:rows.length,rows};
+}
+
+const has=k=>pts[k].length>=2;
+const covers=()=>D&&[1,2,3].filter(has).every(k=>pts[k].every(p=>{const x=p[0]*D.Sc-D.x0,y=p[1]*D.Sc-D.y0,m=38/D.cell;return x>m&&y>m&&x<D.N-m&&y<D.N-m}));
+function emptyBox(k){$('box'+k).innerHTML=`<b>${NAME[k]}</b><br>延長 －m ／ 勾配 －%<br>土量 －m³ ／ 35° －%`}
+function reset(){RES=null;D=null;document.body.classList.remove('done');[1,2,3].forEach(emptyBox);guide();$('csv').disabled=$('pdf').disabled=true;req()}
+function upd(){if(![1,2,3].some(has)){if(RES)reset();else req();return}if(covers())recompute();else runAll()}
+async function runAll(){
+  if(busy||![1,2,3].some(has))return;
+  busy=true;say('計算中…<small>国土地理院の標高データを読み込み中</small>');
+  $('sheet').innerHTML='<div class="g w">縦断図と切盛土量を計算しています…</div>';
+  try{
+    D=null;{
+      const all=[1,2,3].filter(has).flatMap(k=>pts[k]),xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);
+      const inRange=all.every(w=>{
+        const la=latOf(w[1]),lo=lonOf(w[0]);
+        return Math.abs(la-CENTER[0])<0.0018&&Math.abs(lo-CENTER[1])<0.0022;
+      });
+      const targetLa=inRange?CENTER[0]:latOf((Math.min(...ys)+Math.max(...ys))/2);
+      const targetLo=inRange?CENTER[1]:lonOf((Math.min(...xs)+Math.max(...xs))/2);
+      D=await loadDEM(targetLa,targetLo,all);
+    }
+    busy=false;recompute();
+  }catch(e){busy=false;reset();say(e.message||'計算できませんでした','ng')}
+}
+
+function recompute(full=true){
+  const W=+$('roadW').value||4.0,mCut=+$('mCut').value||1.0,mFill=+$('mFill').value||1.5,gWarn=+$('gWarn').value||10,pMode=$('pMode').value;
+  const ev=k=>has(k)?evalRoute(D,pts[k].map(p=>[...p]),W,mCut,mFill,gWarn,pMode,10):null;
+  const r1v=ev(1),r2v=ev(2),r3v=ev(3),list=[[1,r1v],[2,r2v],[3,r3v]].filter(x=>x[1]);
+  const pct=(a,b)=>a&&b?(a.vol-b.vol)/Math.max(a.vol,1)*100:NaN,volDiff12Pct=pct(r1v,r2v),volDiff32Pct=pct(r3v,r2v);
+  RES={list,tbl:RES&&RES.tbl,r1:r1v,r2:r2v,r3:r3v,W,mCut,mFill,gWarn,pMode,demLabel:D.label,demLayer:D.layer,demShort:D.shortTxt,demWarn:D.isWarn,validRate:+r1(D.validRate*100),cell:D.cell,steepBmp:D.steepBmp,volDiff12Pct,volDiff32Pct};
+  const f=v=>Math.round(v).toLocaleString('ja-JP');
+  [1,2,3].filter(k=>!has(k)).forEach(emptyBox);
+  list.forEach(([k,r])=>{
+    $('box'+k).innerHTML=`<b>${NAME[k]}</b><br>延長 ${r1(r.L)}m ／ 勾配 <em>${r1(r.maxG)}%</em><br>土量 ${f(r.vol)}m³ ／ 35° ${r1(r.steepPct)}%`;
+  });
+  $('src').innerHTML=`出典：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>（${D.shortTxt}）`;
+  $('csv').disabled=$('pdf').disabled=false;
+  const bd=$('demBadge');bd.hidden=false;bd.textContent=D.layer==='dem1a_png'?'DEM1A (1m)':D.layer==='dem5a_png'?'DEM5A (5m)':'DEM10B (10m)';bd.className=D.isWarn?'warn':'';
+  const b=bestOf(RES);
+  say(`案${b.k}は延長 ${r1(b.r.L)}m・最大 ${r1(b.r.maxG)}%・土量 ${f(b.r.vol)}m³${b.diff}<a href="#sheet">計算書 ↓</a>`,'ok');
+  document.body.classList.add('done');req();if(full)renderSheet();
+}
+
+function bestOf(res){const q=[...res.list].sort((a,b)=>a[1].vol-b[1].vol),[k,r]=q[0];if(q.length<2)return{k,r,diff:''};const ref=k===1?q.find(x=>x[0]!==1):(q.find(x=>x[0]===1)||q[1]),d=(ref[1].vol-r.vol)/Math.max(ref[1].vol,1)*100;return{k,r,diff:`（案${ref[0]}比 -${r1(Math.abs(d))}%）`}}
+async function figPlan(res){
+  const w=920,h=560,all=res.list.flatMap(x=>x[1].ptsW);
+  const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),pad=.66;
+  let z=17;const bh=42+res.list.length*26,need=zz=>Math.min(w*pad/Math.max((Math.max(...xs)-Math.min(...xs))*TS*2**zz,1),h*pad/Math.max((Math.max(...ys)-Math.min(...ys))*TS*2**zz,1));
+  while(z>12&&need(z)<1)z--;
+  const sc=Math.max(1,Math.min(2.6,need(z))),v={z,c:[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2]};
+  const k=document.createElement('canvas');k.width=w;k.height=h;const g=k.getContext('2d'),Sc=TS*2**z*sc,x0=v.c[0]*Sc-w/2,y0=v.c[1]*Sc-h/2,kk=TS*sc,jobs=[];
+  for(let ty=Math.floor(y0/kk);ty*kk<y0+h;ty++)for(let tx=Math.floor(x0/kk);tx*kk<x0+w;tx++)jobs.push(tile('std',z,tx,ty).done);
+  await Promise.all(jobs);paint(g,w,h,v,sc,'std',res,false);
+  const F='"Yu Gothic UI",sans-serif';
+  // 左上凡例ボックス（路線と完全分離）
+  g.fillStyle='rgba(255,255,255,.94)';g.fillRect(14,14,368,bh);
+  g.strokeStyle='#17324d';g.lineWidth=2;g.strokeRect(14,14,368,bh);
+  g.font='700 15px '+F;g.textAlign='left';g.textBaseline='middle';
+  const items=[
+    ...res.list.map(([k,r])=>[COL[k],`案${k}  ${r1(r.L)}m / ${r1(r.maxG)}%`]),
+    ['rgba(220,38,38,.55)','傾斜35°以上（解析範囲内のみ）']
+  ];
+  items.forEach(([c,t],i)=>{
+    const yy=34+i*26;
+    g.fillStyle=c;g.fillRect(26,yy-6,22,12);
+    g.fillStyle='#17324d';g.fillText(t,56,yy);
+  });
+  const lat=latOf(v.c[1]),m=EQ*Math.cos(lat*Math.PI/180)/Sc,len=[20,50,100,200,500,1000].find(s=>s/m>90)||2000;
+  const barW=len/m;
+  g.fillStyle='#fffe';g.fillRect(14,h-54,barW+24,40);g.fillStyle='#17324d';g.fillRect(26,h-24,barW,6);g.font='700 18px '+F;g.textAlign='left';g.textBaseline='alphabetic';g.fillText(len+' m',26,h-31);
+  g.fillStyle='#fffe';g.fillRect(w-58,14,46,64);g.fillStyle='#17324d';g.beginPath();g.moveTo(w-35,20);g.lineTo(w-24,48);g.lineTo(w-35,41);g.lineTo(w-46,48);g.closePath();g.fill();g.fillText('N',w-42,73);
+  return k.toDataURL('image/jpeg',.92);
+}
+
+function figProfile(res){
+  const n=res.list.length,w=1040,h=80+180*n,k=document.createElement('canvas');k.width=w;k.height=h;const g=k.getContext('2d'),F='"Yu Gothic UI",sans-serif';
+  const rList=res.list.map(([k,r])=>[k,r,COL[k]]),hl=n>1?bestOf(res).k:0;
+  const f=v=>Math.round(v).toLocaleString('ja-JP');
+  const mL=Math.max(...rList.map(x=>x[1].L))*1.04,st=[20,50,100,200,500,1000,2000].find(s=>mL/s<=14)||5000,sx=mL>250&&mL<=700?50:st,maxL=Math.ceil(mL/sx)*sx;
+  const allZ=rList.flatMap(([,r])=>[...r.rows.map(x=>x.zg),...r.rows.map(x=>x.zp)]);
+  const zmin=Math.floor((Math.min(...allZ)-4)/5)*5;
+  const zmax=Math.ceil((Math.max(...allZ)+4)/5)*5;
+  g.fillStyle='#fff';g.fillRect(0,0,w,h);
+  g.textAlign='left';g.textBaseline='middle';
+  g.font='700 23px '+F;g.fillStyle='#17324d';
+  const mTxt=res.pMode==='via'?'区間縦断・経由点追従':'一定勾配・始終点基準';
+  g.fillText(n>1?`${n}案縦断図（${mTxt}／横軸スケール共通）`:`縦断図（${mTxt}）`,24,24);
+  g.font='700 18px '+F;g.fillStyle='#44566a';
+  g.textAlign='right';
+  g.fillText('実線：計画／破線：地盤／薄赤：切土／青：盛土',w-22,24);
+
+  const ml=96,mr=24,topBase=50,panelH=166,gap=14;
+  rList.forEach(([idx,r,col],pi)=>{
+    const py0=topBase+pi*(panelH+gap);
+    const mt=36,mb=22,ph=panelH-mt-mb;
+    const X=s=>ml+(w-ml-mr)*s/maxL;
+    const Y=z=>py0+mt+ph-ph*(z-zmin)/(zmax-zmin);
+
+    g.fillStyle=idx===hl?'#f3fbf6':'#fafbfd';
+    g.fillRect(ml,py0+mt,w-ml-mr,ph);
+    g.strokeStyle=idx===hl?'#108c46':'#94a3b8';
+    g.lineWidth=idx===hl?2.5:1.5;
+    g.strokeRect(ml,py0+mt,w-ml-mr,ph);
+
+    g.font='700 19px '+F;g.strokeStyle='#dce3e9';g.lineWidth=1;
+    g.textAlign='right';g.fillStyle='#334155';
+    const sz=[10,20,50,100,200].find(s=>(zmax-zmin)/s<=7)||500;for(let z=(zmax-zmin)<=80?zmin:Math.ceil(zmin/sz)*sz;z<=zmax;z+=(zmax-zmin)<=80?10:sz){
+      g.beginPath();g.moveTo(ml,Y(z));g.lineTo(w-mr,Y(z));g.stroke();
+      g.fillText(z+'m',ml-10,Y(z));
+    }
+    g.textAlign='center';
+    for(let s=0;s<=maxL;s+=sx){
+      g.beginPath();g.moveTo(X(s),py0+mt);g.lineTo(X(s),py0+mt+ph);g.stroke();
+      if(pi===n-1)g.fillText(s+'m',X(s),py0+panelH+4);
+    }
+
+    for(let i=0;i<r.rows.length-1;i++){
+      const a=r.rows[i],b=r.rows[i+1];
+      g.beginPath();g.moveTo(X(a.s),Y(a.zg));g.lineTo(X(b.s),Y(b.zg));g.lineTo(X(b.s),Y(b.zp));g.lineTo(X(a.s),Y(a.zp));g.closePath();
+      g.fillStyle=(a.zg+b.zg)>(a.zp+b.zp)?'rgba(210,36,26,.28)':'rgba(29,78,216,.38)';g.fill();
+    }
+    g.beginPath();r.rows.forEach((x,i)=>i?g.lineTo(X(x.s),Y(x.zg)):g.moveTo(X(x.s),Y(x.zg)));
+    g.lineWidth=3.0;g.strokeStyle='#475569';g.setLineDash([8,5]);g.stroke();g.setLineDash([]);
+    g.beginPath();r.rows.forEach((x,i)=>i?g.lineTo(X(x.s),Y(x.zp)):g.moveTo(X(x.s),Y(x.zp)));
+    g.lineWidth=4.6;g.strokeStyle=col;g.stroke();
+
+    g.fillStyle=col;g.fillRect(ml,py0+6,10,24);
+    g.textAlign='left';g.font='700 22px '+F;g.fillStyle=col;
+    g.fillText(NAME[idx],ml+18,py0+18);
+    g.textAlign='right';g.font='700 21px '+F;g.fillStyle='#0f172a';
+    g.fillText(`延長 ${r1(r.L)}m ／ 最大勾配 ${r1(r.maxG)}% ／ 土量 ${f(r.vol)}m³`,w-mr,py0+18);
+  });
+  g.textAlign='center';g.fillStyle='#17324d';g.font='700 20px '+F;
+  g.fillText('ルート延長（m）',(ml+w-mr)/2,h-14);
+  return k.toDataURL('image/png');
+}
+
+async function renderSheet(){
+  const r=RES;if(!r)return;const d=new Date,dt=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`,f=v=>Math.round(v).toLocaleString('ja-JP');
+  const img=await figPlan(r);if(r!==RES)return;
+  const L0=r.list,b=bestOf(r),n=L0.length,tk=r['r'+r.tbl]?r.tbl:b.k,tR=r['r'+tk],r0=L0[0][1];
+  const modeNm=r.pMode==='via'?'区間縦断（経由点追従）':'一定勾配（始終点基準）';
+  const rowTr=(k,x)=>{
+    const cls=k===1?'r1':k===2?'r2':'r3';
+    return `<tr class="${cls}"><td class="l">${NAME[k]}</td><td>${r1(x.L)}m</td><td><span class="${x.maxG>r.gWarn?'tagng':'tagok'}">${r1(x.maxG)}%</span></td><td>${r1(x.avgG)}%</td><td>${f(x.cut)}m³</td><td>${f(x.fill)}m³</td><td>${f(x.vol)}m³</td><td>${Math.round(x.steepLen)}m(${r1(x.steepPct)}%)</td><td>${x.devAreaHa.toFixed(2)}ha</td><td>${x.truncCnt}/${x.nRows}</td></tr>`;
+  };
+  // 測点表：標準四捨五入 r1() 同士の差で切盛差を統一（丸め不一致ゼロ）
+  const tblRows=tR.rows.filter((_,i)=>i%2===0||i===tR.rows.length-1).map(x=>{
+    const zgS=r1(x.zg),zpS=r1(x.zp);
+    const diff=(+zpS)-(+zgS);
+    const dStr=(diff>=0?'+':'')+r1(diff);
+    return `<tr><td>No.${x.k}</td><td>${Math.round(x.s)} m</td><td>${zgS} m</td><td>${zpS} m</td><td>${dStr} m</td><td>${r1(x.Ac)} m²</td><td>${r1(x.Af)} m²</td><td>${r1(x.deg)}°</td></tr>`;
+  }).join('');
+  const bestR=b.r,bestLabel='案'+b.k;
+  const warnTxt=bestR.maxG<=r.gWarn?'以下':'超過';
+  $('sheet').innerHTML=`<h2>工事用道路 ${n>1?n+'案の比較':'縦断図と切盛土量'}（概略）</h2>
+  <p class="n" style="text-align:right">作成日 ${dt}｜採用データ：${r.demLabel}（有効率 ${r1(r.validRate)}%）｜${modeNm}・幅員 ${r1(r.W)}m・切1:${r1(r.mCut)}・盛1:${r1(r.mFill)}・片側25m打切り</p>
+  <p class="big">${bestLabel}：最大勾配 ${r1(bestR.maxG)}%（警告${r.gWarn}%${warnTxt}）／ 土量 ${f(bestR.vol)} m³${b.diff}</p>
+  <h3>1. 総括表（10mピッチ・平均断面法）</h3>
+  <table><tr><th>比較案</th><th>延長</th><th>最大勾配</th><th>平均勾配</th><th>切土量</th><th>盛土量</th><th>土量合計</th><th>35°以上横断</th><th>林地目安</th><th>25m打切</th></tr>
+  ${L0.map(x=>rowTr(x[0],x[1])).join('')}</table>
+  <p class="n">※既存道路（始点）標高 ${r1(r0.z0)}m → 工事箇所（終点）標高 ${r1(r0.z1)}m（比高差 ${r1((+r1(r0.z1))-(+r1(r0.z0)))}m）。縦断警告値 ${r.gWarn}%。傾斜35°は森林作業道の指針の値（作設箇所は原則35°未満）を参考に表示。林地開発許可（道路）は幅員3m超かつ改変面積1ha超が対象目安。改変面積は平均改変幅×延長の概算です。</p>
+  <h3>2. 平面図（傾斜35°以上を着色）</h3><img src="${img}" alt="平面図"><p class="n">青丸：既存道路（始点）／黄丸：工事箇所（終点）／橙実線：案1／緑実線：案2／青実線：案3／薄赤：傾斜35°以上の急傾斜区分（標高を読み込んだ範囲だけ表示）。出典：国土地理院（地理院タイル・${r.demShort}）を加工して作成。</p>
+  <h3>3. 縦断図（現況地盤・計画縦断）</h3><img src="${figProfile(r)}" alt="縦断図">
+  <h3 id="sec4head">4. 案${tk} 測点別の概略断面諸元（10mピッチ抜粋）</h3>${n>1?`<div class="tb">${L0.map(x=>`<button type="button" class="tk" data-k="${x[0]}">案${x[0]}の表</button>`).join('')}</div>`:''}
+  <table><tr><th>測点</th><th>追加距離</th><th>現況地盤高</th><th>計画高</th><th>切盛差</th><th>切土面積</th><th>盛土面積</th><th>横断傾斜</th></tr>
+  ${tblRows}</table>
+  <h3>5. 根拠基準・机上概算の注記</h3><ul>
+  <li>本資料は、国土地理院 標高タイル（${r.demLabel}、格子幅 約${r.cell.toFixed(2)}m）で算出した机上概略試算です。実施設計数量ではありません。</li>
+  <li>横断積分は計算幅片側25mで打ち切っています（打切り測点数：${L0.map(x=>`案${x[0]} ${x[1].truncCnt}/${x[1].nRows}`).join('、')}）。打切り測点がある場合は実数量より小さめに算出されます。</li>
+  <li>急傾斜地では中心切盛差0でも片切片盛が発生します。</li>
+  <li>「区間縦断（経由点追従）」は各経由点の地盤高を通る折れ線計画です。縦断曲線（VCL）、平面曲線半径（R）、大掘削部の法面安定検討は実施設計で確認します。</li>
+  <li>林地開発許可（道路：幅員3m超かつ1ha超）、地質・湧水・構造物（擁壁・丸太組工・排水工）の要否は現地踏査と関係機関協議で確定します。</li>
+  <li>※土量合計は四捨五入前の合計値を丸めているため、内訳（切土＋盛土）の和と1m³差が生じる場合があります。</li>
+  <li>出典：地理院タイル（標高タイル〈基盤地図情報数値標高モデル〉）を加工して作成。</li></ul>`;
+}
+
+$('sheet').addEventListener('click',e=>{const t=e.target.closest('.tk');if(t&&RES){RES.tbl=+t.dataset.k;renderSheet()}});
+$('csv').onclick=()=>{
+  if(!RES)return;
+  const rows=[['案','測点','距離_m','現況地盤高_m','計画高_m','切土面積_m2','盛土面積_m2','横断傾斜_deg','片側25m打切り']];
+  for(const [nm,r] of RES.list.map(x=>[NAME[x[0]],x[1]])){
+    r.rows.forEach(x=>rows.push([nm,`No.${x.k}`,r1(x.s),x.zg.toFixed(2),x.zp.toFixed(2),x.Ac.toFixed(2),x.Af.toFixed(2),r1(x.deg),x.trunc]));
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='kouji_road_3routes.csv';a.click();
+};
+$('pdf').onclick=()=>print();
+
+function guide(){
+  $('sheet').innerHTML=`<div class="g"><h2>工事用道路の縦断図と切盛土量</h2><ol><li>麓の既存道路と山腹を地図に表示<small>地名検索または見本ボタンで移動</small></li><li>始点から終点へ順にクリック<small>1案だけでも計算。比較するときは「案2を編集」で追加</small></li><li>延長・勾配・土量・35°横断を一覧比較<small>図の画像保存・Excelへのコピー・PDFに対応</small></li></ol><button id="ex">見本の3案を計算する</button></div>`;
+  $('ex').onclick=()=>{$('btnEx').click()};
+}
+guide();say('地図を始点から順にクリック（1案から計算可能）');
+
+window.__cap=async(r1LatLon,r2LatLon,r3LatLon)=>{
+  pts[1]=r1LatLon.map(([la,lo])=>toW(la,lo));
+  pts[2]=r2LatLon.map(([la,lo])=>toW(la,lo));
+  pts[3]=r3LatLon.map(([la,lo])=>toW(la,lo));
+  const all=[...r1LatLon,...r2LatLon,...r3LatLon];
+  const cLa=all.reduce((s,p)=>s+p[0],0)/all.length,cLo=all.reduce((s,p)=>s+p[1],0)/all.length;
+  V.c=toW(cLa,cLo);V.z=17;D=null;await runAll();
+  await new Promise(r=>setTimeout(r,950));
+  const fmt=r=>({L:+r1(r.L),z0:+r1(r.z0),z1:+r1(r.z1),dz:+r1((+r1(r.z1))-(+r1(r.z0))),maxG:+r1(r.maxG),avgG:+r1(r.avgG),cut:Math.round(r.cut),fill:Math.round(r.fill),vol:Math.round(r.vol),steepLen:+r1(r.steepLen),steepPct:+r1(r.steepPct),devAreaHa:+r.devAreaHa.toFixed(2),truncCnt:r.truncCnt,nRows:r.nRows});
+  return RES&&{demLabel:RES.demLabel,demLayer:RES.demLayer,validRate:RES.validRate,pMode:RES.pMode,cell:+RES.cell.toFixed(4),volDiff12Pct:+r1(RES.volDiff12Pct),volDiff32Pct:+r1(RES.volDiff32Pct),r1:fmt(RES.r1),r2:fmt(RES.r2),r3:fmt(RES.r3)};
+};
+</script><script>{const x=document.createElement('button');x.id='ex2';x.type='button';x.textContent='見本で計算する';x.onclick=()=>{const e=document.getElementById('ex');if(e)e.click()};document.getElementById('map').append(x)}if(matchMedia('(max-width:700px)').matches){const l=document.getElementById('lg');if(l)document.getElementById('map').after(l)}</script><script>window.EXDATA=()=>{if(!RES||!D)return[];const L0=RES.list,wp=(x,y)=>_ll([(D.x0+x)/D.Sc,(D.y0+y)/D.Sc]);
+return[{name:'条件と集計',head:['案','延長_m','始点標高_m','終点標高_m','最大勾配_%','平均勾配_%','切土量_m3','盛土量_m3','平均改変幅_m','最大改変幅_m','幅員_m','切土勾配（1:n）','盛土勾配（1:n）'],rows:L0.map(([k,r])=>['案'+k,_n(r.L),_n(r.z0),_n(r.z1),_n(r.maxG),_n(r.avgG),_n(r.cut,1),_n(r.fill,1),_n(r.avgSw),_n(r.maxSw),RES.W,RES.mCut,RES.mFill])},
+{name:'経由点',head:['案','点','緯度','経度','区間距離_m','累加距離_m','地盤高_m'],rows:L0.flatMap(([k,r])=>{let s=0;return r.ptsG.map((p,i)=>{const d=i?Math.hypot(p[0]-r.ptsG[i-1][0],p[1]-r.ptsG[i-1][1])*D.cell:0;s+=d;return['案'+k,i+1,..._ll(r.ptsW[i]),_n(d),_n(s),_n(samp(D.E,D.N,p[0],p[1]))]})})},
+{name:'測点ごとの標高と断面積',head:['案','測点','距離_m','地盤高_m','計画高_m','切土面積_m2','盛土面積_m2','改変幅_m','横断傾斜_度','緯度','経度'],rows:L0.flatMap(([k,r])=>r.rows.map(x=>['案'+k,'No.'+x.k,_n(x.s),_n(x.zg),_n(x.zp),_n(x.Ac),_n(x.Af),_n(x.sw,1),_n(x.deg,1),...wp(x.gx,x.gy)]))},
+{name:'横断の地盤高（左右25mまで1m間隔）',head:['案','測点','距離_m','中心からの離れ_m','地盤高_m','計画高_m'],n:L0.reduce((s,x)=>s+x[1].rows.length*51,0),rows:()=>L0.flatMap(([k,r])=>r.rows.flatMap(x=>Array.from({length:51},(_,i)=>{const o=i-25;return['案'+k,'No.'+x.k,_n(x.s),o,_n(samp(D.E,D.N,x.gx+x.nx*o/D.cell,x.gy+x.ny*o/D.cell)),_n(x.zp)]})))}]};</script><script src="../gsi8_tools.js?v=30bf3aef"></script><script data-goatcounter="https://civilai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>
