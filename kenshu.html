@@ -143,11 +143,17 @@
 
       <div class="doc-main">
 
-        <header class="m-hero">
+        <!-- 1画面目：反応の多い3つを動く図で見せる → 費用 → 相談のボタン(2027-01-01。根拠 docs/analysis_goal_check_20270101.md) -->
+        <header class="m-hero k-hero">
           <h1><span class="ib">図面と施工書類で行う、</span><span class="ib">建設・土木のAI講習です。</span></h1>
-          <p class="m-sub">議事録やメールの書き方を習う講習会ではありません。設計図書の照査、図面の3D化、施工計画書の作成など、社員が毎日行う業務を題材にします。講師は、業界30年以上の技術士（建設部門）です。</p>
-          <p><strong>最初の3社は無料（90分・オンライン）。</strong>講習の実績がまだ無いためです。近隣の会社は訪問も可能です。</p>
-          <p><a class="btn btn-primary" href="#soudan">30分の無料オンライン相談へ</a></p>
+          <p class="m-sub">下の3つは、講師がAIで作成して公開しているものです。講習では、会社の業務に近いものを選び、受講者が自分のパソコンで作成します。</p>
+          <ul class="k-pop" aria-label="講習で作成するものの例">
+            <li><span class="t-thumb"><video src="images/pop_rebar.mp4" poster="images/pop_rebar.jpg" width="640" height="360" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video></span><strong><span class="ib">文章の指示で、</span><span class="ib">擁壁の3D配筋</span></strong></li>
+            <li><span class="t-thumb"><video src="images/pop_watershed.mp4" poster="images/pop_watershed.jpg" width="640" height="360" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video></span><strong><span class="ib">地図のクリックで、</span><span class="ib">流域面積と計算書</span></strong></li>
+            <li><span class="t-thumb"><video src="images/pop_precast.mp4" poster="images/pop_precast.jpg" width="640" height="360" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video></span><strong><span class="ib">工程表と連動する、</span><span class="ib">4D施工計画</span></strong></li>
+          </ul>
+          <p><strong>最初の3社は無料（90分・オンライン）。</strong>講習の実績がまだ無いためです。講師は、建設コンサルタント業界30年以上の技術士（建設部門）です。</p>
+          <p class="k-hero-btn"><a class="btn btn-primary" href="#soudan" data-goatcounter-click="kenshu-hero-to-soudan">30分の無料オンライン相談へ</a></p>
         </header>
 
         <section class="sec" id="chigai" data-toc="一般の講習会との違い">
@@ -387,6 +393,11 @@
   </div>
 </footer>
 
+<!-- 画面の下に固定する相談のボタン(幅959px以下。相談の節・フッターが見えている間は隠す) -->
+<div class="k-sticky" id="k-sticky"><a class="btn btn-primary" href="#soudan" data-goatcounter-click="kenshu-sticky-to-soudan">30分の無料オンライン相談へ</a></div>
+<script>
+(function(){var b=document.getElementById("k-sticky");if(!b||!("IntersectionObserver" in window))return;var seen=new Set();var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)seen.add(e.target);else seen.delete(e.target);});b.classList.toggle("is-off",seen.size>0);});[document.getElementById("soudan"),document.querySelector(".foot")].forEach(function(el){if(el)io.observe(el);});})();
+</script>
 <script src="js/main.js?v=20261223d" defer></script>
 <script data-goatcounter="https://civilai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>

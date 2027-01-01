@@ -3610,3 +3610,25 @@ section[id],h3[id],span[id]{scroll-margin-top:96px}
   .m-jump--4{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:640px){.top-bar.top-bar--work{font-size:14.5px;padding:6px 0}.top-bar--work .ib{display:none}.top-bar--work .work-btn{margin:0 0 0 10px;padding:3px 12px;font-size:13px}}
+
+/* 講習ページの1画面目：動く図3つ(リンクなし)と、画面の下に固定する相談のボタン(2027-01-01) */
+.k-pop{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.k-pop li{border:1.5px solid var(--line-strong);border-radius:12px;overflow:hidden;background:var(--paper-2);box-shadow:var(--shadow)}
+.k-pop video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.k-pop strong{display:block;padding:8px 12px 10px;font-size:15px;line-height:1.5}
+.k-sticky{display:none}
+@media (max-width:959px){
+  .k-sticky{display:block;position:fixed;left:0;right:0;bottom:0;z-index:45;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--paper);border-top:1.5px solid var(--line-strong);transition:transform .2s}
+  .k-sticky .btn{display:block;text-align:center;margin:0}
+  .k-sticky.is-off{transform:translateY(110%)}
+  .k-hero-btn{display:none}
+  body:has(.k-sticky){padding-bottom:88px}
+}
+@media (max-width:700px){
+  .k-pop{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .k-pop li:first-child{grid-column:1 / -1}
+  .k-pop li:first-child video{aspect-ratio:2/1}
+  .k-pop strong{font-size:13.5px;padding:6px 8px 8px}
+}
+@media (prefers-reduced-motion:reduce){.k-sticky{transition:none}}
+@media print{.k-sticky{display:none!important}}
