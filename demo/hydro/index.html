@@ -46,7 +46,7 @@ table{border-collapse:collapse;width:100%;margin:4px 0;font-family:"Yu Gothic UI
 #sheet{font-size:15px;margin:0 auto;padding:18px 12px}#sheet h2{font-size:19px;letter-spacing:0}#sheet h3{font-size:16px}#sheet .n,#sheet li{font-size:13.5px}#sheet table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:13px}#sheet th,#sheet td{white-space:nowrap;padding:5px 7px}#sheet td.l{white-space:normal;min-width:9em}#sheet input,#sheet select{font-size:16px;min-height:40px}
 .g{margin:14px auto}.g li small{font-size:14px}}
 @media screen and (max-width:700px){#cond,#cond2,#threshBar,#nt,#more{order:2}}
-</style></head><body>
+</style><link rel="stylesheet" href="../map_layout.css?v=43a99229"></head><body>
 <div id="left">
   <nav id="back"><a href="../../index.html">← civilAI トップ</a><a href="../../3d.html">3D・4Dを触る</a></nav><div id="bar"><b>小水力発電 落差と出力の概略</b><span id="demBadge" hidden></span><form id="sf" role="search"><input id="sq" type="search" placeholder="地名・川の名前で移動" autocomplete="off"><button>検索</button><div id="sl" hidden></div></form></div>
   <div id="map"><canvas id="cv"></canvas><div id="msg"></div><div id="zm"><button aria-label="拡大">＋</button><button aria-label="縮小">－</button></div>
@@ -396,5 +396,5 @@ window.__cap=async(intake,plant,q=0.03,method='moe')=>{
   };
 };
 </script><script>{const x=document.createElement('button');x.id='ex2';x.type='button';x.textContent='見本で計算する';x.onclick=()=>{const e=document.getElementById('ex');if(e)e.click()};document.getElementById('map').append(x)}if(matchMedia('(max-width:700px)').matches){const l=document.getElementById('lg');if(l)document.getElementById('map').after(l)}</script><script>window.EXDATA=()=>{if(!R||!S)return[];const r=R,D=S.D,Sc=TS*2**D.z;const A={name:'流域と地点',head:['項目','値','単位'],rows:[['流域面積',_n(r.areaKm2,4),'km2'],['取水点の標高',_n(r.zIn),'m'],['取水点の緯度',_ll(r.inW)[0],''],['取水点の経度',_ll(r.inW)[1],''],...(r.single?[]:[['発電所の標高',_n(r.zPl),'m'],['発電所の緯度',_ll(r.plW)[0],''],['発電所の経度',_ll(r.plW)[1],''],['発電所の流域面積',_n(S.F.A[S.cPl],4),'km2'],['総落差',_n(r.Hgross),'m'],['延長（水平）',_n(r.L,1),'m'],['延長（斜面）',_n(r.Lslope,1),'m'],['損失落差',_n(r.loss),'m'],['有効落差',_n(r.Heff),'m'],['流量',_n(r.Q,4),'m3/s'],['総合効率',r.mt.eta,''],['概略出力',_n(r.Pkw),'kW']]),['標高データ',r.demLabel,'']]},B={name:'流域界の座標',head:['点','緯度','経度'],rows:r.ring.map((p,i)=>[i+1,..._ll(p)])};
-return r.single?[A,B]:[A,{name:'導水管に沿った距離と地盤高',head:['水平距離_m','地盤高_m','緯度','経度'],rows:r.prof.map(p=>[_n(p.s),_n(p.z),..._ll([(D.x0+p.gx+.5)/Sc,(D.y0+p.gy+.5)/Sc])])},B]};</script><script src="../gsi8_tools.js?v=30bf3aef"></script><script data-goatcounter="https://civilai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+return r.single?[A,B]:[A,{name:'導水管に沿った距離と地盤高',head:['水平距離_m','地盤高_m','緯度','経度'],rows:r.prof.map(p=>[_n(p.s),_n(p.z),..._ll([(D.x0+p.gx+.5)/Sc,(D.y0+p.gy+.5)/Sc])])},B]};</script><script src="../gsi8_tools.js?v=30bf3aef"></script><script src="../map_layout.js?v=92193a60"></script><script data-goatcounter="https://civilai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body></html>

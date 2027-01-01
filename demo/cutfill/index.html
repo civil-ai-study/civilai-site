@@ -47,7 +47,7 @@ table{border-collapse:collapse;width:100%;margin:4px 0;font-family:"Yu Gothic UI
 #nt{font-size:13px;line-height:1.55}
 #sheet{font-size:15px;margin:0 auto;padding:18px 12px}#sheet h2{font-size:19px;letter-spacing:0}#sheet h3{font-size:16px}#sheet .n,#sheet li{font-size:13.5px}#sheet table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:13px}#sheet th,#sheet td{white-space:nowrap;padding:5px 7px}#sheet td.l{white-space:normal;min-width:9em}#sheet input,#sheet select{font-size:16px;min-height:40px}
 .g{margin:14px auto}.g li small{font-size:14px}}
-</style></head><body>
+</style><link rel="stylesheet" href="../map_layout.css?v=43a99229"></head><body>
 <div id="left">
   <nav id="back"><a href="../../index.html">← civilAI トップ</a><a href="../../3d.html">3D・4Dを触る</a></nav><div id="bar"><b>残土ゼロの計画高</b><span id="demBadge" hidden></span><form id="sf" role="search"><input id="sq" type="search" placeholder="地名・住所で移動" autocomplete="off"><button>検索</button><div id="sl" hidden></div></form></div>
   <div id="map"><canvas id="cv"></canvas><div id="msg"></div><div id="zm"><button aria-label="拡大">＋</button><button aria-label="縮小">－</button></div>
@@ -352,5 +352,5 @@ const plan=p=>{const g=p.z-r.ts;let dz=r.H-g;if(r.slp>0){const m=p.edgeM/r.slp;i
 return[{name:'条件と集計',head:['項目','値','単位'],rows:[['敷地面積',_n(r.totalA,1),'m2'],['周長',_n(__tools.lenOf(r.polyW,true),1),'m'],['現況の平均標高',_n(cells.reduce((s,p)=>s+p.z,0)/cells.length),'m'],['現況の最低標高',_n(cached.minZ),'m'],['現況の最高標高',_n(cached.maxZ),'m'],['平均傾斜',_n(r.avgDeg,1),'度'],['計画地盤高',_n(r.H),'m'],['残土ゼロ計画高',_n(r.Hstar),'m'],['地山切土量',_n(r.cutG,1),'m3'],['流用可能切土量',_n(r.usableCut,1),'m3'],['締固め盛土量',_n(r.fillG,1),'m3'],['過不足',_n(r.bal,1),'m3'],['切土面積',_n(r.cutA,1),'m2'],['盛土面積',_n(r.fillA,1),'m2'],['ほぐし土量',_n(r.haul,1),'m3'],['C',r.C,''],['L',r.L,''],['表土剥ぎ',r.ts,'m'],['不適土',+$('unfit').value||0,'%'],['のり勾配（1:n）',r.slp,''],['格子の間隔',_n(r.cell,3),'m'],['標高データ',r.demLabel,'']]},
 {name:'敷地の頂点',head:['点','緯度','経度'],rows:r.polyW.map((p,i)=>[i+1,..._ll(p)])},
 {name:'代表断面の現況高と計画高',head:['距離_m','現況高_m','計画高_m'],rows:r.secPts.map(p=>[_n(p.s),_n(p.g),_n(p.plan)])},
-{name:'格子ごとの標高',head:['東西_m','南北_m','現況高_m','計画高_m','切盛高_m','敷地の端からの距離_m','傾斜_度','緯度','経度'],n:cells.length,rows:()=>cells.map(p=>{const[q,dz]=plan(p);return[_n(p.x*D.cell),_n(p.y*D.cell),_n(p.z),_n(q),_n(dz),_n(p.edgeM,1),_n(p.deg,1),..._ll(w(p.x,p.y))]})}]};</script><script src="../gsi8_tools.js?v=30bf3aef"></script><script data-goatcounter="https://civilai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+{name:'格子ごとの標高',head:['東西_m','南北_m','現況高_m','計画高_m','切盛高_m','敷地の端からの距離_m','傾斜_度','緯度','経度'],n:cells.length,rows:()=>cells.map(p=>{const[q,dz]=plan(p);return[_n(p.x*D.cell),_n(p.y*D.cell),_n(p.z),_n(q),_n(dz),_n(p.edgeM,1),_n(p.deg,1),..._ll(w(p.x,p.y))]})}]};</script><script src="../gsi8_tools.js?v=30bf3aef"></script><script src="../map_layout.js?v=92193a60"></script><script data-goatcounter="https://civilai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body></html>

@@ -1,0 +1,54 @@
+/* 地図を使うデモ12ページ共通の配置（2027-01-01 オーナー指示「地形図が一番メイン。できるだけ広く」）。
+   1画面目＝上の1行（題・検索・使い方の切り替え）＋地図＋下の細い帯（凡例・条件・結果）。計算書はその下。並べ替えは map_layout.js */
+@media screen{
+html body{display:block;height:auto;overflow:auto;padding-bottom:0}
+html body #left{display:flex;flex-direction:column;height:calc(100vh - 30px);min-height:520px}
+html body #map{flex:1 1 auto;height:auto;min-height:300px}
+html body #right{overflow:visible}
+html body #sheet{margin:16px auto;max-width:100%;min-height:0}
+html body .g{margin-top:10px}
+#top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:6px 12px}
+#top #back,#top #bar,#top #mt{padding:0}#top #back{white-space:nowrap}#top #bar{flex:1 1 380px;flex-wrap:nowrap;gap:10px;min-width:0}#top #bar b{font-size:16px;white-space:nowrap}
+html body #top #sf{min-width:160px;max-width:320px}html body #bar #sq{padding:6px 10px;min-height:34px}
+#top #mt{flex-wrap:nowrap}#top #mt button{min-height:34px;padding:4px 10px;white-space:nowrap}
+#fbtn{display:none}
+html body #left #lg{position:static;display:flex;flex-wrap:nowrap;gap:0 14px;overflow-x:auto;white-space:nowrap;border-radius:0;box-shadow:none;background:#dfe6ec;color:#17324d;font-size:12px;line-height:1.4;padding:4px 12px;max-width:none}
+html body #left #lg>*{flex:none;display:block;margin:0;padding:0;background:none}html body #left #lg>*>i~i{margin-left:14px}#left #lg br{display:none}html body #left #lg[hidden],html body #left #lg>[hidden]{display:none}
+html body #cond,html body #cond2,html body #threshBar{gap:4px 12px;padding:5px 12px 0;font-size:13px}
+html body #hctrl{padding:4px 12px 0}
+html body #bd{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;padding:5px 12px 0;font-size:13px}html body.done #bd .bz{align-items:center;margin:0}html body #bd .bz>span{flex:none}html body #bd label{flex-direction:row;align-items:center;gap:4px}
+html body #ans{display:flex;flex-wrap:nowrap;gap:6px;padding:6px 12px 8px}
+html body #ans>div{flex:1 1 0;min-width:0;padding:3px 10px;font-size:12px;line-height:1.35}html body #ans>div:not(.box) b{font-size:19px;line-height:1.2}
+html body #ans .box br:first-of-type{display:none}html body #ans .box b:first-child{margin-right:8px}
+html body #ans span.b{display:flex;gap:5px;flex:none;align-items:stretch}#ans #toSheet{display:none;align-items:center;font:700 13px "Yu Gothic UI","Meiryo",sans-serif;border-radius:6px;background:#ffc400;color:#17324d;text-decoration:none;padding:0 12px;white-space:nowrap}body.done #ans #toSheet{display:flex}
+html body #msg a{display:inline;white-space:nowrap}
+html body:not(.done) #ex2{display:block;position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:3;border:3px solid #fff;border-radius:12px;background:#d2241a;color:#fff;font:700 17px "Yu Gothic UI","Meiryo",sans-serif;padding:10px 22px;min-height:48px;white-space:nowrap;box-shadow:0 3px 14px #0006;cursor:pointer}
+html body.done #ex2{display:none}
+#foot{background:#17324d;color:#fff;padding:10px 0 18px}#foot>*{max-width:720px;margin-left:auto!important;margin-right:auto!important}
+html body #foot #nt{padding:4px 14px 8px;font-size:13px;line-height:1.55}
+html body #more{display:none;width:680px;max-width:100%;margin:14px auto 0;padding:10px 18px;background:#17324d;color:#fff;border-radius:8px}html body.done #more{display:block}
+html body #more .go{position:static;padding:0;box-shadow:none;background:none}
+}
+@media screen and (max-width:1000px){html body #ans{flex-wrap:wrap}html body #ans>div{flex:1 1 30%}html body #ans span.b{flex:1 1 100%;justify-content:flex-end}#ans #toSheet,html body #ans button{min-height:40px}}
+@media screen and (max-width:700px){
+html body #left{height:auto;min-height:0}
+/* 下に帯を残す＝地図の外に指を置いて、画面を下へ送れる */
+html body #map{flex:none;height:calc(100vh - 196px);height:calc(100svh - 196px);min-height:330px}
+html body:not(:has(#mt)) #map{height:calc(100vh - 150px);height:calc(100svh - 150px)}
+#top{flex-wrap:wrap;gap:0 8px;padding:0 10px}
+#top #back{font-size:0}#top #back a{display:none}#top #back a:first-child{display:flex;align-items:center;justify-content:center;width:36px;height:46px;margin:0;font-size:0;text-decoration:none}#top #back a:first-child:before{content:"←";font-size:22px;font-weight:700;color:#fff}
+#top #bar{display:contents}#top #bar b{flex:1 1 0;min-width:0;font-size:16px;overflow:hidden;text-overflow:ellipsis}
+#fbtn{display:block;min-height:38px;padding:0 14px;border:0;border-radius:8px;background:#2f9e6e;color:#fff;font:700 15px "Yu Gothic UI","Meiryo",sans-serif}
+html body #top #sf{display:none;order:5;flex:1 1 100%;min-width:100%;max-width:none;margin-bottom:6px}html body #top.find #sf{display:flex}
+#top #mt{order:6;flex:1 1 100%;min-width:0;overflow-x:auto;gap:6px;padding-bottom:6px;scrollbar-width:none}#top #mt button{flex:none;min-height:40px;font-size:14px;padding:4px 11px}
+html body #msg,html body #msg.ok,html body #msg.ng{font-size:15px;max-width:calc(100% - 76px);padding:6px 12px}
+html body #left #lg{font-size:13px;padding:6px 12px;scrollbar-width:none}
+html body #cond,html body #cond2,html body #threshBar{gap:8px 12px;padding:8px 12px 0;font-size:14px}
+html body #ans>div{flex:1 1 40%;font-size:13px}html body #ans .box{flex:1 1 100%}
+html body #ans span.b>*{flex:1;min-height:46px;justify-content:center}
+/* 下に固定する2つのボタンは、地図が画面の外に出てから */
+html body.past #more .go{position:fixed;z-index:7;left:0;right:0;bottom:0;margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#17324d;box-shadow:0 -3px 12px #0005}
+html body.past{padding-bottom:84px}
+}
+
+@media print{html body #foot,html body #more{display:none!important}}

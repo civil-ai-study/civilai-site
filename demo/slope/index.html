@@ -46,7 +46,7 @@ table{border-collapse:collapse;width:100%;margin:4px 0;font-family:"Yu Gothic UI
 #nt{font-size:13px;line-height:1.55}
 #sheet{font-size:15px;margin:0 auto;padding:18px 12px}#sheet h2{font-size:19px;letter-spacing:0}#sheet h3{font-size:16px}#sheet .n,#sheet li{font-size:13.5px}#sheet table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:13px}#sheet th,#sheet td{white-space:nowrap;padding:5px 7px}#sheet td.l{white-space:normal;min-width:9em}#sheet input,#sheet select{font-size:16px;min-height:40px}
 .g{margin:14px auto}.g li small{font-size:14px}}
-</style></head><body>
+</style><link rel="stylesheet" href="../map_layout.css?v=43a99229"></head><body>
 <div id="left">
   <nav id="back"><a href="../../index.html">← civilAI トップ</a><a href="../../3d.html">3D・4Dを触る</a></nav><div id="bar"><b>急傾斜地 30°以上の面積</b><span id="demBadge" hidden></span><form id="sf" role="search"><input id="sq" type="search" placeholder="地名・山名で移動" autocomplete="off"><button>検索</button><div id="sl" hidden></div></form></div>
   <div id="map"><canvas id="cv"></canvas><div id="msg"></div><div id="zm"><button aria-label="拡大">＋</button><button aria-label="縮小">－</button></div><div id="lg"></div><div id="src">出典：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>・<a href="https://disaportal.gsi.go.jp/" target="_blank" rel="noopener">ハザードマップポータル</a></div></div>
@@ -441,5 +441,5 @@ window.__cap=async(latLonPoly)=>{
 return[{name:'傾斜区分ごとの面積',head:['傾斜区分','水平投影面積_m2','割合_%','斜面実面積_m2'],rows:[...r.bins.map(b=>[b.label,_n(b.proj,1),_n(b.pct),_n(b.surf,1)]),['30度以上の合計',_n(r.area30P,1),_n(r.pct30),_n(r.area30S,1)],['範囲の合計',_n(r.totalProj,1),100,_n(r.totalSurf,1)]]},
 {name:'範囲の頂点',head:['点','緯度','経度'],rows:r.polyW.map((p,i)=>[i+1,..._ll(p)])},
 {name:'測線ごとの判定',head:['測線','30度5m判定','斜面高_m','平均傾斜_度','最大傾斜_度','水平長_m','下端2H_m'],rows:r.lines.map(l=>['No.'+l.no,l.hit?'該当':'非該当',l.hit?_n(l.H):'',l.hit?_n(l.deg):'',l.hit?_n(l.maxDeg):'',_n(l.prof[l.prof.length-1].s),l.hit?_n(l.zoneLow):''])},
-{name:'全測線の横断（距離と標高）',head:['測線','距離_m','標高_m','緯度','経度'],n:r.lines.reduce((s,l)=>s+l.prof.length,0),rows:()=>r.lines.flatMap(l=>l.prof.map(p=>['No.'+l.no,_n(p.s),_n(p.z),..._ll([(D.x0+p.gx)/Sc,(D.y0+p.gy)/Sc])]))}]};</script><script src="../gsi8_tools.js?v=30bf3aef"></script><script data-goatcounter="https://civilai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+{name:'全測線の横断（距離と標高）',head:['測線','距離_m','標高_m','緯度','経度'],n:r.lines.reduce((s,l)=>s+l.prof.length,0),rows:()=>r.lines.flatMap(l=>l.prof.map(p=>['No.'+l.no,_n(p.s),_n(p.z),..._ll([(D.x0+p.gx)/Sc,(D.y0+p.gy)/Sc])]))}]};</script><script src="../gsi8_tools.js?v=30bf3aef"></script><script src="../map_layout.js?v=92193a60"></script><script data-goatcounter="https://civilai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body></html>

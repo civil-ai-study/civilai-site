@@ -32,10 +32,14 @@ table{border-collapse:collapse;width:100%;margin:4px 0;font-family:"Yu Gothic UI
 #back{padding:8px 14px 0}#back a{color:#cfe0ee;font-size:13px;margin-right:12px}
 #more{padding:6px 14px 10px;color:#fff;font-size:13px}#more .go{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}#more .go a{display:flex;flex-direction:column;justify-content:center;text-align:center;min-height:54px;padding:6px 8px;border:2px solid #ffc400;border-radius:8px;font-size:16px;font-weight:700;line-height:1.3;text-decoration:none;background:#ffc400;color:#17324d}#more .go a.k{background:#fff;border-color:#fff}#more .go small{font-size:12px;font-weight:400}
 #ex2{display:none}
+#left #lg{position:static;display:flex;flex-wrap:wrap;gap:0 14px;border-radius:0;padding:5px 12px}
+#plans{display:flex;flex-wrap:wrap;gap:6px 14px;width:100%}.pl{display:flex;align-items:center;gap:5px}.pl .st{color:#ffe08a;font-weight:700;min-width:58px}#plans [aria-pressed=true]{background:#ffc400}#sgst{font-weight:700}
+#msg .nx{display:block;margin-top:5px}#msg .nx button{pointer-events:auto;margin:0 0 0 6px;border:2px solid #17324d;border-radius:7px;background:#fff;color:#17324d;font:700 15px inherit;padding:5px 14px;cursor:pointer}#msg.ok .nx button{background:#ffc400}
 @media print{#back,#more{display:none}}
 @media screen and (max-width:1180px){body:not(.done) #ex2{display:block;position:absolute;left:50%;bottom:30px;transform:translateX(-50%);z-index:3;border:3px solid #fff;border-radius:12px;background:#d2241a;color:#fff;font:700 18px "Yu Gothic UI","Meiryo",sans-serif;padding:12px 22px;min-height:52px;white-space:nowrap;box-shadow:0 3px 14px #0006}}
 @media screen and (max-width:1180px){#left{min-height:0}#more .go{position:fixed;z-index:7;left:0;right:0;bottom:0;margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#17324d;box-shadow:0 -3px 12px #0005}body{padding-bottom:84px}}
 @media screen and (max-width:700px){
+#plans{display:grid;gap:8px}.pl span{font-size:14px}#msg .nx button{min-height:44px;min-width:58px;margin:2px 6px 0 0;font-size:16px}
 #bar b{font-size:18px}#sf{min-width:100%;max-width:none}#sq{font-size:16px;min-height:44px}#sf>button{min-height:44px;min-width:64px}#sl button{min-height:44px;font-size:15px}
 #zm button{width:44px;height:44px}#map{min-height:340px}#msg,#msg.ok,#msg.ng{font-size:15px;max-width:calc(100% - 84px);left:10px;transform:none;padding:7px 12px}#msg.ok a{display:block;margin:2px 0 0;font-size:16px}
 #lg{position:static;font-size:13px;border-radius:0;box-shadow:none;padding:8px 14px}
@@ -46,18 +50,16 @@ table{border-collapse:collapse;width:100%;margin:4px 0;font-family:"Yu Gothic UI
 #nt{font-size:13px;line-height:1.55}
 #sheet{font-size:15px;margin:0 auto;padding:18px 12px}#sheet h2{font-size:19px;letter-spacing:0}#sheet h3{font-size:16px}#sheet .n,#sheet li{font-size:13.5px}#sheet table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:13px}#sheet th,#sheet td{white-space:nowrap;padding:5px 7px}#sheet td.l{white-space:normal;min-width:9em}#sheet input,#sheet select{font-size:16px;min-height:40px}
 .g{margin:14px auto}.g li small{font-size:14px}}
-</style></head><body>
+</style><link rel="stylesheet" href="../map_layout.css?v=43a99229"></head><body>
 <div id="left">
   <nav id="back"><a href="../../index.html">← civilAI トップ</a><a href="../../3d.html">3D・4Dを触る</a></nav><div id="bar"><b>工事用道路の比較（1〜3案）</b><span id="demBadge" hidden></span><form id="sf" role="search"><input id="sq" type="search" placeholder="地名・山名で移動" autocomplete="off"><button>検索</button><div id="sl" hidden></div></form></div>
   <div id="map"><canvas id="cv"></canvas><div id="msg"></div><div id="zm"><button aria-label="拡大">＋</button><button aria-label="縮小">－</button></div>
     <div id="lg"><div><i style="background:#e66b00"></i>案1</div><div><i style="background:#108c46"></i>案2</div><div><i style="background:#1d64d8"></i>案3</div><div><i style="background:#0b4f9c;border-radius:50%"></i>既存道路（始点）</div><div><i style="background:#ffc400;border-radius:50%"></i>工事箇所（終点）</div><div><i style="background:rgba(220,38,38,.52)"></i>傾斜35°以上（急傾斜区分）</div></div>
     <div id="src">出典：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a></div></div>
   <div id="cond">
-    <button id="edit1" class="act1">案1を編集</button>
-    <button id="edit2">案2を編集</button>
-    <button id="edit3">案3を編集</button>
+    <div id="plans"><div class="pl"><span id="sgst">始点・終点：未設定</span><button id="btnSG" type="button">始点・終点を選び直す</button></div><div class="pl" id="pl1"><button id="edit1" type="button">案1</button><span>経由点</span><button type="button" data-k="1" data-n="1">1点</button><button type="button" data-k="1" data-n="2">2点</button><button type="button" data-k="1" data-n="3">3点</button><span class="st" id="st1"></span></div><div class="pl" id="pl2"><button id="edit2" type="button">案2</button><span>経由点</span><button type="button" data-k="2" data-n="1">1点</button><button type="button" data-k="2" data-n="2">2点</button><button type="button" data-k="2" data-n="3">3点</button><span class="st" id="st2"></span></div><div class="pl" id="pl3"><button id="edit3" type="button">案3</button><span>経由点</span><button type="button" data-k="3" data-n="1">1点</button><button type="button" data-k="3" data-n="2">2点</button><button type="button" data-k="3" data-n="3">3点</button><span class="st" id="st3"></span></div></div>
     <button id="btnUndo">1点戻す</button>
-    <button id="btnClear">選択案クリア</button>
+    <button id="btnClear">選択中の案を消去</button>
     <button id="btnEx" class="run">見本3案を計算</button>
     <label>幅員 <input id="roadW" type="number" step="0.5" min="2.5" max="8.0" value="4.0">m</label>
     <label>切1:<input id="mCut" type="number" step="0.1" min="0.5" max="2.0" value="1.0"></label>
@@ -73,7 +75,7 @@ table{border-collapse:collapse;width:100%;margin:4px 0;font-family:"Yu Gothic UI
     <div class="box r3" id="box3"><b>案3</b><br>延長 －m ／ 勾配 －%<br>土量 －m³ ／ 35° －%</div>
     <span class="b"><button id="csv" disabled>CSV出力</button><button id="pdf" disabled>PDF・印刷</button></span>
   </div>
-  <p id="nt">工事用道路の3案の机上試算です（既定：区間縦断・経由点追従＝経由点地盤高を通る折れ線計画、縦断曲線VCL・曲線半径R・大掘削の安定検討は実施設計で確認）。横断積分は片側25mで打ち切るため、打切り測点がある場合は実数量より小さめに算出されます。傾斜35°は、森林作業道の作設箇所の目安（林野庁の指針。原則35°未満）を参考に色分けしたものです。林地開発許可（道路：幅員3m超かつ1ha超）は関係機関および現地踏査で確定。経由点はドラッグ移動で再計算できます。</p>
+  <p id="nt">工事用道路の3案の机上試算です（既定：区間縦断・経由点追従＝経由点地盤高を通る折れ線計画、縦断曲線VCL・曲線半径R・大掘削の安定検討は実施設計で確認）。横断積分は片側25mで打ち切るため、打切り測点がある場合は実数量より小さめに算出されます。傾斜35°は、森林作業道の作設箇所の目安（林野庁の指針。原則35°未満）を参考に色分けしたものです。林地開発許可（道路：幅員3m超かつ1ha超）は関係機関および現地踏査で確定。始点と終点は3案で共通（固定）、経由点はドラッグ移動で再計算できます。</p>
 <aside id="more"><b>この画面は、生成AIに依頼して作成しました</b><div class="go"><a href="../../3d.html#keisan" data-goatcounter-click="demo-road-to-list">ほかの計算のデモ<small>一覧を見る</small></a><a href="../../kenshu.html" data-goatcounter-click="demo-road-to-kenshu" class="k">AI講習の相談<small>30分・無料・オンライン</small></a></div></aside>
 </div>
 <div id="right"><main id="sheet"></main></div>
@@ -95,6 +97,39 @@ const EX_R3=[[35.062478,139.019247],[35.062083,139.018507],[35.061877,139.018484
 
 const V={z:17,c:toW(35.0620,139.0181)},cache=new Map();
 let active=1,pts={1:[],2:[],3:[]},D=null,RES=null,busy=false;
+let auto=0,S0=null,G0=null,via={1:[],2:[],3:[]},need={1:0,2:0,3:0};
+const K3=[1,2,3],full=k=>!!(S0&&G0&&need[k]&&via[k].length===need[k]);
+const cntBtns=k=>[1,2,3].map(n=>`<button type="button" data-k="${k}" data-n="${n}">${n}点</button>`).join('');
+const UNDO='<span class="nx"><button type="button" data-undo="1">1点戻す</button></span>';
+function sync(){
+  K3.forEach(k=>{pts[k]=full(k)?[S0,...via[k],G0]:[];
+    $('edit'+k).className=k===active&&S0&&G0?'act'+k:'';$('st'+k).textContent=need[k]?(full(k)?'指定済み':`${via[k].length}／${need[k]}点`):'';
+    document.querySelectorAll(`#pl${k} [data-n]`).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===need[k]))});
+  $('btnEx').hidden=!!S0;   // 見本は、自分の点を上書きしないよう、始点を決める前だけ
+  $('sgst').textContent=S0&&G0?'始点・終点：固定済み（3案で共通）':S0?'始点：設定済み／終点：未設定':'始点・終点：未設定';
+}
+function ask(){
+  if(!S0)return say('始点をクリック（既存道路）<small>始点と終点は3案で共通です</small>');
+  if(!G0)return say('終点をクリック（工事箇所）<small>始点と終点は3案で共通です</small>'+UNDO);
+  const k=active,done=K3.filter(full).map(i=>'案'+i).join('・');
+  if(!need[k])return say(`${NAME[k]}：経由点の数を選択<span class="nx">${cntBtns(k)}</span>`);
+  if(!full(k))return say(`${NAME[k]}：経由点 ${via[k].length+1}／${need[k]} をクリック<small>始点の側から順に指定${done?`（${done}は計算済み）`:''}</small>${via[k].length?UNDO:''}`);
+  say(`${NAME[k]}は指定済みです<small>経由点はドラッグで移動できます</small>`);
+}
+const entering=()=>need[active]>0&&!full(active);
+const nextAsk=()=>{const k=full(active)?K3.find(i=>!full(i)):active;return k?`<span class="nx">${NAME[k]}の経由点の数を選択<br>${cntBtns(k)}</span>`:''};
+function change(){sync();upd();if(!busy&&(entering()||!K3.some(full)))ask()}
+function pick(k,n){
+  if(busy)return;active=k;auto=0;
+  if(need[k]===n&&full(k)){sync();ask();return}
+  need[k]=n;via[k]=via[k].slice(0,n);   // 増やすときは今の点を残し、減らすときは余りだけ外す
+  change();
+}
+function setPlans(a){
+  S0=toW(...a[0][0]);G0=toW(...a[0][a[0].length-1]);
+  K3.forEach((k,i)=>{via[k]=a[i].slice(1,-1).map(q=>toW(...q));need[k]=via[k].length});active=1;sync();
+}
+
 window.__RES=()=>RES;
 const cv=$('cv'),cx=cv.getContext('2d');
 
@@ -109,9 +144,9 @@ function drawRouteLine(g,X,Y,arr,col,dpr,widthPx,dash){
   g.lineWidth=(widthPx+3.2)*dpr;g.strokeStyle='#fff';g.stroke();
   g.lineWidth=widthPx*dpr;g.strokeStyle=col;if(dash)g.setLineDash(dash.map(v=>v*dpr));g.stroke();g.setLineDash([]);
   arr.forEach((p,i)=>{
-    const isEnd=(i===0||i===arr.length-1);
+    const isEnd=(i===0||(i===arr.length-1&&!arr.part));
     g.beginPath();g.arc(X(p),Y(p),(isEnd?6.8:4.4)*dpr,0,Math.PI*2);
-    g.fillStyle=i===0?'#0b4f9c':i===arr.length-1?'#ffc400':col;g.fill();
+    g.fillStyle=i===0?'#0b4f9c':isEnd?'#ffc400':col;g.fill();
     g.lineWidth=2*dpr;g.strokeStyle=isEnd?'#17324d':'#fff';g.stroke();
   });
   g.restore();
@@ -142,19 +177,20 @@ function paint(g,w,h,v,dpr,kind,res,interactive){
     }
     g.restore();
   }
-  const pk=k=>res&&res['r'+k]&&!interactive?res['r'+k].ptsW:(interactive||has(k)?pts[k]:[]),w1=pk(1),w2=pk(2),w3=pk(3);
+  const pk=k=>res&&res['r'+k]&&!interactive?res['r'+k].ptsW:(full(k)?pts[k]:interactive&&S0&&via[k].length?Object.assign([S0,...via[k]],{part:1}):[]),w1=pk(1),w2=pk(2),w3=pk(3);
   // 描画順：案3（青）→ 案2（緑）→ 案1（橙）の順で3案すべて鮮明に分離視認
   drawRouteLine(g,X,Y,w3,COL[3],dpr,4.6,null);
   drawRouteLine(g,X,Y,w2,COL[2],dpr,4.8,null);
   drawRouteLine(g,X,Y,w1,COL[1],dpr,4.6,null);
   // 既存道路（始点）・工事箇所（終点）バッジ（非インタラクティブ＝帳票平面図では50mスケール・方位Nと完全分離）
-  const ref=(w2&&w2.length)?w2:((w1&&w1.length)?w1:w3);
+  const ref=interactive?[S0,G0].filter(Boolean):(w2&&w2.length)?w2:((w1&&w1.length)?w1:w3);
+  if(interactive)ref.forEach((p,i)=>{g.beginPath();g.arc(X(p),Y(p),7.5*dpr,0,Math.PI*2);g.fillStyle=i?'#ffc400':'#0b4f9c';g.fill();g.lineWidth=2.2*dpr;g.strokeStyle=i?'#17324d':'#fff';g.stroke()});
   if(ref&&ref.length){
     const sLbl='既存道(始点)',eLbl='工事箇所(終点)';
     g.font=`700 ${12*dpr}px "Yu Gothic UI",sans-serif`;g.textAlign='center';g.textBaseline='middle';
     const sx=X(ref[0]),sy=Y(ref[0]),sw=g.measureText(sLbl).width+14*dpr,sh=22*dpr;
     const sbx=interactive?sx:Math.min(w-sw/2-16*dpr,sx+sw*0.28);
-    const sby=interactive?(sy+23*dpr):Math.min(h-28*dpr,sy+34*dpr);
+    const dn1=ref.length<2||Y(ref[1])<sy?1:-1,sby=interactive?(sy+dn1*23*dpr):Math.min(h-28*dpr,sy+34*dpr);
     if(!interactive){g.beginPath();g.moveTo(sx+2*dpr,sy+9*dpr);g.lineTo(sbx-sw*0.08,sby-sh/2);g.strokeStyle='#17324d';g.lineWidth=1.6*dpr;g.stroke()}
     g.fillStyle='#0b4f9c';g.fillRect(sbx-sw/2,sby-sh/2,sw,sh);
     g.strokeStyle='#fff';g.lineWidth=1.8*dpr;g.strokeRect(sbx-sw/2,sby-sh/2,sw,sh);
@@ -162,7 +198,7 @@ function paint(g,w,h,v,dpr,kind,res,interactive){
     if(ref.length>=2){
       const ex=X(ref[ref.length-1]),ey=Y(ref[ref.length-1]),ew=g.measureText(eLbl).width+14*dpr,eh=22*dpr;
       const ebx=interactive?Math.min(w-ew/2-6*dpr,ex):Math.max(ew/2+18*dpr,ex-8*dpr);
-      const eby=interactive?(ey-23*dpr):(ey-36*dpr);
+      const eby=interactive?(ey-dn1*23*dpr):(ey-36*dpr);
       if(!interactive){g.beginPath();g.moveTo(ex,ey-8*dpr);g.lineTo(ebx,eby+eh/2);g.strokeStyle='#17324d';g.lineWidth=1.6*dpr;g.stroke()}
       g.fillStyle='#ffc400';g.fillRect(ebx-ew/2,eby-eh/2,ew,eh);
       g.strokeStyle='#17324d';g.lineWidth=1.8*dpr;g.strokeRect(ebx-ew/2,eby-eh/2,ew,eh);
@@ -200,7 +236,7 @@ function hitVertex(e){
   const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
   const order=[active,2,1,3].filter((v,i,a)=>a.indexOf(v)===i);
   for(const k of order){
-    const arr=pts[k];
+    const arr=via[k];
     for(let i=0;i<arr.length;i++){
       const [sx,sy]=toScr(arr[i]);
       if(Math.hypot(mx-sx,my-sy)<=12)return{k,i};
@@ -222,7 +258,7 @@ cv.onpointermove=e=>{
   if(!mp.has(e.pointerId))return;mp.set(e.pointerId,e);
   if(dn.m===3&&dragHit){
     if(!dn.mv&&Math.hypot(e.clientX-dn.x,e.clientY-dn.y)<=(e.pointerType==='mouse'?5:10))return;dn.mv=1;
-    const w=at(e);pts[dragHit.k][dragHit.i]=w;
+    const w=at(e);via[dragHit.k][dragHit.i]=w;sync();
     if(covers())recompute(false);else req();
     return;
   }
@@ -233,15 +269,27 @@ cv.onpointermove=e=>{
 };
 cv.onpointerup=e=>{
   mp.delete(e.pointerId);const d=dn;if(mp.size)return;dn=null;
-  if(dragHit&&!d.mv){const h=dragHit;dragHit=null;cv.style.cursor='crosshair';if(h.k===active||busy)return;addPt([...pts[h.k][h.i]]);return}
+  if(dragHit&&!d.mv){const h=dragHit;dragHit=null;cv.style.cursor='crosshair';if(h.k===active||busy)return;addPt([...via[h.k][h.i]]);return}
   if(dragHit){dragHit=null;cv.style.cursor='crosshair';upd();return}
   if(!d||d.m||busy)return;
   addPt(at(e));
 };
 function addPt(w){
-  pts[active].push(w);
-  if(has(active))upd();
-  else{say(`${NAME[active]}：始点を設定。続けて次の点をクリック`);req()}
+  const far=p=>{const a=toScr(p),b=toScr(w);return Math.hypot(a[0]-b[0],a[1]-b[1])>8};
+  if(!S0)S0=w;
+  else if(!G0){
+    if(!far(S0))return;G0=w;auto=0;
+    // 始点・終点の選び直し：近くなら経由点を残して計算し直す。別の場所なら経由点も選び直す
+    const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),L=d(S0,G0);
+    if(K3.some(k=>via[k].some(p=>Math.min(d(p,S0),d(p,G0))>2*L)))K3.forEach(k=>{via[k]=[];need[k]=0});
+    change();return}
+  else{
+    const k=active;if(!need[k]||full(k)){ask();return}
+    if(!far(via[k][via[k].length-1]||S0)||!far(G0))return;
+    via[k].push(w);auto=0;
+    if(full(k)){auto=k;active=K3.find(i=>i>k&&!full(i))||K3.find(i=>!full(i))||k;change();return}
+  }
+  sync();ask();req();
 }
 cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1:-1,at(e))};
 $('zm').children[0].onclick=()=>zoom(1);$('zm').children[1].onclick=()=>zoom(-1);
@@ -249,19 +297,23 @@ $('base').onchange=()=>req();$('show35').onchange=()=>{req();if(RES)renderSheet(
 ['roadW','mCut','mFill','gWarn','pMode'].forEach(id=>$(id).onchange=()=>{if(RES&&!busy)upd()});
 
 function setActive(k){
-  active=k;
-  [1,2,3].forEach(i=>{$('edit'+i).className=i===k?('act'+i):''});
-  say(`${NAME[k]} のルート点をクリックで追加（既存点はドラッグ移動）`);
+  if(busy)return;active=k;auto=0;sync();ask();
 }
 $('edit1').onclick=()=>setActive(1);
 $('edit2').onclick=()=>setActive(2);
 $('edit3').onclick=()=>setActive(3);
-$('btnUndo').onclick=()=>{if(busy)return;pts[active].pop();upd()};
-$('btnClear').onclick=()=>{if(busy)return;pts[active]=[];upd();say(`${NAME[active]}をクリアしました`)};
+addEventListener('click',e=>{const b=e.target.closest('[data-n],[data-undo],[id^=edit]');if(!b)return;if(b.dataset.undo)$('btnUndo').click();else if(b.dataset.n)pick(+b.dataset.k,+b.dataset.n);if($('map').getBoundingClientRect().top<-20)$('map').scrollIntoView({block:'start'})});
+$('btnSG').onclick=()=>{if(busy)return;S0=G0=null;auto=0;change()};
+$('btnUndo').onclick=()=>{
+  if(busy)return;const k=via[active].length?active:auto;auto=0;   // 選択中の案か、いま打ち終えた案だけを戻す
+  if(k){active=k;via[k].pop()}
+  else if(G0&&K3.some(i=>via[i].length))return say(`${NAME[active]}に、戻す点はありません`);
+  else if(G0)G0=null;else S0=null;
+  change();
+};
+$('btnClear').onclick=()=>{if(busy)return;via[active]=[];need[active]=0;change();if(K3.some(full))ask()};
 $('btnEx').onclick=()=>{
-  pts[1]=EX_R1.map(([la,lo])=>toW(la,lo));
-  pts[2]=EX_R2.map(([la,lo])=>toW(la,lo));
-  pts[3]=EX_R3.map(([la,lo])=>toW(la,lo));
+  if(busy)return;setPlans([EX_R1,EX_R2,EX_R3]);
   V.c=toW(35.0620,139.0181);V.z=17;runAll();
 };
 function say(h,c=''){$('msg').innerHTML=h;$('msg').className=c}
@@ -434,7 +486,7 @@ function recompute(full=true){
   $('csv').disabled=$('pdf').disabled=false;
   const bd=$('demBadge');bd.hidden=false;bd.textContent=D.layer==='dem1a_png'?'DEM1A (1m)':D.layer==='dem5a_png'?'DEM5A (5m)':'DEM10B (10m)';bd.className=D.isWarn?'warn':'';
   const b=bestOf(RES);
-  say(`案${b.k}は延長 ${r1(b.r.L)}m・最大 ${r1(b.r.maxG)}%・土量 ${f(b.r.vol)}m³${b.diff}<a href="#sheet">計算書 ↓</a>`,'ok');
+  say(`${RES.list.length>1?'土量が最小：':''}案${b.k} 延長 ${r1(b.r.L)}m・最大 ${r1(b.r.maxG)}%・土量 ${f(b.r.vol)}m³${b.diff}<a href="#sheet">計算書 ↓</a>${nextAsk()}`,'ok');if(entering())ask();
   document.body.classList.add('done');req();if(full)renderSheet();
 }
 
@@ -552,7 +604,7 @@ async function renderSheet(){
   const warnTxt=bestR.maxG<=r.gWarn?'以下':'超過';
   $('sheet').innerHTML=`<h2>工事用道路 ${n>1?n+'案の比較':'縦断図と切盛土量'}（概略）</h2>
   <p class="n" style="text-align:right">作成日 ${dt}｜採用データ：${r.demLabel}（有効率 ${r1(r.validRate)}%）｜${modeNm}・幅員 ${r1(r.W)}m・切1:${r1(r.mCut)}・盛1:${r1(r.mFill)}・片側25m打切り</p>
-  <p class="big">${bestLabel}：最大勾配 ${r1(bestR.maxG)}%（警告${r.gWarn}%${warnTxt}）／ 土量 ${f(bestR.vol)} m³${b.diff}</p>
+  <p class="big">${n>1?"土量が最小：":""}${bestLabel}　最大勾配 ${r1(bestR.maxG)}%（警告${r.gWarn}%${warnTxt}）／ 土量 ${f(bestR.vol)} m³${b.diff}</p>
   <h3>1. 総括表（10mピッチ・平均断面法）</h3>
   <table><tr><th>比較案</th><th>延長</th><th>最大勾配</th><th>平均勾配</th><th>切土量</th><th>盛土量</th><th>土量合計</th><th>35°以上横断</th><th>林地目安</th><th>25m打切</th></tr>
   ${L0.map(x=>rowTr(x[0],x[1])).join('')}</table>
@@ -584,15 +636,13 @@ $('csv').onclick=()=>{
 $('pdf').onclick=()=>print();
 
 function guide(){
-  $('sheet').innerHTML=`<div class="g"><h2>工事用道路の縦断図と切盛土量</h2><ol><li>麓の既存道路と山腹を地図に表示<small>地名検索または見本ボタンで移動</small></li><li>始点から終点へ順にクリック<small>1案だけでも計算。比較するときは「案2を編集」で追加</small></li><li>延長・勾配・土量・35°横断を一覧比較<small>図の画像保存・Excelへのコピー・PDFに対応</small></li></ol><button id="ex">見本の3案を計算する</button></div>`;
+  $('sheet').innerHTML=`<div class="g"><h2>工事用道路の縦断図と切盛土量</h2><ol><li>始点（既存道路）と終点（工事箇所）をクリック<small>3案で共通。最初に決めて固定</small></li><li>案ごとに経由点の数（1〜3点）を選び、クリック<small>始点の側から順に指定。1案だけでも計算</small></li><li>延長・勾配・土量・35°横断を一覧比較<small>図の画像保存・Excelへのコピー・PDFに対応</small></li></ol><button id="ex">見本の3案を計算する</button></div>`;
   $('ex').onclick=()=>{$('btnEx').click()};
 }
-guide();say('地図を始点から順にクリック（1案から計算可能）');
+$('map').after($('lg'));guide();sync();ask();
 
 window.__cap=async(r1LatLon,r2LatLon,r3LatLon)=>{
-  pts[1]=r1LatLon.map(([la,lo])=>toW(la,lo));
-  pts[2]=r2LatLon.map(([la,lo])=>toW(la,lo));
-  pts[3]=r3LatLon.map(([la,lo])=>toW(la,lo));
+  setPlans([r1LatLon,r2LatLon,r3LatLon]);
   const all=[...r1LatLon,...r2LatLon,...r3LatLon];
   const cLa=all.reduce((s,p)=>s+p[0],0)/all.length,cLo=all.reduce((s,p)=>s+p[1],0)/all.length;
   V.c=toW(cLa,cLo);V.z=17;D=null;await runAll();
@@ -604,5 +654,5 @@ window.__cap=async(r1LatLon,r2LatLon,r3LatLon)=>{
 return[{name:'条件と集計',head:['案','延長_m','始点標高_m','終点標高_m','最大勾配_%','平均勾配_%','切土量_m3','盛土量_m3','平均改変幅_m','最大改変幅_m','幅員_m','切土勾配（1:n）','盛土勾配（1:n）'],rows:L0.map(([k,r])=>['案'+k,_n(r.L),_n(r.z0),_n(r.z1),_n(r.maxG),_n(r.avgG),_n(r.cut,1),_n(r.fill,1),_n(r.avgSw),_n(r.maxSw),RES.W,RES.mCut,RES.mFill])},
 {name:'経由点',head:['案','点','緯度','経度','区間距離_m','累加距離_m','地盤高_m'],rows:L0.flatMap(([k,r])=>{let s=0;return r.ptsG.map((p,i)=>{const d=i?Math.hypot(p[0]-r.ptsG[i-1][0],p[1]-r.ptsG[i-1][1])*D.cell:0;s+=d;return['案'+k,i+1,..._ll(r.ptsW[i]),_n(d),_n(s),_n(samp(D.E,D.N,p[0],p[1]))]})})},
 {name:'測点ごとの標高と断面積',head:['案','測点','距離_m','地盤高_m','計画高_m','切土面積_m2','盛土面積_m2','改変幅_m','横断傾斜_度','緯度','経度'],rows:L0.flatMap(([k,r])=>r.rows.map(x=>['案'+k,'No.'+x.k,_n(x.s),_n(x.zg),_n(x.zp),_n(x.Ac),_n(x.Af),_n(x.sw,1),_n(x.deg,1),...wp(x.gx,x.gy)]))},
-{name:'横断の地盤高（左右25mまで1m間隔）',head:['案','測点','距離_m','中心からの離れ_m','地盤高_m','計画高_m'],n:L0.reduce((s,x)=>s+x[1].rows.length*51,0),rows:()=>L0.flatMap(([k,r])=>r.rows.flatMap(x=>Array.from({length:51},(_,i)=>{const o=i-25;return['案'+k,'No.'+x.k,_n(x.s),o,_n(samp(D.E,D.N,x.gx+x.nx*o/D.cell,x.gy+x.ny*o/D.cell)),_n(x.zp)]})))}]};</script><script src="../gsi8_tools.js?v=30bf3aef"></script><script data-goatcounter="https://civilai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+{name:'横断の地盤高（左右25mまで1m間隔）',head:['案','測点','距離_m','中心からの離れ_m','地盤高_m','計画高_m'],n:L0.reduce((s,x)=>s+x[1].rows.length*51,0),rows:()=>L0.flatMap(([k,r])=>r.rows.flatMap(x=>Array.from({length:51},(_,i)=>{const o=i-25;return['案'+k,'No.'+x.k,_n(x.s),o,_n(samp(D.E,D.N,x.gx+x.nx*o/D.cell,x.gy+x.ny*o/D.cell)),_n(x.zp)]})))}]};</script><script src="../gsi8_tools.js?v=30bf3aef"></script><script src="../map_layout.js?v=92193a60"></script><script data-goatcounter="https://civilai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body></html>

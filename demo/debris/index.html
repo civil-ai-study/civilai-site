@@ -52,7 +52,7 @@ tr.best td{background:#fef2f2;font-weight:700;color:#7f1d1d}
 #sheet{font-size:15px;margin:0 auto;padding:18px 12px}#sheet h2{font-size:19px;letter-spacing:0}#sheet h3{font-size:16px}#sheet .n,#sheet li{font-size:13.5px}#sheet table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:13px}#sheet th,#sheet td{white-space:nowrap;padding:5px 7px}#sheet td.l{white-space:normal;min-width:9em}#sheet input,#sheet select{font-size:16px;min-height:40px}
 .g{margin:14px auto}.g li small{font-size:14px}}
 @media screen and (max-width:700px){#cond,#cond2,#threshBar,#nt,#more{order:2}}
-</style></head><body>
+</style><link rel="stylesheet" href="../map_layout.css?v=43a99229"></head><body>
 <div id="left">
   <nav id="back"><a href="../../index.html">← civilAI トップ</a><a href="../../3d.html">3D・4Dを触る</a></nav><div id="bar"><b>土石流ピーク流量 Qsp（全支渓を比較）</b><span id="demBadge" hidden></span><form id="sf" role="search"><input id="sq" type="search" placeholder="地名・山名で移動" autocomplete="off"><button>検索</button><div id="sl" hidden></div></form></div>
   <div id="map"><canvas id="cv"></canvas><div id="msg"></div><div id="zm"><button aria-label="拡大">＋</button><button aria-label="縮小">－</button></div>
@@ -866,5 +866,5 @@ window.__cap=async(lat,lon,opt={})=>{
 return[{name:'条件と計算結果',head:['項目','値','単位'],rows:[['流域面積 A',_n(r.A,4),'km2'],['24時間雨量 R24',r.R24,'mm'],['礫の密度 σ',r.sig,'t/m3'],['流体の密度 ρ',r.rho,'t/m3'],['tanφ',r.tanP,''],['C*',r.Cstar,''],['Kv',_n(r.Kv,3),''],['基準点の標高',_n(r.z0),'m'],['上流200m地点の標高',_n(r.z200),'m'],['上流の区間長',_n(r.Ls,1),'m'],['tanθ',_n(r.tanTh,4),''],['θ',_n(r.thetaDeg),'度'],['Cd',_n(r.Cd,4),''],['Kf2',_n(r.Kf2,4),''],['Vdy1',_n(r.Vdy1,1),'m3'],['Vdy2',_n(r.Vdy2,1),'m3'],['Vdqp',_n(r.Vdqp,1),'m3'],['ΣQ',_n(r.SigmaQ,1),'m3'],['Qsp',_n(r.Qsp),'m3/s'],['基準点の緯度',_n(r.lat,7),''],['基準点の経度',_n(r.lon,7),''],['標高データ',r.demLabel,'']]},
 {name:'支渓ごとの延長・標高・勾配',head:['支渓','基準点からの延長_m','支渓だけの延長_m','基準点標高_m','上流端標高_m','平均勾配_度','Lme_m','Bd_m','De_m','Vdy12_m3','Vdy1_m3','Vdqp_m3'],rows:r.routes.map(t=>[t.name,_n(t.L,1),_n(t.brLen,1),_n(t.z0),_n(t.zTop),_n(Math.atan2(t.zTop-t.z0,t.L)*180/Math.PI),_n(t.Lme,1),t.bd,t.de,t.v12,_n(t.Vdy1,1),_n(t.Vdqp,1)])},
 {name:'縦断図の点（距離と標高）',head:['支渓','距離_m','標高_m','緯度','経度'],rows:r.routes.flatMap(t=>t.prof.map((p,i)=>[t.name,_n(p[0]),_n(p[1]),...(t.ptsW[i]?_ll(t.ptsW[i]):['',''])]))},
-{name:'流域界の座標',head:['点','緯度','経度'],rows:r.ring.map((p,i)=>[i+1,..._ll(p)])}]};</script><script src="../gsi8_tools.js?v=30bf3aef"></script><script data-goatcounter="https://civilai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+{name:'流域界の座標',head:['点','緯度','経度'],rows:r.ring.map((p,i)=>[i+1,..._ll(p)])}]};</script><script src="../gsi8_tools.js?v=30bf3aef"></script><script src="../map_layout.js?v=92193a60"></script><script data-goatcounter="https://civilai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body></html>
