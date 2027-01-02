@@ -24,13 +24,24 @@
 #credit { display:none; } #credit.show { display:block; }
 #credit{position:absolute;left:10px;right:10px;bottom:10px;z-index:8;max-width:720px;max-height:70%;overflow:auto;background:#fff;border:1px solid #33414c;border-radius:6px;padding:12px 16px;font-size:13px;line-height:1.7}#credit a{color:#14508c}
 aside{background:#fff;border-left:1px solid #c9d1d7;overflow:auto;padding:12px 14px;font-size:14px;line-height:1.65}aside h2{font:700 18px/1.4 "Shippori Mincho","Yu Mincho",serif;margin:2px 0 8px}aside dl{margin:0 0 8px}aside dt{font-size:12px;color:#5a6873;margin-top:6px}aside dd{margin:0;font-weight:600}aside ol{margin:6px 0 10px;padding-left:20px}#fl{border-top:1px solid #d5dbe0;padding-top:8px}#fl a{display:flex;gap:8px;padding:5px 6px;border-radius:4px;cursor:pointer;font-size:13px;color:inherit;text-decoration:none}#fl a.on{background:#14508c;color:#fff}#fl span{width:10px;height:10px;border-radius:2px;margin-top:6px;flex:none}
-@media(max-width:767px){#back{padding:6px 8px;gap:6px;font-size:12px}#back a{padding:7px 9px}#back .pc{display:none}#cmark{right:6px;bottom:6px;padding:3px 9px 4px}#cmark b{font-size:13px}#cmark span{font-size:11px}#gantt{padding:3px 8px}#gantt canvas{height:84px}#main{grid-template-columns:1fr;grid-template-rows:1fr auto}aside{border:0;border-top:1px solid #c9d1d7;max-height:25dvh;padding:8px 12px;font-size:13px}aside h2{font-size:15px;margin:0 0 2px}aside dl{display:none}aside ol{margin:2px 0}#fl{display:none}button{padding:9px 9px;font-size:13px}#lb div{font-size:11px;padding:1px 5px}#cr{font-size:12px;padding:5px 9px;left:6px;bottom:54px}}
+#mo,#bar,#cr2{display:none}
+/* スマホ：3Dを画面いっぱいに（2027-01-02 オーナー指摘「3Dの画面が小さすぎる」）。3Dの上は再生とメニューだけ。説明は下の作業名を押すと開く */
+@media(max-width:767px),(max-height:500px){#back{padding:3px 8px;gap:5px;font-size:11px}#back a{padding:4px 9px}#back .pc{display:none}#gantt{padding:2px 8px}#gantt canvas{height:84px}
+#main{position:relative;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}#lb div{font-size:11px;padding:1px 5px}
+.bt{left:8px;right:8px;top:8px;max-width:none;justify-content:space-between;align-items:flex-start;pointer-events:none}.bt button{position:relative;height:28px;padding:0 9px;font-size:12px;pointer-events:auto;background:#ffffffd9;border-color:#9aa8b399}.bt button.p,.bt button.on{background:#14508cd9}/* 見た目は小さく、押せる範囲は44px */.bt button:after{content:"";position:absolute;inset:-8px -6px}.bt.open{gap:12px}.bt.open button:after{inset:-6px}
+#mo{display:block}#pv,#nx,.bt #la,.bt #cm,.bt #cb{display:none}.bt.open{flex-direction:column;align-items:flex-end;justify-content:flex-start}.bt.open #pl{display:none}.bt.open #la,.bt.open #cm,.bt.open #cb{display:block}
+#bar{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;background:#fff;border-top:1px solid #c9d1d7;padding-bottom:env(safe-area-inset-bottom);position:relative;z-index:7}#bar button{border:0;border-radius:0;min-height:40px;padding:0;font-size:14px;color:#14508c}#bar #bt{font-size:13px;line-height:1.25;color:#1f2a33;border:solid #d5dbe0;border-width:0 1px}#bt small{display:block;font-size:10px;font-weight:600;color:#14508c;margin-top:1px}
+aside{display:none;position:absolute;left:0;right:0;bottom:calc(41px + env(safe-area-inset-bottom));z-index:6;max-height:50%;border:0;border-top:1px solid #c9d1d7;padding:8px 12px;font-size:13px;box-shadow:0 -3px 12px #0003}aside.open{display:block}aside h2,#fl{display:none}aside dl{margin:0 0 6px}#cr2{display:block;font-size:13px}#cr2:empty{display:none}#cr2 i{display:none}
+#cr{display:none}#cr.cmp:not([hidden]){display:block;left:8px;right:8px;bottom:34px;font-size:13px;padding:6px 10px}
+#cmark{right:6px;bottom:6px;padding:0 6px;border-width:0;border-radius:4px;background:#ffffffb3}#cmark b{font-size:10px}#cmark span{display:none}#cmark.end{padding:4px 10px;background:#fff;border-width:1px}#cmark.end span{display:block;font-size:12px;color:#14508c;font-weight:700}
+#credit{max-height:80%}}
+@media(max-height:500px){#app{grid-template-rows:auto 1fr}#back{position:absolute;z-index:9;right:8px;top:2px;border:0;background:none;display:none}#gantt{padding:0 8px}#bar button{min-height:32px}#bt small{display:none}aside{bottom:33px;max-height:80%}}
 </style></head><body><div id="app">
 <nav id="back" aria-label="サイト内の移動"><a href="../../">← <span class="pc">civilAI </span>トップ</a><a href="../../3d.html">3D・4D<span class="pc">を触る</span></a><a class="pc" href="../sediment/">堰堤の除石の4D</a><a href="../../kenshu.html?ref=4d" data-goatcounter-click="4d-sabo-dam-to-kenshu"><span class="pc">この4Dの作り方を実習する　</span>AI講習</a></nav>
 <div id="gantt"><canvas></canvas></div>
-<div id="main"><div id="v"><div id="lb"></div><div class="bt"><button class="p" id="pl">▶ 着工から再生</button><button id="pv">◀ 前の作業</button><button id="nx">次の作業 ▶</button><button id="la" class="on">名前</button><button id="cm">クレーンの位置を比べる</button><button type="button" id="cb">出典・解説</button></div><div id="cr" hidden></div><a id="cmark" data-goatcounter-click="4d-sabo-dam-to-note" href="https://note.com/civilai/n/n42d846cb9a93" target="_blank" rel="noopener"><b>© civilAI（技術士）</b><span>4Dの作り方（note）</span></a>
+<div id="main"><div id="v"><div id="lb"></div><div class="bt"><button class="p" id="pl">▶ 着工から再生</button><button id="pv">◀ 前の作業</button><button id="nx">次の作業 ▶</button><button id="la" class="on">名前</button><button id="cm">クレーンの位置を比べる</button><button type="button" id="cb">出典・解説</button><button type="button" id="mo" aria-expanded="false">メニュー</button></div><div id="cr" hidden></div><a id="cmark" data-goatcounter-click="4d-sabo-dam-to-note" href="https://note.com/civilai/n/n42d846cb9a93" target="_blank" rel="noopener"><b>© civilAI（技術士）</b><span>4Dの作り方（note）</span></a>
 <div id="credit">架空の現場の概略モデルです。地形・寸法・数量・日数・業者の分担は、説明のために決めた仮定で、元になった図面はありません。作成：civilAI（技術士）。<br>向きを変えるには、3Dを指かマウスの左ボタンで押したまま動かします。<br>4Dの作り方は、<a href="https://note.com/civilai/n/n42d846cb9a93" target="_blank" rel="noopener">noteの記事「4D施工計画の作成」</a>へ。3D・4Dは <a href="../../3d.html#license">CC BY 4.0</a>、3D表示の部品 three.js は MIT ライセンスです。</div></div>
-<aside><h2 id="h"></h2><dl><dt>業者</dt><dd id="w"></dd><dt>施工機械</dt><dd id="m"></dd></dl><ol id="p"></ol><div id="fl"></div><p style="font-size:12px;color:#5a6873">形・寸法・日数は、説明のために決めた仮定です。実在の現場の図面ではありません。</p></aside></div></div>
+<aside><h2 id="h"></h2><dl><dt>業者</dt><dd id="w"></dd><dt>施工機械</dt><dd id="m"></dd></dl><ol id="p"></ol><div id="cr2"></div><div id="fl"></div><p style="font-size:12px;color:#5a6873">形・寸法・日数は、説明のために決めた仮定です。実在の現場の図面ではありません。</p></aside><div id="bar"><button id="b1" aria-label="前の作業">◀</button><button id="bt" aria-expanded="false"></button><button id="b2" aria-label="次の作業">▶</button></div></div></div>
 <script>/* lib/three.min.js */
 /**
  * @license
@@ -2647,11 +2658,11 @@ window.Model={ST,WHO,DAYS,FAB,S,build,cap,V,nat,LFvol:(()=>{let v=0;for(let i=0;
 window.STEPS=[
 {n:'現況（着工前）',k:'pre',d:.3,t:3,c:[6,-47,20],g:[-1,6,6],w:'—',m:'—',p:['谷が一番狭い所に堰堤を造る。両岸は杉と広葉樹の山林','勾配の急な渓流で、巨石が多い。工事の道も平らな場所も無い']},
 {n:'測量・伐採・搬出',k:'log',d:4.2,t:6.3,c:[-4,-33,11],g:[8,-12,3.4],w:'元請・土工',m:'トータルステーション、標尺、チェーンソー、バックホウ 0.45m³級',p:['トータルステーションとプリズムで中心線を出し、標尺で高さを測る。伐採の範囲を決める','掘削と道路に掛かる範囲だけを伐採する（奥の山林は残す）','丸太はワイヤロープを掛け、バックホウで吊って集積する。工事用道路ができてから搬出する']},
-{n:'工事用道路',k:'road',d:13.3,t:6.4,c:[-5,-58,15],g:[13,-40,3],w:'元請・土工',m:'バックホウ 0.45m³級（クレーン仕様）、10tトラック',p:['左岸の下流側から、幅4.0m・勾配8%の道を下ろす','切土を使って道をつくり、できた所から全面に敷鉄板を敷く']},
-{n:'作業ヤードの造成',k:'road',d:17.5,t:6.2,c:[-9,-41,15],g:[7,-15,2.5],w:'元請・土工',m:'バックホウ、10tダンプ、10tトラック（敷鉄板）',p:['堰堤の下流側に、クレーンと車両を置く平場をつくる','ダンプの通り道と旋回場所は、全面に敷鉄板を敷く','渓流の幅は、仮排水管に切り替えるまで残す']},
+{n:'工事用道路',z:1.15,k:'road',d:13.3,t:6.4,c:[-5,-58,15],g:[13,-40,3],w:'元請・土工',m:'バックホウ 0.45m³級（クレーン仕様）、10tトラック',p:['左岸の下流側から、幅4.0m・勾配8%の道を下ろす','切土を使って道をつくり、できた所から全面に敷鉄板を敷く']},
+{n:'作業ヤードの造成',z:1.2,k:'road',d:17.5,t:6.2,c:[-9,-41,15],g:[7,-15,2.5],w:'元請・土工',m:'バックホウ、10tダンプ、10tトラック（敷鉄板）',p:['堰堤の下流側に、クレーンと車両を置く平場をつくる','ダンプの通り道と旋回場所は、全面に敷鉄板を敷く','渓流の幅は、仮排水管に切り替えるまで残す']},
 {n:'仮排水管の敷設',k:'pipe',d:20.2,t:3.6,c:[-15,-16,9],g:[1,1,2],w:'元請・土工',m:'バックホウ（クレーン仕様）、10tトラック',p:['右岸側の渓床の上に、φ800のコルゲート管を置く。上流から下流へ、折れ点のない一直線の下り勾配（約6%）にする','車両が渡る所は、受桁の上に覆工板を敷く。ヤードの先は素掘りの水路で渓流へ戻す']},
 {n:'大型土のうの締切',k:'bag',d:22.85,t:4.2,c:[-11,-8,9],g:[1,11,2.5],w:'元請・土工',m:'バックホウ（クレーン仕様）',p:['上流側に、2列×2段の大型土のうを置く。管と土のうの敷高をそろえる','流れは全部、仮排水管へ入る。水の無くなった渓流部を埋め、ヤードを広げて敷鉄板を敷く']},
-{n:'土石流・出水への備え',k:'bag',d:23.98,t:4.2,c:[6,19,21],g:[-5,-24,2],w:'元請',m:'—',p:['上流のセンサーが反応すると、ヤードのサイレンと回転灯が鳴る','避難路は両岸に1つずつ。右岸は避難階段、左岸は工事用道路','雨量を測り、中止の基準に達したら作業を止めて退避する']},
+{n:'土石流・出水への備え',z:1.15,k:'bag',d:23.98,t:4.2,c:[6,19,21],g:[-5,-24,2],w:'元請',m:'—',p:['上流のセンサーが反応すると、ヤードのサイレンと回転灯が鳴る','避難路は両岸に1つずつ。右岸は避難階段、左岸は工事用道路','雨量を測り、中止の基準に達したら作業を止めて退避する']},
 {n:'左岸の掘削（上の段から）',k:'digL',d:27.2,t:20,c:[-3,-25,13.5],g:[14,0,6],w:'元請・土工',m:'バックホウ 0.45m³級 2台（①はブレーカ付き）、10tダンプ',p:['午前：①が山側を向き、ブレーカで岩盤を上の段から3mずつ掘り下げ、ずりを落とす。下は立入禁止にして②は退避','午後：①を止め、②が集めてダンプに積み込む','掘削勾配1:0.5。岩盤は高さ3mごとの段切り']},
 {n:'左岸の岩盤清掃',k:'digL',d:31.6,t:20,c:[-7,-28,14],g:[13,1,5],w:'元請・土工',m:'人力（高圧水・清掃）',p:['重機を離し、浮石と泥を除いて岩着する面を確かめる。湧水は水中ポンプで、そのまま下流へ流す','床付けは河床から2m下']},
 {n:'右岸の掘削・岩盤清掃',k:'digR',d:35.2,t:20,c:[9,-31,13],g:[-13,0,5.5],w:'元請・土工',m:'バックホウ 0.45m³級 2台（①はブレーカ付き）、10tダンプ',p:['左岸と同じ手順。岩盤はブレーカで掘り、車両の通る所は敷鉄板を敷く','両岸の掘削を、打設の前にまとめて終える']},
@@ -2660,27 +2671,27 @@ window.STEPS=[
 {n:'打継面の処理・脱型の準備',k:'L',d:61.5,t:8.5,c:[-7,-20,15],g:[11,1,7],w:'型枠・コンクリート班',m:'高圧水・清掃（人力）',p:['打継面のレイタンスを除き、清掃する','型枠は地上へ下ろさない。アンカーを付け替え、上のリフトへスライドさせる準備をする']},
 {n:'型枠のスライド（上のリフト）',k:'L',d:63.4,t:7.2,c:[-3,-17,12],g:[10.5,0,7],w:'型枠・コンクリート班、クレーン会社',m:'25tラフテレーンクレーン',p:['足場の付いた型枠を、1枚ずつクレーンで上のリフトへ移す','縦ばたの下側を、打ち終わったリフトのアンカーで固定する','足場と手すりは型枠に付いている。別のブラケット足場は組まない']},
 {n:'バケットで打設（内側のブロック）',z:1.12,k:'L',d:64.5,t:25.6,c:[-15,-29,14],g:[9,-5,7],w:'型枠・コンクリート班、生コン会社、クレーン会社',m:'25tラフテレーンクレーン、1.0m³バケット、生コン車2台',p:['生コン車がバケットへ排出し、クレーンが旋回して吊り込む','下端を打設面から1m以下に下げて放出する','1層50cm以下でバイブレータで締め固める']},
-{n:'バケットで打設（岸側のブロック）',k:'L',d:65.6,t:24.3,c:[2,-20,18],g:[17,1,7],w:'型枠・コンクリート班、生コン会社、クレーン会社',m:'同上',p:['横継目（中心から15m）の岸側を、翌日に打つ','半径16mまでは1.0m³（定格の88%以下）。それより遠い所は0.8m³に減らす']},
+{n:'バケットで打設（岸側のブロック）',z:1.25,k:'L',d:65.6,t:24.3,c:[2,-20,18],g:[17,1,7],w:'型枠・コンクリート班、生コン会社、クレーン会社',m:'同上',p:['横継目（中心から15m）の岸側を、翌日に打つ','半径16mまでは1.0m³（定格の88%以下）。それより遠い所は0.8m³に減らす']},
 {n:'左岸側の完了・クレーンの据え替え②',k:'mv',d:81.7,t:14.5,c:[7,-29,12],g:[-9,-4,6],w:'クレーン会社',m:'25tラフテレーンクレーン',p:['左岸側8リフトが終わり、右岸側へ据え替える','中央1か所では端まで届かないため、左右2か所に分ける']},
-{n:'右岸側のコンクリート',k:'R',d:110.5,t:25.6,c:[14,-30,15],g:[-9,-4,7],w:'型枠・コンクリート班、生コン会社、クレーン会社',m:'25tラフテレーンクレーン、1.0m³バケット、生コン車2台',p:['左岸側と同じ5日周期で8リフト','天端まで先に上げ、中央の鋼製部は最後に残す']},
-{n:'中央の床掘り・底版（左半分）',k:'fL',d:126.5,t:25.6,c:[-12,-26,13],g:[1,-1,2.5],w:'元請・土工、型枠・コンクリート班',m:'バックホウ、25tラフテレーンクレーン、生コン車',p:['流れを右岸側の管に残し、左半分を先に掘る','一次コンクリート 厚さ1m','養生の間に、左岸側の仮排水管を敷いておく']},
+{n:'右岸側のコンクリート',z:1.15,k:'R',d:110.5,t:25.6,c:[14,-30,15],g:[-9,-4,7],w:'型枠・コンクリート班、生コン会社、クレーン会社',m:'25tラフテレーンクレーン、1.0m³バケット、生コン車2台',p:['左岸側と同じ5日周期で8リフト','天端まで先に上げ、中央の鋼製部は最後に残す']},
+{n:'中央の床掘り・底版（左半分）',z:1.2,k:'fL',d:126.5,t:25.6,c:[-12,-26,13],g:[1,-1,2.5],w:'元請・土工、型枠・コンクリート班',m:'バックホウ、25tラフテレーンクレーン、生コン車',p:['流れを右岸側の管に残し、左半分を先に掘る','一次コンクリート 厚さ1m','養生の間に、左岸側の仮排水管を敷いておく']},
 {n:'仮排水管の切替え・右半分',k:'sw',d:131.7,t:6,c:[-9,-15,12],g:[2,4,1.5],w:'元請・土工、クレーン会社',m:'25tラフテレーンクレーン',p:['先に敷いた左岸側の管へ、流れを切り替える','右半分を掘り、同じ手順で一次コンクリートを打つ']},
 {n:'墨出し・アンカー',k:'anc',d:142.4,t:6,c:[-7,-5,8],g:[1,4,1],w:'鋼材の架設（とび）',m:'ハンマードリル（人力）',p:['ここから鋼製部の業者が現場に入る','柱の位置を出し、アンカーとベースを据える']},
 {n:'鋼製部材の搬入・仮置き',k:'del',d:144.2,t:7.2,c:[13,-33,12],g:[-3,-12,3.5],w:'鋼製部材メーカー（運搬）、クレーン会社',m:'10t積みトラック（平ボデー・全長9.5m・荷台7.2m）、25tラフテレーンクレーン',p:['柱は上下2本に分け、1本を長さ4.7m以下にする。荷台7.2mの10tトラックで、工事用道路をそのまま下りて搬入する','受入検査をして、ヤードに仮置きする']},
 {n:'鋼管の架設',z:1.0,k:'ere',d:147.3,t:12,c:[-17,-23,10],g:[1,1,5.5],w:'鋼材の架設（とび）、クレーン会社',m:'25tラフテレーンクレーン',p:['左岸側の列から順に、下の柱 → 梁 → 上の柱の順で建て、フランジをボルトで接合する。足場も、建てた所から順に延ばす','仮締めで形を決める。最大半径でも定格の50%以下']},
 {n:'足場・本締め',k:'bolt',d:153.6,t:8,c:[-14,-13,9],g:[0,0,6],w:'鋼材の架設（とび）',m:'電動レンチ、足場材の荷揚げは25tクレーン',p:['上流・下流の足場を仕上げる（昇降階段・手すり・幅木）','高さと通りを確かめてから、高力ボルトを本締めする']},
 {n:'継手の補修塗装・足場の解体',k:'pnt',d:157.8,t:8,c:[-14,-14,10],g:[0,0,5.5],w:'塗装、鋼材の架設（とび）',m:'人力、25tクレーン（足場の荷下ろし）',p:['鋼管は工場塗装。現場では、継手と傷だけを補修塗装する','出来形検査のあと、上から足場を解体する']},
-{n:'底版の二次コンクリート',k:'sec',d:164.2,t:27.2,c:[-13,-27,12],g:[0,-3,3],w:'型枠・コンクリート班、生コン会社、クレーン会社',m:'コンクリートポンプ車、生コン車、25tラフテレーンクレーン（型枠）',p:['ポンプ車のホースを柱の間へ入れ、柱の足元を厚さ1mで埋め込む']},
+{n:'底版の二次コンクリート',z:1.15,k:'sec',d:164.2,t:27.2,c:[-13,-27,12],g:[0,-3,3],w:'型枠・コンクリート班、生コン会社、クレーン会社',m:'コンクリートポンプ車、生コン車、25tラフテレーンクレーン（型枠）',p:['ポンプ車のホースを柱の間へ入れ、柱の足元を厚さ1mで埋め込む']},
 {n:'前庭保護工の床掘り（右岸側）',k:'dR',d:169.6,t:24,c:[7,-33,13],g:[-5,-9,1.5],w:'元請・土工',m:'バックホウ 0.45m³級、10tダンプ',p:['堰堤の下流に、水叩き・垂直壁・側壁護岸を造る。まず右岸側を掘る','流れは左岸側の仮排水管に残す','床付けは水叩きの下面。垂直壁の所は、さらに1.5m深く掘る']},
 {n:'垂直壁の型枠・打設',k:'cR',d:175.5,t:33,c:[4,-33,11],g:[-6,-11,1.5],w:'型枠・コンクリート班、生コン会社、クレーン会社',m:'コンクリートポンプ車、生コン車、25tラフテレーンクレーン（型枠）',p:['垂直壁 → 側壁護岸 → 水叩きの順に造る','垂直壁は、水叩きの下面から1.5m根入れする。天端はいまの渓床の高さ','袖は、側壁護岸を包む高さまで上げる']},
-{n:'側壁護岸の打設',k:'cR',d:180.8,t:33,c:[6,-30,11],g:[-7,-6,2],w:'型枠・コンクリート班、生コン会社、クレーン会社',m:'同上',p:['水が当たる面は1:0.5。水叩きの天端の高さでは打ち継がない','型枠の内側に作業床と手すりを付けて打設する']},
-{n:'水叩きの打設',k:'cR',d:184.2,t:33,c:[6,-31,13],g:[-5,-6,1.5],w:'型枠・コンクリート班、生コン会社',m:'コンクリートポンプ車、生コン車',p:['厚さ2.0m。水平の打継目を設けず、1回で打ち上げる','下流へ約6%の勾配を付け、垂直壁の天端に合わせる']},
-{n:'流れの切替え',k:'sw2',d:186.8,t:3,c:[9,-32,13],g:[-2,-8,1.5],w:'元請・土工',m:'バックホウ（クレーン仕様）、10tダンプ',p:['できた右岸側の水叩きの上に、仮排水管を見える形で据える','流れを移してから、左岸側の管を外す']},
-{n:'前庭保護工（左岸側）',k:'cL',d:201.8,t:33,c:[-7,-31,13],g:[5,-7,1.5],w:'元請・土工、型枠・コンクリート班、生コン会社、クレーン会社',m:'バックホウ、コンクリートポンプ車、生コン車、25tラフテレーンクレーン',p:['右岸側と同じ手順で、床掘り → 垂直壁 → 側壁護岸 → 水叩き','中央の打継面で、右岸側と一体にする']},
-{n:'間詰めコンクリート',k:'fill',d:207.6,t:33,c:[-5,-29,13],g:[12,-5,4],w:'型枠・コンクリート班、生コン会社',m:'コンクリートポンプ車、生コン車',p:['堤体と掘削した岩盤の隙間を、全部コンクリートで埋める。土の埋戻しはしない','下から段に分けて打ち上げる']},
+{n:'側壁護岸の打設',z:1.1,k:'cR',d:180.8,t:33,c:[6,-30,11],g:[-7,-6,2],w:'型枠・コンクリート班、生コン会社、クレーン会社',m:'同上',p:['水が当たる面は1:0.5。水叩きの天端の高さでは打ち継がない','型枠の内側に作業床と手すりを付けて打設する']},
+{n:'水叩きの打設',z:1.1,k:'cR',d:184.2,t:33,c:[6,-31,13],g:[-5,-6,1.5],w:'型枠・コンクリート班、生コン会社',m:'コンクリートポンプ車、生コン車',p:['厚さ2.0m。水平の打継目を設けず、1回で打ち上げる','下流へ約6%の勾配を付け、垂直壁の天端に合わせる']},
+{n:'流れの切替え',z:1.15,k:'sw2',d:186.8,t:3,c:[9,-32,13],g:[-2,-8,1.5],w:'元請・土工',m:'バックホウ（クレーン仕様）、10tダンプ',p:['できた右岸側の水叩きの上に、仮排水管を見える形で据える','流れを移してから、左岸側の管を外す']},
+{n:'前庭保護工（左岸側）',z:1.1,k:'cL',d:201.8,t:33,c:[-7,-31,13],g:[5,-7,1.5],w:'元請・土工、型枠・コンクリート班、生コン会社、クレーン会社',m:'バックホウ、コンクリートポンプ車、生コン車、25tラフテレーンクレーン',p:['右岸側と同じ手順で、床掘り → 垂直壁 → 側壁護岸 → 水叩き','中央の打継面で、右岸側と一体にする']},
+{n:'間詰めコンクリート',z:1.1,k:'fill',d:207.6,t:33,c:[-5,-29,13],g:[12,-5,4],w:'型枠・コンクリート班、生コン会社',m:'コンクリートポンプ車、生コン車',p:['堤体と掘削した岩盤の隙間を、全部コンクリートで埋める。土の埋戻しはしない','下から段に分けて打ち上げる']},
 {n:'側壁護岸の背面の埋戻し',k:'back',d:211.5,t:20,c:[-6,-33,14],g:[12,-8,3],w:'元請・土工',m:'バックホウ 0.45m³級、10tダンプ',p:['側壁護岸と山の間を、土で埋め戻す（左岸・右岸とも）','バックホウで層に分けて敷均し、バケットで締め固める','仕上がりは、護岸の天端と同じ高さ']},
-{n:'締切の撤去・護床工・通水',k:'flow',d:218.3,t:20,c:[-11,-37,13],g:[2,-11,2],w:'元請・土工',m:'バックホウ、10tダンプ',p:['大型土のうと仮排水管を撤去する','流路を掘り、垂直壁の下流に巨石の護床工を置く','鋼製部から水叩きへ水を通す']},
-{n:'片付け・完成',k:'end',d:222.95,t:4,c:[-7,-42,15],g:[1,-1,4.6],w:'元請・土工',m:'—',p:['切土のり面に植生工を行う','仮設材を撤去して完成。平場と道路は、除石の作業用に残す想定']}
+{n:'締切の撤去・護床工・通水',z:1.2,k:'flow',d:218.3,t:20,c:[-11,-37,13],g:[2,-11,2],w:'元請・土工',m:'バックホウ、10tダンプ',p:['大型土のうと仮排水管を撤去する','流路を掘り、垂直壁の下流に巨石の護床工を置く','鋼製部から水叩きへ水を通す']},
+{n:'片付け・完成',z:1.15,k:'end',d:222.95,t:4,c:[-7,-42,15],g:[1,-1,4.6],w:'元請・土工',m:'—',p:['切土のり面に植生工を行う','仮設材を撤去して完成。平場と道路は、除石の作業用に残す想定']}
 ];
 
 window.MACH=[
@@ -2693,15 +2704,16 @@ window.MACH=[
 
 </script><script>/* app.js */
 (function(){
-const $=i=>document.getElementById(i),T=THREE,{ST,WHO,DAYS,FAB,V}=Model,mob=innerWidth<768,v=$('v');
+const $=i=>document.getElementById(i),T=THREE,{ST,WHO,DAYS,FAB,V}=Model,mob=matchMedia('(max-width:767px),(max-height:500px)').matches,PL=mob?'▶ 再生':'▶ 着工から再生',v=$('v');
 const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:/debug/.test(location.search)});R.setPixelRatio(Math.min(devicePixelRatio,mob?1.5:1.75));R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;v.prepend(R.domElement);
 const S=new T.Scene(),C=new T.PerspectiveCamera(38,1.6,.3,600);Env.light(R,S,{x:0,z:4,r:38});if(mob)S.traverse(o=>{if(o.isDirectionalLight)o.shadow.mapSize.set(2048,2048);});
 const W=Model.build(S,{low:mob&&!/hq/.test(location.search)}),O=new T.OrbitControls(C,R.domElement);O.enableDamping=true;O.maxPolarAngle=1.52;O.minDistance=4;O.maxDistance=110;
-let day=64.5,t=18,play=false,lab=true,cmp=0,cur=-1,free=false;const hm=location.hash.match(/day=([\d.]+)/);if(hm)day=Math.min(DAYS,+hm[1]);
-const stepAt=d=>{let b=0;STEPS.forEach((s,i)=>{const e=ST.find(x=>x.k===s.k);if(d>=e.a){const pre=STEPS.filter(x=>x.k===s.k),j=pre.indexOf(s);if(s.k==='L'){const u=(d-41)%5,n=Math.floor((d-41)/5);const w=u<1?(n?'打継面':'1リフト'):u<3?(n?'型枠・足場':'1リフト'):u<4?'内側':'岸側';if(d<81&&s.n.includes(w))b=i;}else{const a=j?(pre[j-1].d+s.d)/2:e.a;if(d>=a)b=i;}}});return b;};
+let day=64.5,t=18,play=false,lab=!mob,cmp=0,cur=-1,free=false;const hm=location.hash.match(/day=([\d.]+)/);if(hm)day=Math.min(DAYS,+hm[1]);
+const stepAt=d=>{let b=0;STEPS.forEach((s,i)=>{const e=ST.find(x=>x.k===s.k);if(d>=e.a){const pre=STEPS.filter(x=>x.k===s.k),j=pre.indexOf(s);if(s.k==='L'){const u=(d-41)%5,n=Math.floor((d-41)/5);const w=u<1?(n?'打継面':'1リフト'):u<3?(n?'型枠のスライド':'1リフト'):u<4?'内側':'岸側';if(d<81&&s.n.includes(w))b=i;}else{const a=j?(pre[j-1].d+s.d)/2:e.a;if(d>=a)b=i;}}});return b;};
+const btx=()=>document.querySelector('aside').classList.contains('open')?'説明を閉じる ▼':'説明を見る ▲';
 const from=new T.Vector3(),ft=new T.Vector3(),to=new T.Vector3(),tt=new T.Vector3();let mv=1;
 function look(i,fast){const s=STEPS[i],k=C.aspect<1?(s.z||1.45):1;from.copy(C.position);ft.copy(O.target);tt.copy(V(...s.g));to.copy(V(...s.c)).sub(tt).multiplyScalar(k).add(tt);mv=fast?1:0;if(fast){C.position.copy(to);O.target.copy(tt);}free=false;}
-function info(){const i=stepAt(day);if(i===cur)return;const fast=cur<0;cur=i;const s=STEPS[i];$('h').textContent=s.n;$('w').textContent=s.w;$('m').textContent=s.m;$('p').innerHTML=s.p.map(x=>'<li>'+x+'</li>').join('');[...$('fl').children].forEach((a,j)=>a.classList.toggle('on',ST[j].k===s.k));if(!free&&!cmp)look(i,fast);}
+function info(){const i=stepAt(day);if(i===cur)return;const fast=cur<0;cur=i;const s=STEPS[i];$('h').textContent=s.n;$('cmark').classList.toggle('end',i===STEPS.length-1);$('bt').innerHTML=s.n+'<small>'+btx()+'</small>';$('w').textContent=s.w;$('m').textContent=s.m;$('p').innerHTML=s.p.map(x=>'<li>'+x+'</li>').join('');[...$('fl').children].forEach((a,j)=>a.classList.toggle('on',ST[j].k===s.k));if(!free&&!cmp)look(i,fast);}
 ST.forEach(s=>{const a=document.createElement('a');a.innerHTML=`<span style="background:${WHO[s.w][1]}"></span>${s.t}`;a.onclick=()=>{const q=STEPS.find(x=>x.k===s.k);go(q.d,q.t);};$('fl').append(a);});
 function go(d,tm){stop();free=false;day=d;if(tm!=null)t=tm;cur=-2;info();W.update(day);gantt();}
 // 工程表
@@ -2713,22 +2725,25 @@ function gantt(){const d=Math.min(2,devicePixelRatio),w=G.clientWidth-(mob?16:28
   });
  x.strokeStyle='#d5281e';x.lineWidth=3;x.beginPath();x.moveTo(X(day),12);x.lineTo(X(day),h);x.stroke();x.fillStyle='#d5281e';const lb=Math.floor(Math.min(DAYS-.01,day)+1)+'日目';x.font='700 13px sans-serif';const tw=x.measureText(lb).width+12,lx=Math.max(0,Math.min(w-tw,X(day)-tw/2));x.fillRect(lx,0,tw,17);x.fillStyle='#fff';x.fillText(lb,lx+6,9);
  if(!used){x.fillStyle='#d5281e';x.font='700 12px sans-serif';const s=mob?'◀ 左右に動かす ▶':'◀ この赤い線を、左右に動かしてください ▶',sw=x.measureText(s).width;x.fillText(s,X(day)+tw/2+8+sw<w?X(day)+tw/2+8:X(day)-tw/2-8-sw,9);}}
-const drag=e=>{used=true;stop();const r=gc.getBoundingClientRect();day=Math.max(0,Math.min(DAYS,(e.clientX-r.left-gx0)/gw*DAYS));W.update(day);info();gantt();};
+const drag=e=>{used=true;endCmp();stop();const r=gc.getBoundingClientRect();day=Math.max(0,Math.min(DAYS,(e.clientX-r.left-gx0)/gw*DAYS));W.update(day);info();gantt();};
 G.onpointerdown=e=>{G.setPointerCapture(e.pointerId);drag(e);G.onpointermove=drag;};G.onpointerup=G.onpointercancel=()=>{G.onpointermove=null;};
-const stop=()=>{play=false;$('pl').textContent='▶ 着工から再生';};
-$('pl').onclick=()=>{if(play)return stop();if(cmp)$('cm').onclick();play=true;day=0;free=false;$('pl').textContent='■ 止める';};
-const jump=q=>{if(cmp)$('cm').onclick();const i=Math.max(0,Math.min(STEPS.length-1,stepAt(day)+q));go(STEPS[i].d,STEPS[i].t);};$('pv').onclick=()=>jump(-1);$('nx').onclick=()=>jump(1);
-$('cb').onclick=()=>{const q=$('credit').classList.toggle('show');$('cb').classList.toggle('on',q);};$('la').onclick=()=>{lab=!lab;$('la').classList.toggle('on',lab);};
+const endCmp=()=>{while(cmp)$('cm').onclick();};
+const stop=()=>{play=false;$('pl').textContent=PL;};
+$('pl').onclick=()=>{if(play)return stop();endCmp();if(mob){menu(false);desc(false);}play=true;day=0;free=false;$('pl').textContent='■ 止める';};
+const jump=q=>{endCmp();const i=Math.max(0,Math.min(STEPS.length-1,stepAt(day)+q));go(STEPS[i].d,STEPS[i].t);};$('pv').onclick=$('b1').onclick=()=>jump(-1);$('nx').onclick=$('b2').onclick=()=>jump(1);
+const menu=o=>{const b=document.querySelector('.bt');b.classList.toggle('open',o);$('mo').textContent=b.classList.contains('open')?'閉じる':'メニュー';$('mo').setAttribute('aria-expanded',b.classList.contains('open'));};$('mo').onclick=()=>menu();$('pl').textContent=PL;$('la').classList.toggle('on',lab);
+const desc=o=>{const q=document.querySelector('aside').classList.toggle('open',o);$('bt').lastElementChild.textContent=btx();$('bt').setAttribute('aria-expanded',q);if(q)$('credit').classList.remove('show'),$('cb').classList.remove('on');};$('bt').onclick=()=>desc();R.domElement.addEventListener('pointerdown',()=>{if(mob){menu(false);desc(false);}});
+$('cb').onclick=()=>{const q=$('credit').classList.toggle('show');$('cb').classList.toggle('on',q);if(mob){menu(false);if(q)desc(false);}};$('la').onclick=()=>{lab=!lab;$('la').classList.toggle('on',lab);if(mob)menu(false);};
 $('cm').onclick=()=>{cmp=(cmp+1)%3;stop();const r=W.compare(cmp);$('cm').classList.toggle('on',cmp>0);$('cm').textContent=['クレーンの位置を比べる','中央1か所 → 次は左右2か所','左右2か所 → 比較を終える'][cmp];if(cmp){day=121.5;W.update(day);gantt();from.copy(C.position);ft.copy(O.target);to.copy(V(0,-46,46));tt.copy(V(0,-3,4));if(C.aspect<1)to.sub(tt).multiplyScalar(1.5).add(tt);mv=0;cmpR=r;}else{cur=-2;info();}};let cmpR=null;
 O.addEventListener('start',()=>{free=true;mv=1;});
 // 名前の表示（重なる物は出さない）
 const LB=$('lb'),sv=document.createElementNS('http://www.w3.org/2000/svg','svg');LB.append(sv);const pool=[];
 window.layLabels=(w,h,meas,max)=>{const out=[],p=new T.Vector3();for(const l of W.labels){p.copy(l.p).project(C);if(p.z>1||Math.abs(p.x)>.97||Math.abs(p.y)>.95)continue;const x=(p.x+1)/2*w,y=(1-p.y)/2*h,[tw,th]=meas(l.t);let lx=Math.max(tw/2+4,Math.min(w-tw/2-4,x)),ly=y-th*1.1,ok=false;for(let k=0;k<9&&!ok;k++){ok=ly-th>(window.topPad||0)&&out.every(o=>Math.abs(o.lx-lx)>(o.tw+tw)/2+4||Math.abs(o.ly-ly)>th+5);if(!ok)ly-=th*.8;}if(ok)out.push({t:l.t,x,y,lx,ly,tw,th});if(out.length>=max)break;}return out;};
 const msz={};const mctx=document.createElement('canvas').getContext('2d');
-function labels(){const w=v.clientWidth,h=v.clientHeight,fs=mob?11:13;window.topPad=mob?92:56;const L=lab&&!cmp?layLabels(w,h,s=>msz[s]||(mctx.font='600 '+fs+'px sans-serif',msz[s]=[mctx.measureText(s).width+18,fs*1.75]),mob?4:8):[];
+function labels(){const w=v.clientWidth,h=v.clientHeight,fs=mob?11:13;window.topPad=mob?54:56;const L=lab&&!cmp?layLabels(w,h,s=>msz[s]||(mctx.font='600 '+fs+'px sans-serif',msz[s]=[mctx.measureText(s).width+18,fs*1.75]),mob?4:8):[];
  while(pool.length<L.length){const e=document.createElement('div'),l=document.createElementNS(sv.namespaceURI,'line');l.setAttribute('stroke','#22303a');l.setAttribute('stroke-width','1.4');sv.append(l);LB.append(e);pool.push([e,l]);}
  pool.forEach(([e,l],i)=>{const q=L[i];e.style.display=l.style.display=q?'':'none';if(!q)return;if(e.textContent!==q.t)e.textContent=q.t;e.style.left=q.lx+'px';e.style.top=q.ly+'px';l.setAttribute('x1',q.lx);l.setAttribute('y1',q.ly);l.setAttribute('x2',q.x);l.setAttribute('y2',q.y);});}
-function crane(){const c=$('cr'),i=W.info;if(cmp){c.hidden=false;c.innerHTML=cmp===1?`<b>中央1か所</b><br>赤い範囲（両端の計${cmpR.out}m）は、定格を超えて届きません`:'<b>左右2か所</b><br>端まで届きます（最大で定格の88%）';return;}if(!i.on||!i.c){c.hidden=true;return;}c.hidden=false;const u=i.w/i.c*100;c.innerHTML=`作業半径 <b>${i.r.toFixed(1)}m</b>　吊り荷重 <b>${i.w.toFixed(2)}t</b>／定格 <b>${i.c.toFixed(2)}t</b>（${u.toFixed(0)}%）<i><u style="width:${Math.min(100,u)}%"></u></i>`;}
+function crane(){const c=$('cr'),i=W.info;c.classList.toggle('cmp',cmp>0);if(cmp){c.hidden=false;c.innerHTML=cmp===1?`<b>中央1か所</b><br>赤い範囲（両端の計${cmpR.out}m）は、定格を超えて届きません`:'<b>左右2か所</b><br>端まで届きます（最大で定格の88%）';return;}if(!i.on||!i.c){c.hidden=true;$('cr2').textContent='';return;}c.hidden=false;const u=i.w/i.c*100;c.innerHTML=`作業半径 <b>${i.r.toFixed(1)}m</b>　吊り荷重 <b>${i.w.toFixed(2)}t</b>／定格 <b>${i.c.toFixed(2)}t</b>（${u.toFixed(0)}%）<i><u style="width:${Math.min(100,u)}%"></u></i>`;if(mob)$('cr2').innerHTML='クレーン：'+c.innerHTML;}
 function size(){const w=v.clientWidth,h=v.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();gantt();}
 addEventListener('resize',size);size();W.update(day);info();W.update(day);
 let last=performance.now(),n=0,cT=0;
