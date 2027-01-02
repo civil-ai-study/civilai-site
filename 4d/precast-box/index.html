@@ -2419,15 +2419,83 @@
 })();
 
 </script>
+<script>/* ../_sp/sp4d.js */
+// スマホの4D画面（函渠・擁壁・架空線で共通。見本 4d/sabo-dam。2027-01-02 オーナー指示）
+// 上＝移動と小さい工程表、中＝3D（画面の7割以上）、下＝作業名。3Dの上は「再生」「メニュー」だけ。旗揚げと説明は押したときだけ出す
+window.SP4D = (function () {
+  const $ = i => document.getElementById(i), on = matchMedia('(max-width:760px),(max-height:500px)').matches && !/[?&]record/.test(location.search);
+  const low = () => innerHeight < 500, NAV = () => low() ? 0 : 34, GH = () => low() ? 66 : 84, BAR = () => low() ? 34 : 41;
+  const API = { on, reserved: () => NAV() + GH() + BAR(), gantt() {}, init() {} };
+  if (!on) return API;
+  const css = document.createElement('style'); css.textContent = `
+  :root{--nv:34px;--g:84px;--br:41px} @media(max-height:499px){:root{--nv:0px;--g:66px;--br:34px} #back{display:none!important}}
+  #flowc,#prev,#next,#ctrl button.small,#help button.small,#back a{display:none} #ctrl,#help,#ctrl .row,#help .row{display:contents}
+  #back{position:fixed;left:0;right:0;top:0;height:var(--nv);box-sizing:border-box;padding:0 8px;margin:0;display:flex;flex-wrap:nowrap;gap:5px;align-items:center;background:#fff;z-index:6} #back a.m{display:inline-block!important;font-size:11px;padding:4px 9px;white-space:nowrap} #back .pc,#back a.sp{display:none!important}
+  #gantt{top:var(--nv);bottom:auto;height:var(--g);background:#fff;border-bottom:1px solid #c9d1d7;box-sizing:border-box}
+  #view{top:calc(var(--nv) + var(--g));bottom:var(--br)}
+  #ctrl .b,#help .b,#ctrl #play,#help #play,.b{position:fixed;height:28px;box-sizing:border-box;padding:0 9px;font-size:12px;font-weight:700;line-height:1;border:1px solid #9aa8b399;border-radius:5px;background:#ffffffd9;color:#1f2a33;z-index:5;white-space:nowrap}
+  #ctrl #play,#help #play{left:8px;top:calc(var(--nv) + var(--g) + 8px);background:#14508cd9;color:#fff} .b:after,#play:after{content:"";position:absolute;inset:-8px -6px}
+  #mo{right:8px;top:calc(var(--nv) + var(--g) + 8px)}
+  #mn{position:fixed;right:8px;top:calc(var(--nv) + var(--g) + 44px);z-index:7;display:none;background:#fff;border:1px solid #9aa8b3;border-radius:6px;box-shadow:0 2px 10px #0003;overflow:hidden} #mn.open{display:block}
+  #mn button,#mn a{display:block;width:100%;box-sizing:border-box;min-height:40px;padding:0 14px;font-family:inherit;font-size:13px;font-weight:600;line-height:40px;text-align:left;border:0;border-bottom:1px solid #e3e8ec;border-radius:0;background:#fff;color:#1f2a33;text-decoration:none} #mn .on{background:#14508c;color:#fff}
+  #bar{position:fixed;left:0;right:0;bottom:0;height:var(--br);display:grid;grid-template-columns:48px minmax(0,1fr) 48px;background:#fff;border-top:1px solid #c9d1d7;box-sizing:border-box;z-index:9} #bar button{border:0;border-radius:0;padding:0;font-size:14px;color:#14508c;background:none} #bar #bt{font-size:13px;font-weight:700;line-height:1.25;color:#1f2a33;border:solid #d5dbe0;border-width:0 1px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis} #bt small{display:block;font-size:10px;font-weight:600;color:#14508c} @media(max-height:499px){#bt small{display:none}}
+  #ds{position:fixed;left:0;right:0;bottom:var(--br);max-height:50%;overflow:auto;z-index:8;display:none;background:#fff;border-top:1px solid #c9d1d7;box-shadow:0 -3px 12px #0003;padding:9px 14px;font-size:13px;line-height:1.7} #ds.open{display:block} #ds ol{margin:2px 0 4px;padding-left:22px} #ds .now{font-weight:700;color:#14508c} #ds p{margin:0;color:#5a6873;font-size:12px}
+  #cmark{left:auto;right:6px;transform:none;bottom:calc(var(--br) + 6px);display:block;padding:0 6px;border:0;border-radius:4px;background:#ffffffb3;box-shadow:none} #cmark b{font-size:10px} #cmark span{display:none} #cmark.end{padding:4px 10px;background:#fff;border:1px solid #14508c} #cmark.end span{display:block;font-size:12px;font-weight:700;color:#14508c}
+  #credit{left:8px;right:8px;max-width:none;bottom:calc(var(--br) + 8px);max-height:60%;overflow:auto;z-index:8;font-size:12px;line-height:1.7;padding:10px 12px;background:#fff;border:1px solid #33414c}
+  #ctrl #dirA,#ctrl #dirB{bottom:calc(var(--br) + 8px);left:8px} #ctrl #dirB{left:112px} #ctrl .b[aria-pressed=true]{background:#1d2329;color:#fff} #gap{position:fixed;left:8px;bottom:calc(var(--br) + 42px);margin:0;padding:2px 8px;border-radius:5px;background:#ffffffe0;font-size:12px;z-index:5} #gap b{font-size:15px} .row:has(#dirA[aria-pressed=true])~#gap:after{content:"※左旋回は運転席から見えにくい（無線併用）";display:block;font-size:11px;color:#8a4500}`;
+  document.head.append(css);
+  const el = (t, id, x, c) => { const e = document.createElement(t); if (id) e.id = id; if (x) e.textContent = x; if (c) e.className = c; return e; };
+  // 移動：トップ・3D・4D・講習だけを上に残し、ほかはメニューへ
+  const as = [...document.querySelectorAll('#back a')], top = a => a === as[0] || /3d\.html|kenshu/.test(a.getAttribute('href'));
+  as.filter(top).forEach(a => a.classList.add('m'));
+  const mo = el('button', 'mo', 'メニュー', 'b'), mn = el('div', 'mn'), bar = el('div', 'bar'), b1 = el('button', 'b1', '◀'), bt = el('button', 'bt'), b2 = el('button', 'b2', '▶'), ds = el('div', 'ds'), nm = el('span'), sm = el('small', '', '説明を見る ▲');
+  b1.setAttribute('aria-label', '前の作業'); b2.setAttribute('aria-label', '次の作業'); bt.append(nm, sm); bar.append(b1, bt, b2); document.body.append(mo, mn, ds, bar);
+  const menu = o => { const q = mn.classList.toggle('open', o); mo.textContent = q ? '閉じる' : 'メニュー'; }, desc = o => { const q = ds.classList.toggle('open', o); sm.textContent = q ? '説明を閉じる ▼' : '説明を見る ▲'; if (q) $('credit').classList.remove('show'); };
+  mo.onclick = () => menu(); bt.onclick = () => desc(); b1.onclick = () => { $('prev').click(); menu(false); }; b2.onclick = () => { $('next').click(); menu(false); };
+  const item = (x, f) => { const b = el('button', '', x); b.onclick = () => { f(b); menu(false); }; mn.append(b); return b; };
+  const ns = document.querySelector('#cmark span'); if (ns) ns.textContent = '4Dの作り方（note）';
+  ['dirA', 'dirB'].forEach(i => { if ($(i)) $(i).classList.add('b'); });
+  let ST = [], DAYS = 1;
+  const segs = s => s.subDays || s.sub.map((_, i) => { const w = (s.days[1] - s.days[0]) / s.sub.length; return [s.days[0] + w * i, s.days[0] + w * (i + 1)]; });
+  API.init = ({ STAGES, days, scene, camera, canvas }) => {
+    ST = STAGES; DAYS = days; let n = 0, lab = false;
+    scene.traverse(o => { if (o.isSprite && o.renderOrder > 0 && o.renderOrder < 14) { o.layers.set(5); n++; } });   // 旗揚げ。電線との距離（14）は常に出す
+    if (n) item('名前を表示', b => { lab = !lab; lab ? camera.layers.enable(5) : camera.layers.disable(5); b.classList.toggle('on', lab); });
+    document.querySelectorAll('#near button').forEach(b => { const f = b.onclick; item(b.textContent, () => f()); });
+    item('出典・解説', () => { desc(false); $('credit').classList.toggle('show'); });
+    as.filter(a => !top(a) && !a.classList.contains('sp')).forEach(a => { const c = el('a', '', a.textContent); c.href = a.getAttribute('href'); mn.append(c); });
+    canvas.addEventListener('pointerdown', () => { menu(false); desc(false); $('credit').classList.remove('show'); });
+    $('play').addEventListener('click', () => { menu(false); desc(false); });
+  };
+  let key = '';
+  function info(d) {
+    const fin = d >= DAYS, act = ST.filter(s => d >= s.days[0] && d < s.days[1]), s = act.find(s => !s.par) || act[0] || [...ST].reverse().find(s => d >= s.days[0]) || ST[0], q = segs(s); let j = 0; q.forEach((r, i) => { if (d >= r[0]) j = i; });
+    const k = fin + s.t + j + act.length; if (k === key) return; key = k; nm.textContent = fin ? '完成' : s.t + '：' + s.sub[j]; $('cmark').classList.toggle('end', fin);
+    const ol = el('ol'); s.sub.forEach((x, i) => ol.append(el('li', '', x, !fin && i === j ? 'now' : ''))); const ot = act.filter(x => x !== s).map(x => x.t).join('、');
+    ds.replaceChildren(el('b', '', s.t), ol, el('p', '', (ot ? '同時に進める作業：' + ot + '。' : '') + '図面に無い寸法・日数・機械は仮定です。'));
+  }
+  API.gantt = (g, c, day, used) => {
+    info(day); const p = Math.min(devicePixelRatio, 2), w = innerWidth, h = GH(); if (c.width !== Math.round(w * p) || c.height !== Math.round(h * p)) { c.width = Math.round(w * p); c.height = Math.round(h * p); }
+    g.setTransform(p, 0, 0, p, 0, 0); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); const x0 = 10, x1 = w - 10, X = d => x0 + (x1 - x0) * d / DAYS, y0 = 20, rh = (h - y0 - 5) / ST.length, F = '"Yu Gothic UI","Meiryo",sans-serif';
+    ST.forEach((s, i) => { const y = y0 + i * rh, now = day >= s.days[0] && day < s.days[1]; if (i % 2 === 0) { g.fillStyle = '#f2f5f7'; g.fillRect(0, y, w, rh); }
+      segs(s).forEach(([a, b]) => { g.fillStyle = '#b9cbe0'; g.fillRect(X(a), y + rh * .12, X(b) - X(a), rh * .76); if (day > a) { g.fillStyle = now ? '#e8871e' : '#2f6fb3'; g.fillRect(X(a), y + rh * .12, X(Math.min(b, day)) - X(a), rh * .76); } }); });
+    const x = X(Math.min(day, DAYS)), t = day >= DAYS ? '完成' : Math.floor(day) + 1 + '日目'; g.fillStyle = '#d5281e'; g.fillRect(x - 1.5, 12, 3, h - 12); g.font = '700 13px ' + F; g.textBaseline = 'middle'; g.textAlign = 'left'; const tw = g.measureText(t).width + 12, lx = Math.max(0, Math.min(w - tw, x - tw / 2)); g.fillRect(lx, 1, tw, 17); g.fillStyle = '#fff'; g.fillText(t, lx + 6, 10);
+    if (!used) { const q = '◀ 左右に動かす ▶'; g.font = '700 12px ' + F; const z = g.measureText(q).width; g.fillStyle = '#d5281e'; g.fillText(q, lx + tw + 8 + z < w ? lx + tw + 8 : lx - 8 - z, 10); }
+    g.setTransform(1, 0, 0, 1, 0, 0); return { cx0: x0 * p, cx1: x1 * p, sc: DAYS };
+  };
+  return API;
+})();
+
+</script>
 <script>
 (function () {
   const params = new URLSearchParams(location.search);
   const REC = params.has('record');
   if (REC) document.body.classList.add('rec');
   const OUT_W = 1600, OUT_H = 900, VIEW_H = 600, GANTT_H = OUT_H - VIEW_H;
-  const LIVE_GH = Math.round(Math.min(300, Math.max(220, innerHeight * 0.33)));
+  const SPM = SP4D.on, GH0 = Math.round(Math.min(300, Math.max(220, innerHeight * 0.33))), LGH = () => SPM ? SP4D.reserved() : GH0, LIVE_GH = LGH();   // スマホは 4d/_sp/sp4d.js の小さい工程表
   document.documentElement.style.setProperty('--gh', LIVE_GH + 'px');
-  const W = REC ? OUT_W : innerWidth, H = REC ? VIEW_H : innerHeight - LIVE_GH;
+  const W = REC ? OUT_W : innerWidth, H = REC ? VIEW_H : innerHeight - LGH();
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: REC });
   renderer.setPixelRatio(REC ? 1 : Math.min(devicePixelRatio, 2));
@@ -2440,9 +2508,9 @@
   scene.background = new THREE.Color(0xcfdbe6);
   scene.fog = new THREE.Fog(0xcfdbe6, 60, 130);
   const camera = new THREE.PerspectiveCamera(40, W / H, 0.05, 400);
-  const W2 = () => REC ? OUT_W : innerWidth, H2 = () => REC ? VIEW_H : innerHeight - LIVE_GH;
-  const SP = () => !REC && innerWidth <= 760;   // スマホ幅：右のフローが無いので左へ寄せない
-  const shiftView = () => camera.setViewOffset(W2(), H2(), REC ? 150 : SP() ? 0 : 140, SP() ? -10 : 0, W2(), H2());   // 右のフローの分だけ絵を左へ寄せる
+  const W2 = () => REC ? OUT_W : innerWidth, H2 = () => REC ? VIEW_H : innerHeight - LGH();
+  const SP = () => !REC && (SPM || innerWidth <= 760);   // スマホ幅：右のフローが無いので左へ寄せない
+  const shiftView = () => camera.setViewOffset(W2(), H2(), REC ? 150 : SP() ? 0 : 140, SPM ? 24 : 0, W2(), H2());   // 右のフローの分だけ絵を左へ寄せる
   shiftView();
   scene.add(new THREE.HemisphereLight(0xffffff, 0x6b5a45, 0.75));
   const sun = new THREE.DirectionalLight(0xffffff, 0.9);
@@ -2472,7 +2540,7 @@
     const p = new THREE.Vector3(t.x + v.d * Math.cos(v.el) * Math.sin(az), t.y + v.d * Math.sin(v.el), t.z - v.d * Math.cos(v.el) * Math.cos(az));
     return { t, p };
   }
-  function setView(name) { const v0 = VIEWS[name] || VIEWS.all, c = camFrom(SP() ? Object.assign({}, v0, { d: v0.d * 1.45 }) : v0); camera.position.copy(c.p); controls.target.copy(c.t); controls.update(); }
+  function setView(name) { const v0 = VIEWS[name] || VIEWS.all, c = camFrom(SP() ? Object.assign({}, v0, { d: v0.d * 1.62 }) : v0); camera.position.copy(c.p); controls.target.copy(c.t); controls.update(); }
   setView(REC ? 'all' : META.startView);
 
   // ---- 時間の進み方：函を吊る日は再生をゆっくりにする ----
@@ -2602,6 +2670,7 @@
   let curDay = META.startDay, playing = false, touched = false, gGeo = { cx0: 0, cx1: 1, sc: DAYS };
   function drawLiveGantt() {
     if (REC) return;
+    if (SPM) { gGeo = SP4D.gantt(gctx, gc, curDay, touched); return; }
     const dpr = Math.min(devicePixelRatio, 2), w = innerWidth, h = LIVE_GH;
     if (gc.width !== Math.round(w * dpr) || gc.height !== Math.round(h * dpr)) { gc.width = Math.round(w * dpr); gc.height = Math.round(h * dpr); }
     const sc = Math.min(w / 1600, h / 300) * dpr;
@@ -2617,13 +2686,13 @@
   }
   const fc = document.getElementById('flowc'), fctx = fc.getContext('2d');
   function drawLiveFlow() {
-    if (REC) return;
+    if (REC || SPM) return;
     const dpr = Math.min(devicePixelRatio, 2), r = fc.getBoundingClientRect();
     fc.width = Math.round(r.width * dpr); fc.height = Math.round(r.height * dpr);
     drawFlowChart(fctx, 0, 0, fc.width, fc.height, curDay, dpr * Math.min(1, r.height / 540));
   }
   const playBtn = document.getElementById('play');
-  function setPlaying(v) { playing = v; playBtn.textContent = v ? '■ 止める' : '▶ 着工から再生'; }
+  function setPlaying(v) { playing = v; playBtn.textContent = v ? '■ 止める' : SPM ? '▶ 再生' : '▶ 着工から再生'; }
   function setDay(d) { curDay = Math.max(0, Math.min(DAYS, d)); applyStage(curDay); drawLiveGantt(); drawLiveFlow(); }
   function dayFromEvent(e) { const r = gc.getBoundingClientRect(), dpr = gc.width / r.width; return ((e.clientX - r.left) * dpr - gGeo.cx0) / (gGeo.cx1 - gGeo.cx0) * gGeo.sc; }
   let dragging = false;
@@ -2637,6 +2706,7 @@
   document.getElementById('prev').onclick = () => { setPlaying(false); const d = [...STOPS].reverse().find(x => x < curDay - 0.01); setDay(d === undefined ? 0 : d); };
   let lastNow = 0;
   playBtn.onclick = () => { if (playing) { setPlaying(false); return; } curDay = 0; setPlaying(true); };
+  if (SPM) { SP4D.init({ STAGES, days: DAYS, scene, camera, canvas: renderer.domElement }); playBtn.textContent = '▶ 再生'; }
   if (!REC) setDay(curDay);
   if (params.has('debug')) window.dbg = { camera, controls, setDay, setView, VIEWS, drawGantt, drawFlowChart, renderer, scene, model, applyStage };
 
@@ -2686,7 +2756,7 @@
     renderer.render(scene, camera);
   }
   requestAnimationFrame(loop);
-  addEventListener('resize', () => { if (REC) return; const h = innerHeight - LIVE_GH; camera.aspect = innerWidth / h; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, h); shiftView(); drawLiveGantt(); drawLiveFlow(); });
+  addEventListener('resize', () => { if (REC) return; const h = innerHeight - LGH(); camera.aspect = innerWidth / h; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, h); shiftView(); drawLiveGantt(); drawLiveFlow(); });
 })();
 </script>
 <script data-goatcounter="https://civilai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

@@ -35,7 +35,7 @@
   #set { display:grid; gap:11px; border-top:1px solid var(--line); padding-top:12px; } #set label, #set .r { display:grid; grid-template-columns:104px 1fr 84px; gap:8px; align-items:center; font-size:14px; } #set output { text-align:right; font-weight:700; font-size:15px; } #set input { width:100%; min-width:0; accent-color:var(--acc); height:26px; margin:0; }
   .seg { display:flex; gap:4px; grid-column:2/4; } .seg button { flex:1; padding:6px 0; min-width:0; } .seg small { font-size:12px; font-weight:400; } .seg button { line-height:1.2; } .seg button.on { background:#eaf1f8; color:#08111a; font-weight:700; }
   #fit { width:100%; margin-top:12px; padding:9px; }
-  @media (max-width:760px) {
+  @media (max-width:760px), (max-height:500px) {
     body { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) 128px auto; grid-template-areas:"v" "t" "p"; }
     #panel { border-left:0; border-top:1px solid var(--line); padding:8px 12px 10px; }
     #back b { font-size:15px; } #back, #cta { left:8px; } #back { top:8px; } #cta { top:46px; } #cr { right:8px; top:8px; padding:5px 10px; font-size:13px; }
@@ -45,6 +45,16 @@
     #set { gap:5px; padding-top:7px; } #set label, #set .r { grid-template-columns:92px 1fr 74px; font-size:13px; } #set output { font-size:14px; } .seg button { padding:5px 0; font-size:13px; min-height:32px; }
     #fit { margin-top:7px; padding:8px 4px; font-size:13px; } #credit { position:fixed; left:8px; right:8px; top:46px; max-height:75dvh; z-index:9; }
   }
+  /* スマホ：3Dを画面の7割以上に（2027-01-02 オーナー指示）。予算などの条件は「条件を変更」で開く */
+  #cond { display:none; }
+  @media (max-width:760px), (max-height:500px) {
+    body { grid-template-rows:minmax(0,1fr) 112px 42px; } #back b { display:none; } #back { top:6px; } #cta { top:6px; left:70px; gap:5px; flex-wrap:nowrap; } #back a, #cta a, #cr { font-size:11.5px; padding:5px 8px; } #cr { top:6px; }
+    #play { font-size:12px; padding:7px 10px; } #now { font-size:13px; padding:4px 9px; } #now small { font-size:11.5px; } .lb { font-size:12px; padding:2px 7px; }
+    #panel { overflow:hidden; padding:0 8px 0 12px; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; align-content:center; } #ans { font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #cond { display:block; font-size:12px; padding:6px 10px; white-space:nowrap; }
+    body:not(.open) #one, body:not(.open) #yrs, body:not(.open) #set, body:not(.open) #fit { display:none; }
+    body.open #panel { position:fixed; left:0; right:0; bottom:0; z-index:8; padding:8px 12px 10px; box-shadow:0 -4px 16px #000a; overflow:auto; max-height:62dvh; } body.open #one, body.open #yrs, body.open #set, body.open #fit { grid-column:1/3; }
+  }
+  @media (max-height:500px) { body { grid-template-rows:minmax(0,1fr) 100px 36px; } body.open #panel { max-height:88dvh; } }
 </style>
 </head>
 <body>
@@ -56,7 +66,7 @@
 <div id="now"></div><button id="play" class="primary">▶ 着工から再生</button>
 </div>
 <div id="panel">
-<div id="ans"></div><div id="one"></div><div id="yrs"></div>
+<div id="ans"></div><button id="cond" type="button" onclick="this.textContent=document.body.classList.toggle('open')?'閉じる':'条件を変更'">条件を変更</button><div id="one"></div><div id="yrs"></div>
 <div id="set">
 <label>1年の予算<input id="bud" type="range" min="1000" max="6000" step="100" value="3000"><output id="budv"></output></label>
 <div class="r">運搬先まで<div id="km" class="seg"></div></div>

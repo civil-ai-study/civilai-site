@@ -56,6 +56,16 @@
     #credit { left:8px; right:8px; bottom:calc(var(--gh) + var(--bh) + var(--sh) + 8px); }
     #cta { left:8px; right:auto; top:50px; bottom:auto; width:auto; height:auto; padding:0; background:none; border:0; } #cta a { padding:6px 12px; backdrop-filter:blur(8px); }
   }
+  /* スマホ：3Dを画面の約7割に（2027-01-02 オーナー指示。見本 4d/sabo-dam）。数量は1行、詳しい数字は「詳細」で開く */
+  @media (max-width:760px) {
+    :root { --gh:122px; --bh:38px; --sh:34px; } body.cmp { --sh:78px; }
+    #back b { display:none; } #back { top:6px; } #back a, #cta a { font-size:11.5px; padding:5px 9px; } #cta { top:6px; left:70px; gap:5px; } #more { top:6px; } #more summary { font-size:11.5px; padding:5px 10px; }
+    #modes { padding:4px 8px; gap:5px; } #modes button { min-height:30px; font-size:12.5px; } #modes #play { flex-basis:64px; } #modes .g { flex-basis:50px; }
+    #now, .ab { font-size:13px; padding:4px 9px; } #now small { font-size:11px; } #now span { font-size:13px !important; }
+    body:not(.gr) #side { padding:5px 10px; display:flex; flex-wrap:nowrap; align-items:center; gap:0 8px; } body.cmp:not(.gr) #side { flex-wrap:wrap; } body:not(.gr) #num { display:flex; align-items:baseline; gap:6px; } body:not(.gr) #side h2 { font-size:12px; margin:0; white-space:nowrap; } body:not(.gr) #big { font-size:16px; white-space:nowrap; } body:not(.gr) #big span { font-size:12px; } body:not(.gr) #big span[style*=block], body:not(.gr) #big br { display:none !important; }
+    body:not(.gr) #dv { font-size:0; margin-left:auto; display:flex; gap:7px; white-space:nowrap; } body:not(.gr) #dv b { font-size:13px !important; } body:not(.gr) #dv br, body:not(.gr) #dv span, body.cmp:not(.gr) #dv { display:none; } body:not(.gr) #pick { flex:0 0 100%; margin:5px 0 0; }
+  }
+  @media (min-width:761px) and (max-height:500px) { :root { --gh:122px; } }   /* スマホの横向き：時間軸を低くして3Dを広げる */
 </style>
 </head>
 <body>
@@ -2171,7 +2181,7 @@ window.FX = (function () {
   }
 
   // ---- 表示の切り替え ----
-  function setMode(m) { mode = m; const cmp = m !== 'now'; document.querySelectorAll('#modes [data-m]').forEach(b => b.classList.toggle('on', (b.dataset.m !== 'now') === cmp)); document.querySelectorAll('[data-h]').forEach(b => b.classList.toggle('on', b.dataset.h === m)); document.body.classList.toggle('cmp', cmp); $('pick').style.display = cmp ? 'grid' : 'none'; $('split').style.display = $('la').style.display = $('lb').style.display = m === 'split' ? 'block' : 'none'; $('now').style.display = m === 'split' ? 'none' : 'block'; if (cmp) play(false); refresh(); }
+  function setMode(m) { mode = m; const cmp = m !== 'now'; document.querySelectorAll('#modes [data-m]').forEach(b => b.classList.toggle('on', (b.dataset.m !== 'now') === cmp)); document.querySelectorAll('[data-h]').forEach(b => b.classList.toggle('on', b.dataset.h === m)); document.body.classList.toggle('cmp', cmp); $('pick').style.display = cmp ? 'grid' : 'none'; $('split').style.display = $('la').style.display = $('lb').style.display = m === 'split' ? 'block' : 'none'; $('now').style.display = m === 'split' ? 'none' : 'block'; if (cmp) play(false); innerWidth <= 760 && W ? size() : refresh(); }
   const fmt = v => { const r = v >= 1e6 ? 1e5 : v >= 1e5 ? 1e4 : v >= 1e4 ? 1e3 : v >= 1e3 ? 100 : 10; const q = Math.round(v / r) * r; return q >= 1e4 ? `${(q / 1e4).toLocaleString('ja', { maximumFractionDigits: 1 })}万` : q.toLocaleString('ja'); };
   const TEAL = '#2fe0c4', sgn = v => `${v >= 0 ? '＋' : '−'}${fmt(Math.abs(v))}`, kindOf = e => e.y || (e.how === 'flood' ? '臨時測量' : e.how === 'work' ? '工事後の測量' : '定期測量'), kcol = e => kindOf(e) === '臨時測量' ? TEAL : BLUE;
   const tol = () => W.s.T * .012, prevS = tt => surveys().filter(e => e.t < tt - tol()).pop(), atS = tt => surveys().find(e => Math.abs(tt - e.t) <= tol());
@@ -2216,7 +2226,7 @@ window.FX = (function () {
   // ---- 時間の帯 ----
   let TX = [0, 1];
   function timeline() {
-    const H = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--gh')), [g, w, h] = cv($('time'), H), s = W.s, nar = w < 760, x0 = nar ? 58 : 104, x1 = w - (nar ? 16 : 40), X = v => x0 + (x1 - x0) * v / s.T, L = nar ? [20, 20, 54, 89] : [22, 56, 92, 132], ax = nar ? 116 : 160, fs = nar ? 12 : 14; TX = [x0, x1]; W.hit = []; const TOP = [];
+    const H = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--gh')), [g, w, h] = cv($('time'), H), s = W.s, nar = w < 760 || innerHeight <= 500, x0 = nar ? 58 : 104, x1 = w - (nar ? 16 : 40), X = v => x0 + (x1 - x0) * v / s.T, L = nar ? [18, 16, 44, 73] : [22, 56, 92, 132], ax = nar ? 95 : 160, fs = nar ? 12 : 14; TX = [x0, x1]; W.hit = []; const TOP = [];
     const f = (n, b) => { g.font = `${b ? 'bold ' : ''}${n}px ${FONT}`; }, hit = (x, y, ww, hh, e) => W.hit.push([x, y, ww, hh, e]);
     g.fillStyle = '#0c131c'; g.fillRect(0, 0, w, h); g.fillStyle = '#24384c'; g.fillRect(0, 0, w, 1);
     [['出来事', nar ? INK : RED], ['工事・計画', ORG], ['測量', BLUE], ['差分', INK]].forEach(([n, c], i) => { if (nar && i === 1) return; g.fillStyle = i % 2 ? '#0c131c' : '#121c28'; g.fillRect(0, L[i] - 17, w, 34); f(fs, 1); g.fillStyle = c; g.fillText(n, 10, L[i] + 5); });
@@ -2236,7 +2246,7 @@ window.FX = (function () {
     // 目盛りと、赤い線
     g.fillStyle = '#233244'; g.fillRect(x0, ax - 3, x1 - x0, 7); g.fillStyle = '#5d87ad'; g.fillRect(x0, ax - 3, X(t) - x0, 7); g.textAlign = 'center'; f(nar ? 11 : 13); for (let v = 0; v <= s.T; v++) { const l = s.tick(v); if (l) { g.fillStyle = SUB; g.fillRect(X(v), ax + 4, 1, 5); g.fillText(l, Math.max(X(v), 24), ax + 22); } } g.textAlign = 'left';
     const x = X(t); g.strokeStyle = '#e02424'; g.lineWidth = 3; g.globalAlpha = now ? 1 : .3; g.beginPath(); g.moveTo(x, 2); g.lineTo(x, ax + 6); g.stroke(); g.fillStyle = '#e02424'; g.beginPath(); g.arc(x, ax, 9, 0, 7); g.fill(); g.globalAlpha = 1;
-    if (!touched) { const m = '◀ 赤い線を、左右に動かしてください ▶'; f(nar ? 12 : 14, 1); const mw = g.measureText(m).width + 18, mx = cl(x + 14, 4, w - mw - 6); g.fillStyle = '#ffe27a'; g.fillRect(mx, ax + 9, mw, 23); g.strokeStyle = '#e02424'; g.lineWidth = 1.5; g.strokeRect(mx, ax + 9, mw, 23); g.fillStyle = '#b71c1c'; g.fillText(m, mx + 9, ax + 25); }
+    if (!touched) { const hy = nar ? 8 : 9, hh = nar ? 18 : 23, m = '◀ 赤い線を、左右に動かしてください ▶'; f(nar ? 12 : 14, 1); const mw = g.measureText(m).width + 18, mx = cl(x + 14, 4, w - mw - 6); g.fillStyle = '#ffe27a'; g.fillRect(mx, ax + hy, mw, hh); g.strokeStyle = '#e02424'; g.lineWidth = 1.5; g.strokeRect(mx, ax + hy, mw, hh); g.fillStyle = '#b71c1c'; g.fillText(m, mx + 9, ax + (nar ? 21 : 25)); }
   }
   function setT(v) { t = cl(v, 0, W.s.T); refresh(); }
   function play(v) { playing = v; $('play').textContent = v ? '■ 停止' : '▶ 再生'; }
