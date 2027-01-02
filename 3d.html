@@ -49,9 +49,9 @@
     <a href="index.html">トップ</a>
     <p class="nav-menu-h">3D・4Dを触る</p>
     <a href="3d.html" aria-current="page">すべて見る</a>
-    <a href="3d.html#keikaku">施工計画（擁壁・ボックス・規制）</a>
+    <a href="3d.html#keikaku">施工計画（砂防堰堤・擁壁・ボックス）</a>
     <a href="3d.html#iji">維持管理（橋梁点検・土砂）</a>
-    <a href="3d.html#keisan">調査・計算（流域面積）</a>
+    <a href="3d.html#keisan">調査・計算（流域・土量・容量）</a>
     <p class="nav-menu-h">構造物の施工手順</p>
     <a href="box-culvert.html">ボックスカルバート</a>
     <a href="lwall.html">L型擁壁</a>
@@ -81,9 +81,9 @@
           <h1>3D・4Dを触る</h1>
           <p class="m-sub">ブラウザだけで操作できます。スマホでも動きます。作り方は、それぞれのnoteの記事に書いています。</p>
           <ul class="m-jump m-jump--4" aria-label="仕事から選ぶ">
-            <li><a href="#keikaku">施工計画<span>擁壁・ボックス・交通規制</span></a></li>
+            <li><a href="#keikaku">施工計画<span>砂防堰堤・擁壁ほか</span></a></li>
             <li><a href="#iji">維持管理<span>橋梁点検・土砂</span></a></li>
-            <li><a href="#keisan">調査・計算<span>流域面積</span></a></li>
+            <li><a href="#keisan">調査・計算<span>流域・土量・容量</span></a></li>
             <li><a href="#gallery">図面・配筋<span>3Dにした記録</span></a></li>
           </ul>
         </header>
@@ -96,6 +96,9 @@
             <li><a href="#iji">維持管理</a></li>
             <li><a href="#dosha">4D土砂管理</a></li>
             <li><a href="#keisan">調査・計算</a></li>
+            <li><a href="#ryuiki">流域・渓流・斜面</a></li>
+            <li><a href="#doryo">容量・土量・道路</a></li>
+            <li><a href="#kiroku">工事写真の記録</a></li>
             <li><a href="#gallery">図面から作った3D（記事）</a></li>
             <li><a href="#read">3D・4DとCADの記事</a></li>
             <li><a href="#license">利用条件</a></li>
@@ -107,6 +110,14 @@
           <span id="play"></span>
           <h2 class="m-h2">施工計画｜工程表と交通規制を動かす</h2>
           <ul class="t-grid">
+            <li class="t-card">
+              <a class="t-thumb" href="4d/sabo-dam/" tabindex="-1" aria-hidden="true"><img src="images/touch/sabo-dam.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
+              <div class="t-body">
+                <h3>砂防堰堤（鋼製透過型・高さ10m）</h3>
+                <p>伐採・掘削・仮排水から、クレーンのバケット打設、鋼管の架設、完成まで36の場面。その日の業者と施工機械も表示します。</p>
+                <div class="t-act"><a class="btn btn-primary btn-sm" href="4d/sabo-dam/">工程を動かす</a><a href="https://note.com/civilai/n/n42d846cb9a93" target="_blank" rel="noopener">作り方（note）</a></div>
+              </div>
+            </li>
             <li class="t-card">
               <a class="t-thumb" href="4d/lwall/" tabindex="-1" aria-hidden="true"><img src="images/hero_4d_lwall.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
               <div class="t-body">
@@ -137,6 +148,14 @@
                 <h3>片側交互通行の走行シミュレーション</h3>
                 <p>区間長・交通量・信号の時間で、車の列が変わります。運転席から、停止車両がいつ見えるかを確かめられます。</p>
                 <div class="t-act"><a class="btn btn-primary btn-sm" href="4d/oneway/">運転席から走る</a><a href="https://note.com/civilai/n/ne865ba6d5eaa" target="_blank" rel="noopener">作り方（note）</a></div>
+              </div>
+            </li>
+            <li class="t-card">
+              <a class="t-thumb" href="4d/overhead/" tabindex="-1" aria-hidden="true"><img src="images/touch/overhead.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
+              <div class="t-body">
+                <h3>架空線とクレーンの離隔</h3>
+                <p>工程表の日を動かすと、クレーンやバックホウと電線の距離を表示します。旋回の向きを変えると、最も近づく距離も変わります。</p>
+                <div class="t-act"><a class="btn btn-primary btn-sm" href="4d/overhead/">工程を動かす</a></div>
               </div>
             </li>
           </ul>
@@ -210,102 +229,118 @@
         </section>
 
         <section class="sec sec--compact" id="keisan" data-toc="調査・計算">
-          <h2 class="m-h2">調査・計算・記録｜ブラウザで動くアプリ</h2>
-          <ul class="t-grid t-grid--wide">
+          <h2 class="m-h2">調査・計算｜地図をクリックして計算書まで</h2>
+          <p>国土地理院の標高データから計算します。測量の前に、概略の規模や候補地を比較する段階の用途です。</p>
+          <h3 class="m-h3" id="ryuiki" data-toc="流域・渓流・斜面">流域・渓流・斜面</h3>
+          <ul class="t-grid t-grid--s">
             <li class="t-card">
               <a class="t-thumb" href="demo/watershed/" tabindex="-1" aria-hidden="true"><img src="images/touch/watershed.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
               <div class="t-body">
-                <h3>流域面積の計算デモ</h3>
-                <p>地図の川をクリックすると、流域界・流域面積・流路延長を計算し、流量計算書まで作成します。流域面積は概略の検討用、降雨強度式は仮の値です。</p>
-                <div class="t-act"><a class="btn btn-primary btn-sm" href="demo/watershed/">川をクリックする</a><a href="https://note.com/civilai/n/n784af85472a8" target="_blank" rel="noopener">作り方（note）</a></div>
+                <h3>流域面積と計算書</h3>
+                <p>川をクリックすると、流域界・流域面積・流路延長から流量計算書まで作成します。</p>
+                <div class="t-act"><a class="btn btn-primary btn-sm" href="demo/watershed/">川をクリック</a><a href="https://note.com/civilai/n/n784af85472a8" target="_blank" rel="noopener">作り方（note）</a></div>
               </div>
             </li>
             <li class="t-card">
               <a class="t-thumb" href="demo/profile/" tabindex="-1" aria-hidden="true"><img src="images/touch/profile.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
               <div class="t-body">
-                <h3>渓流縦断図のデモ</h3>
-                <p>地図の渓流をクリックすると、縦断図を作成し、勾配による区間（堆積・流下・発生）ごとの延長・平均勾配・流域面積を表にします。標高データから計算した概略の検討用です。</p>
-                <div class="t-act"><a class="btn btn-primary btn-sm" href="demo/profile/">渓流をクリックする</a><a href="https://note.com/civilai/n/n873dbb63193c" target="_blank" rel="noopener">作り方（note）</a></div>
-              </div>
-            </li>
-            <li class="t-card">
-              <a class="t-thumb" href="demo/fill/" tabindex="-1" aria-hidden="true"><img src="images/touch/fill.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
-              <div class="t-body">
-                <h3>残土の受入地のデモ</h3>
-                <p>地図の谷をクリックし、盛土高を入力すると、受入土量の計算書を作成します。測量の前に、候補の谷を土量で比較する段階の用途です。</p>
-                <div class="t-act"><a class="btn btn-primary btn-sm" href="demo/fill/">谷をクリックする</a><a href="https://note.com/civilai/n/n66491b6d0170" target="_blank" rel="noopener">作り方（note）</a></div>
-              </div>
-            </li>
-            <li class="t-card">
-              <a class="t-thumb" href="demo/shiteki/" tabindex="-1" aria-hidden="true"><img src="images/touch/shiteki.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
-              <div class="t-body">
-                <h3>現場の指摘 検索アプリ</h3>
-                <p>工事写真の指摘182件を、写真付きで検索できます。指摘の登録と、1件1ページの印刷も操作できます。こうしたアプリは、Claude Codeで簡単に作成できます。</p>
-                <div class="t-act"><a class="btn btn-primary btn-sm" href="demo/shiteki/">写真を検索する</a><a href="demo/shiteki/#how">作り方</a></div>
-              </div>
-            </li>
-            <li class="t-card">
-              <a class="t-thumb" href="demo/cutfill/" tabindex="-1" aria-hidden="true"><img src="images/touch/gsi_cutfill.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
-              <div class="t-body">
-                <h3>残土ゼロの計画高</h3>
-                <p>敷地の範囲を設定すると、切土と盛土が釣り合う計画高と、切盛土量の計算書を作成します。測量の前の概略検討用です。</p>
-                <div class="t-act"><a class="btn btn-primary btn-sm" href="demo/cutfill/">敷地を範囲設定する</a></div>
-              </div>
-            </li>
-            <li class="t-card">
-              <a class="t-thumb" href="demo/road/" tabindex="-1" aria-hidden="true"><img src="images/touch/gsi_road.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
-              <div class="t-body">
-                <h3>工事用道路の3案比較</h3>
-                <p>3案の経路を指定すると、延長・最大勾配・切盛土量の比較表と縦断図を作成します。測量の前の概略検討用です。</p>
-                <div class="t-act"><a class="btn btn-primary btn-sm" href="demo/road/">経路を指定する</a></div>
-              </div>
-            </li>
-            <li class="t-card">
-              <a class="t-thumb" href="demo/slope/" tabindex="-1" aria-hidden="true"><img src="images/touch/gsi_slope.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
-              <div class="t-body">
-                <h3>30度以上の斜面の面積</h3>
-                <p>斜面の範囲を設定すると、傾斜角ごとの面積の表と横断図を作成します。測量の前の概略検討用です。</p>
-                <div class="t-act"><a class="btn btn-primary btn-sm" href="demo/slope/">斜面を範囲設定する</a></div>
+                <h3>渓流の縦断図</h3>
+                <p>勾配の区間（堆積・流下・発生）ごとの延長と面積も表にします。</p>
+                <div class="t-act"><a class="btn btn-primary btn-sm" href="demo/profile/">渓流をクリック</a><a href="https://note.com/civilai/n/n873dbb63193c" target="_blank" rel="noopener">作り方（note）</a></div>
               </div>
             </li>
             <li class="t-card">
               <a class="t-thumb" href="demo/keiryu3/" tabindex="-1" aria-hidden="true"><img src="images/touch/gsi_keiryu3.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
               <div class="t-body">
                 <h3>渓流3本の縦断図</h3>
-                <p>渓流をクリックすると、本川と支渓2本の縦断図を1枚に重ねます。測量の前の概略検討用です。</p>
-                <div class="t-act"><a class="btn btn-primary btn-sm" href="demo/keiryu3/">渓流をクリックする</a></div>
-              </div>
-            </li>
-            <li class="t-card">
-              <a class="t-thumb" href="demo/debris/" tabindex="-1" aria-hidden="true"><img src="images/touch/gsi_debris.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
-              <div class="t-body">
-                <h3>土石流ピーク流量</h3>
-                <p>計画基準点をクリックすると、支渓ごとの土砂量を比較し、ピーク流量を計算します。測量の前の概略検討用です。</p>
-                <div class="t-act"><a class="btn btn-primary btn-sm" href="demo/debris/">基準点をクリックする</a></div>
+                <p>本川と支渓2本の縦断図を1枚に重ねます。</p>
+                <div class="t-act"><a class="btn btn-primary btn-sm" href="demo/keiryu3/">渓流をクリック</a><a href="https://note.com/civilai/n/nce539be535b3" target="_blank" rel="noopener">作り方（note）</a></div>
               </div>
             </li>
             <li class="t-card">
               <a class="t-thumb" href="demo/river/" tabindex="-1" aria-hidden="true"><img src="images/touch/gsi_river.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
               <div class="t-body">
                 <h3>川の縦断図</h3>
-                <p>川の下流と上流を指定すると、縦断図と区間ごとの勾配、測点表を作成します。測量の前の概略検討用です。</p>
-                <div class="t-act"><a class="btn btn-primary btn-sm" href="demo/river/">川を2か所クリックする</a></div>
+                <p>区間ごとの勾配と、測点表を作成します。</p>
+                <div class="t-act"><a class="btn btn-primary btn-sm" href="demo/river/">2点をクリック</a><a href="https://note.com/civilai/n/nce539be535b3" target="_blank" rel="noopener">作り方（note）</a></div>
               </div>
             </li>
             <li class="t-card">
-              <a class="t-thumb" href="demo/hydro/" tabindex="-1" aria-hidden="true"><img src="images/touch/gsi_hydro.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
+              <a class="t-thumb" href="demo/debris/" tabindex="-1" aria-hidden="true"><img src="images/touch/gsi_debris.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
               <div class="t-body">
-                <h3>小水力発電の落差と出力</h3>
-                <p>取水点と発電所を指定すると、落差と流域面積を計算し、入力した流量から出力を算出します。測量の前の概略検討用です。</p>
-                <div class="t-act"><a class="btn btn-primary btn-sm" href="demo/hydro/">2か所をクリックする</a></div>
+                <h3>土石流ピーク流量</h3>
+                <p>支渓ごとの土砂量を比較し、ピーク流量を計算します。</p>
+                <div class="t-act"><a class="btn btn-primary btn-sm" href="demo/debris/">基準点を指定</a><a href="https://note.com/civilai/n/nce539be535b3" target="_blank" rel="noopener">作り方（note）</a></div>
+              </div>
+            </li>
+            <li class="t-card">
+              <a class="t-thumb" href="demo/slope/" tabindex="-1" aria-hidden="true"><img src="images/touch/gsi_slope.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
+              <div class="t-body">
+                <h3>30度以上の斜面の面積</h3>
+                <p>傾斜角ごとの面積の表と、横断図を作成します。</p>
+                <div class="t-act"><a class="btn btn-primary btn-sm" href="demo/slope/">斜面を囲む</a><a href="https://note.com/civilai/n/nce539be535b3" target="_blank" rel="noopener">作り方（note）</a></div>
+              </div>
+            </li>
+          </ul>
+          <h3 class="m-h3" id="doryo" data-toc="容量・土量・道路">容量・土量・道路</h3>
+          <ul class="t-grid t-grid--s">
+            <li class="t-card">
+              <a class="t-thumb" href="demo/capacity/" tabindex="-1" aria-hidden="true"><img src="images/touch/capacity.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
+              <div class="t-body">
+                <h3>砂防堰堤の堆砂容量</h3>
+                <p>堰堤の高さを入力すると、堆砂容量の概略と堆砂の範囲を作成します。</p>
+                <div class="t-act"><a class="btn btn-primary btn-sm" href="demo/capacity/">渓流をクリック</a></div>
               </div>
             </li>
             <li class="t-card">
               <a class="t-thumb" href="demo/dam/" tabindex="-1" aria-hidden="true"><img src="images/touch/gsi_dam.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
               <div class="t-body">
                 <h3>ダムの貯水容量</h3>
-                <p>谷をクリックしてダム高を設定すると、水位ごとの貯水容量の曲線と堤体積を算出します。測量の前の概略検討用です。</p>
-                <div class="t-act"><a class="btn btn-primary btn-sm" href="demo/dam/">谷をクリックする</a></div>
+                <p>水位ごとの貯水容量の曲線と、堤体積を算出します。</p>
+                <div class="t-act"><a class="btn btn-primary btn-sm" href="demo/dam/">谷をクリック</a><a href="https://note.com/civilai/n/nce539be535b3" target="_blank" rel="noopener">作り方（note）</a></div>
+              </div>
+            </li>
+            <li class="t-card">
+              <a class="t-thumb" href="demo/fill/" tabindex="-1" aria-hidden="true"><img src="images/touch/fill.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
+              <div class="t-body">
+                <h3>残土の受入地</h3>
+                <p>盛土高を入力すると、受入土量の計算書を作成します。</p>
+                <div class="t-act"><a class="btn btn-primary btn-sm" href="demo/fill/">谷をクリック</a><a href="https://note.com/civilai/n/n66491b6d0170" target="_blank" rel="noopener">作り方（note）</a></div>
+              </div>
+            </li>
+            <li class="t-card">
+              <a class="t-thumb" href="demo/cutfill/" tabindex="-1" aria-hidden="true"><img src="images/touch/gsi_cutfill.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
+              <div class="t-body">
+                <h3>残土ゼロの計画高</h3>
+                <p>切土と盛土が釣り合う高さと、切盛土量を計算します。</p>
+                <div class="t-act"><a class="btn btn-primary btn-sm" href="demo/cutfill/">敷地を囲む</a><a href="https://note.com/civilai/n/nce539be535b3" target="_blank" rel="noopener">作り方（note）</a></div>
+              </div>
+            </li>
+            <li class="t-card">
+              <a class="t-thumb" href="demo/road/" tabindex="-1" aria-hidden="true"><img src="images/touch/gsi_road.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
+              <div class="t-body">
+                <h3>工事用道路の3案比較</h3>
+                <p>延長・最大勾配・切盛土量の比較表と縦断図を作成します。</p>
+                <div class="t-act"><a class="btn btn-primary btn-sm" href="demo/road/">経路を指定</a><a href="https://note.com/civilai/n/nce539be535b3" target="_blank" rel="noopener">作り方（note）</a></div>
+              </div>
+            </li>
+            <li class="t-card">
+              <a class="t-thumb" href="demo/hydro/" tabindex="-1" aria-hidden="true"><img src="images/touch/gsi_hydro.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
+              <div class="t-body">
+                <h3>小水力発電の落差と出力</h3>
+                <p>落差と流域面積を計算し、入力した流量から出力を算出します。</p>
+                <div class="t-act"><a class="btn btn-primary btn-sm" href="demo/hydro/">2か所クリック</a><a href="https://note.com/civilai/n/nce539be535b3" target="_blank" rel="noopener">作り方（note）</a></div>
+              </div>
+            </li>
+          </ul>
+          <h3 class="m-h3" id="kiroku" data-toc="工事写真の記録">工事写真の記録</h3>
+          <ul class="t-grid t-grid--wide">
+            <li class="t-card">
+              <a class="t-thumb" href="demo/shiteki/" tabindex="-1" aria-hidden="true"><img src="images/touch/shiteki.jpg" width="640" height="360" alt="" loading="lazy"><b class="t-badge">操作できる</b></a>
+              <div class="t-body">
+                <h3>現場の指摘 検索アプリ</h3>
+                <p>工事写真の指摘182件を、写真付きで検索できます。指摘の登録と、1件1ページの印刷も操作できます。こうしたアプリは、Claude Codeで簡単に作成できます。</p>
+                <div class="t-act"><a class="btn btn-primary btn-sm" href="demo/shiteki/">写真を検索する</a><a href="demo/shiteki/#how">作り方</a></div>
               </div>
             </li>
           </ul>
@@ -370,9 +405,9 @@
           <p class="side-tree-h">3D・4Dを触る</p>
           <ul>
             <li><a href="3d.html" aria-current="page">すべて見る</a></li>
-            <li><a href="3d.html#keikaku">施工計画（擁壁・ボックス・規制）</a></li>
+            <li><a href="3d.html#keikaku">施工計画（砂防堰堤・擁壁・ボックス）</a></li>
             <li><a href="3d.html#iji">維持管理（橋梁点検・土砂）</a></li>
-            <li><a href="3d.html#keisan">調査・計算（流域面積）</a></li>
+            <li><a href="3d.html#keisan">調査・計算（流域・土量・容量）</a></li>
           </ul>
           <p class="side-tree-h">構造物の施工手順</p>
           <ul>
@@ -404,6 +439,9 @@
             <li><a href="#iji" class="toc-link">維持管理</a></li>
             <li><a href="#dosha" class="toc-link">4D土砂管理</a></li>
             <li><a href="#keisan" class="toc-link">調査・計算</a></li>
+            <li><a href="#ryuiki" class="toc-link">流域・渓流・斜面</a></li>
+            <li><a href="#doryo" class="toc-link">容量・土量・道路</a></li>
+            <li><a href="#kiroku" class="toc-link">工事写真の記録</a></li>
             <li><a href="#gallery" class="toc-link">図面から作った3D（記事）</a></li>
             <li><a href="#read" class="toc-link">3D・4DとCADの記事</a></li>
             <li><a href="#license" class="toc-link">利用条件</a></li>
@@ -451,7 +489,7 @@
       </div>
     </div>
     <nav class="foot-links" aria-label="サイト内のページ">
-      <div><p class="foot-h">3D・4Dを触る</p><ul><li><a href="3d.html" aria-current="page">すべて見る</a></li><li><a href="3d.html#keikaku">施工計画（擁壁・ボックス・規制）</a></li><li><a href="3d.html#iji">維持管理（橋梁点検・土砂）</a></li><li><a href="3d.html#keisan">調査・計算（流域面積）</a></li></ul></div>
+      <div><p class="foot-h">3D・4Dを触る</p><ul><li><a href="3d.html" aria-current="page">すべて見る</a></li><li><a href="3d.html#keikaku">施工計画（砂防堰堤・擁壁・ボックス）</a></li><li><a href="3d.html#iji">維持管理（橋梁点検・土砂）</a></li><li><a href="3d.html#keisan">調査・計算（流域・土量・容量）</a></li></ul></div>
       <div><p class="foot-h">構造物の施工手順</p><ul><li><a href="box-culvert.html">ボックスカルバート</a></li><li><a href="lwall.html">L型擁壁</a></li></ul></div>
       <div><p class="foot-h">AIを仕事で使う</p><ul><li><a href="genba.html">実務で使う（日報・書類・照査）</a></li><li><a href="demo/shiteki/">現場の指摘の検索アプリ（デモ）</a></li><li><a href="sekou.html">施工書類の下書き（渡す資料と確認）</a></li><li><a href="ireteyoi.html">AIに入れてよいもの（早見表）</a></li><li><a href="keiei.html">経営者の方へ（費用・判断）</a></li><li><a href="kenshu.html">建設・土木のAI講習（講師のご依頼）</a></li></ul></div>
       <div><p class="foot-h">入門・読みもの</p><ul><li><a href="hajimete.html">AI、はじめの一歩</a></li><li><a href="physical-ai.html">フィジカルAI（自動で動く重機）</a></li><li><a href="shiryo.html">AIと個人情報の法令・指針</a></li></ul></div>
